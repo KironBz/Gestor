@@ -38,3 +38,28 @@ Conservar los identificadores de catálogo durante la migración. Vincular cada 
 Un sobre agrupa asignaciones con cuentaId, sobreId, periodo e importe. Reservar reduce la disponibilidad libre sin cambiar patrimonio. Mover entre cuentas cambia la ubicación y consumir la reserva enlaza con un solo movimiento. Un beneficio de una suscripción no genera otro cargo.
 
 El lector v2 deberá producir un borrador separado, conciliar por cuenta, mes y obligación, detener casos ambiguos y permitir volver al documento original. Las credenciales y los estados de envío se excluyen del formato compartible.
+
+## Alpha 4
+
+El libro conserva la versión 4 y la clave de Alpha 3. Los campos nuevos son opcionales para poder leer libros sin préstamos. Una versión antigua puede rechazar el nuevo libro. Mantener copias separadas de prueba.
+
+El movimiento inicial guarda loan.id igual a su propio ID y loan.opening con tipo, total pactado en centavos, cuotas y fecha límite opcional. Cada abono contiene el mismo loan.id y su desglose. El campo kind da el sentido del flujo si hay cuenta. El resultado económico se calcula con spending y economicKind. Un registro sin cuenta se admite para gastos financiados o compensaciones enlazadas. El editor ordinario impide alterar estos vínculos.
+
+| Operación | Efecto inicial | Liquidación |
+|---|---|---|
+| Yo presté o pagué por alguien | Sale capital y aumenta lo que me deben | Entra el cobro. Solo intereses y cargos son ingreso |
+| Me prestaron | Entra capital y aumenta lo que debo | Sale el abono. Solo intereses y cargos son gasto |
+| Pagaron por mí o compra financiada | Se reconoce el gasto original y aumenta la deuda sin mover efectivo | Sale el abono y solo los cargos añaden gasto |
+| Compensación | Dos registros recíprocos con pair, persona, fecha e importe comunes | Reduce ambas obligaciones sin flujo de cuenta |
+
+### Cuotas y cargos
+
+- El total vacío toma el principal. La diferencia cubre intereses y comisiones. La propuesta proporcional usa cargos pendientes sobre saldo pendiente y redondeo a centavos. Se puede ajustar antes de guardar. Al compensar, la otra deuda usa la proporción automática. Un cobro superior al saldo requiere confirmar el excedente como ingreso por intereses o corregir el importe.
+- Los abonos se aplican primero a la cuota más antigua. El reparto de centavos sobrantes comienza por la primera cuota. Mensual conserva el día base y lo limita al último día del mes. Semanal son siete días y quincenal quince. Las fechas personalizadas deben estar en orden y sumar el total. Se admiten hasta 600 cuotas.
+- Se permiten pagos el mismo día o posteriores al último abono. Las operaciones de préstamo se capturan hasta hoy. La fecha de vencimiento puede ser futura. Las consultas de cierre excluyen abonos de meses posteriores. Los saldos pendientes incluyen los cargos acordados.
+
+### Compromisos
+
+Book.policy agrupa límite, modo y fijos con inicio y fin inclusivos. Por defecto son 50 000 centavos en modo informativo. La suma incluye abonos de salida completos del mes, pendientes de cuotas o vencimientos de ese mes al cierre, y fijos activos. Una cuota pagada se descuenta de lo pendiente. Las deudas sin fecha cuentan al pagar. Las vencidas se identifican en la tarjeta y permanecen asignadas al mes previsto. La compensación reduce lo pendiente sin salida. Los fijos son previsiones independientes y no concilian automáticamente con transacciones.
+
+El modo preventivo solicita confirmación y el restrictivo bloquea nuevos compromisos con fecha que incrementen el exceso de algún mes. Los dos permiten contabilizar pagos reales. El modo informativo solo muestra el margen. Las pruebas de dominio están en [loans.test.ts](../yess-v4/tests/loans.test.ts) y las de interfaz en [loans.spec.ts](../yess-v4/tests/loans.spec.ts).

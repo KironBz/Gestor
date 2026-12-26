@@ -46,3 +46,9 @@ En Personas, el nombre basta. El apodo sirve para localizar a la misma persona p
 Actividad e historiales comparten la misma tarjeta. El emoji corresponde al nivel elegido. La ruta completa distingue nombres repetidos, por ejemplo «Teléfono › Mío». Si hay un título personalizado, la ruta aparece debajo. La última línea conserva la cuenta y la fecha.
 
 Mostrar importes de ingreso en verde con + y gastos en rojo con −. Las transferencias usan ⇄ y un importe neutro. El resumen diario y los accesos rápidos mantienen la misma distinción de color. El tipo del movimiento determina el color y el signo.
+
+## Alpha 4 · Préstamos y deudas
+
+Una tarjeta en Mi día indica el margen mensual. El mismo panel se abre desde Movimiento y desde el historial de cada préstamo. La selección de mes modifica el desglose. Los saldos actuales se mantienen identificados por separado. Cada tarjeta muestra dirección, contraparte, pendiente, avance, siguiente pago y neto por persona. El historial y el calendario se despliegan a petición.
+
+La captura emplea el selector jerárquico de cuentas propias y comparte la preferencia de teclado del formulario diario. Los campos de cuotas dependen del plan. El registro de financiamiento se distingue con 🤝 en Actividad. El signo refleja el flujo efectivo. Las operaciones sin cuenta llevan la indicación «Sin flujo de efectivo».

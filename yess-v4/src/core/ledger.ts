@@ -1,3 +1,4 @@
+import {validateLoans,type Link,type Policy} from './loans'
 export type Account=string
 export type Entity='account'|'category'|'person'
 export const nature=['Efectivo','Débito','Monedero','Ahorro','Inversión','Crédito','Otra']
@@ -22,6 +23,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  loan?:Link
   id: string
   kind: Kind
   date: string
@@ -34,6 +36,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  policy?:Policy
   items:Item[]
   version: 4
   revision: number
@@ -98,6 +101,7 @@ export function balances(book:Book){
   }
   for(const a of accounts)balance[a.id]=a.initial!
   for(const e of book.entries){
+    if(!e.account&&e.loan)continue
     balance[e.account]=add(balance[e.account]!,e.kind==='Ingreso'?e.cents:-e.cents)
     if(e.to)balance[e.to]=add(balance[e.to]!,e.cents)
   }
@@ -134,12 +138,12 @@ export function validate(book:Book){
   check(primary.type==='account' && own(primary) && enabled(book,primary),'Elige otra cuenta principal antes de continuar.')
   ids.clear()
   for(const e of book.entries){
-    check(typeof e.id==='string' && e.id && !ids.has(e.id) && find(book,e.account).type==='account'
+    check(typeof e.id==='string' && e.id && !ids.has(e.id) && (e.account?find(book,e.account).type==='account':!!e.loan)
       && kinds.includes(e.kind) && Number.isSafeInteger(e.cents) && e.cents>0 && e.cents<=999999999999
       && [e.title,e.note,e.category,e.date].every(x=>typeof x==='string')
       && /^\d{4}-\d\d-\d\d$/.test(e.date) && new Date(e.date).toISOString().slice(0,10)===e.date)
     if(e.person)check(find(book,e.person).type==='person')
-    if(e.kind==='Transferencia'){
+    if(e.loan){check(e.kind!=='Transferencia')}else if(e.kind==='Transferencia'){
       check(e.to && e.to!==e.account && find(book,e.to).type==='account','Selecciona dos cuentas distintas.')
       check(find(book,e.account).owner===find(book,e.to).owner,'El destino debe pertenecer a la misma persona.')
     }else{
@@ -149,6 +153,7 @@ export function validate(book:Book){
     }
     ids.add(e.id)
   }
+  validateLoans(book)
   const {balance}=balances(book)
   for(const a of book.items)if(a.type==='account'){
     if(a.archived)check(balance[a.id]===0,'Antes de archivar, deja el saldo en cero.')
@@ -157,6 +162,7 @@ export function validate(book:Book){
   return book
 }
 export function update(book:Book, id:string, entry?:Entry) {
+  if(entry?.loan||book.entries.find(x=>x.id===id)?.loan)throw Error('Abre el préstamo para modificar sus movimientos.')
   if (entry && [entry.account,entry.to,entry.person,entry.kind!=='Transferencia'?entry.category:undefined].some(id=>id && !enabled(book,find(book,id))))throw Error('Reactiva el registro archivado para editar.')
   if (entry && entry.id!==id) throw Error('Identidad incorrecta.')
   const exists = book.entries.some(e=>e.id===id)

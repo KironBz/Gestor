@@ -1,0 +1,240 @@
+import {$,input,pesos,safe} from '../components/ui'
+import {amount,enabled,find,own,today,type Book,type Entry} from '../core/ledger'
+import {createLoan,exceeds,feeFor,financed,monthly,owed,policy,progress,schedule,settle,types,undo,type Loan,type Policy} from '../core/loans'
+import {options} from './directory'
+import './loans.css'
+
+const val=(id:string)=>input(id).value.trim()
+const shortDate=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+const num=(n:number)=>(n/100).toFixed(2)
+const cash=(id:string)=>amount(val(id))
+const opt=(a:string[])=>a.map(x=>'<option>'+safe(x)+'</option>').join('')
+const field=(id:string,label:string,value='',type='text')=>'<label>'+label+'<input id="'+id+'" type="'+type+'" value="'+value+'" '+(type==='text'?'inputmode="decimal" placeholder="0.00"':'')+'></label>'
+const pick=(id:string,title:string,items:string[])=>'<label>'+title+'<select id="'+id+'">'+opt(items)+'</select></label>'
+const line=(k:string,v:string)=>'<div class="loanLine"><span>'+safe(k)+'</span><strong>'+safe(v)+'</strong></div>'
+const tag=(title:string,value:string)=>'<div><em>'+title+'</em><strong>'+value+'</strong></div>'
+const starts=(b:Book)=>b.entries.filter(e=>e.loan?.opening)
+const name=(b:Book,e:Entry)=>find(b,e.person!).name
+function meter(b:Book,m:string){
+  const {limit}=policy(b),{total}=monthly(b,m)
+  return '<div class="loanLine"><span>Compromisos</span><strong>'+pesos(total)+' / '+pesos(limit)+'</strong></div>'+
+    '<progress max="'+limit+'" value="'+total+'"></progress><em>'+(total>limit?'Exceso de ':'Margen de ')+pesos(Math.abs(limit-total))+'</em>'
+}
+export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,notify:(msg:string)=>void){
+  const panel=$<HTMLDialogElement>('loans'),dialog=$<HTMLDialogElement>('loanDialog')
+  const period=()=>val('period')||today().slice(0,7)
+  input('period').value=period()
+  let save:()=>void
+  function form(title:string,html:string,action:()=>void,account=false){
+    save=action
+    $('loanHeading').textContent=title
+    $('loanFields').innerHTML=html
+    $('loanHint').textContent=$('loanError').textContent=''
+    $('accountArea').hidden=!account
+    const b=get()
+    options(b,b.items.filter(x=>x.type==='account'&&own(x)&&enabled(b,x)),'loanAccount',b.primary)
+    sync()
+    dialog.showModal()
+    dialog.querySelector('.fields')!.scrollTop=0
+  }
+  $('loanForm').onsubmit=ev=>{
+    ev.preventDefault()
+    try{save()}catch(e){$('loanError').textContent=e instanceof Error?e.message:'No se pudo guardar.'}
+  }
+  function store(next:Book,check=false,status?:string){
+    if(next.entries!==get().entries&&next.entries[0]!.date>today())throw Error('Usa una fecha de operación hasta hoy. Los vencimientos sí pueden ser futuros.')
+    const p=policy(next)
+    if(check&&p.mode!=='Informativo'){
+      const m=exceeds(get(),next)
+      if(m){
+        const msg='En '+m+' comprometerías '+pesos(monthly(next,m).total)+' de '+pesos(p.limit)+'.'
+        if(p.mode==='Restrictivo')throw Error(msg+' Revisa el límite.')
+        if(!confirm(msg+' ¿Continuar?'))return
+      }
+    }
+    commit(next)
+    if(status){input('statusLoan').value=status;draw()}
+    dialog.close()
+    if(!panel.open)notify('Cambios guardados')
+    else if(status)panel.querySelector('.fields')!.scrollTop=0
+  }
+  function draw(){
+    const b=get()
+    $('loanHome').innerHTML='<div class="loanLine"><b>Préstamos y deudas</b><span>Ver →</span></div>'+meter(b,today().slice(0,7))
+    if(!panel.open)return
+    const m=period(),s=monthly(b,m)
+    $('metrics').innerHTML='<div class="loanBox">'+meter(b,m)+
+      '<details><summary>Desglose del mes</summary>'+line('Abonos pagados',pesos(s.paid))+line('Cuotas por cubrir',pesos(s.due))+line('Fijos y suscripciones',pesos(s.recurring))+
+      '<hr>'+line('Ingresos',pesos(s.income))+line('Gastos',pesos(s.expense))+line('Financiamiento recibido',pesos(s.received))+line('Capital devuelto',pesos(s.returned))+line('Capital prestado',pesos(s.lent))+line('Capital recuperado',pesos(s.recovered))+line('Flujo neto',pesos(s.flow))+
+      line('Por pagar al cierre',pesos(s.debt))+line('Por cobrar al cierre',pesos(s.credit))+
+      '<em>Los fijos son previsiones. Los pagos reales se registran aparte. Las deudas libres cuentan cuando pagas.</em></details></div>'
+    const all=starts(b),net=new Map<string,number>()
+    let debit=0,credit=0
+    const list=all.filter(e=>{
+      const s=progress(b,e),out=owed(s.loan)
+      if(out)debit+=s.remaining
+      else credit+=s.remaining
+      net.set(e.person!,(net.get(e.person!)||0)+(out?-1:1)*s.remaining)
+      return val('statusLoan')==='Liquidados'?!s.remaining:s.remaining&&(val('statusLoan')==='Activos'||val('statusLoan')===(out?'Por pagar':'Por cobrar'))
+    })
+    $('metrics').innerHTML+='<div class="loanTotals">'+tag('Debo hoy',pesos(debit))+tag('Me deben hoy',pesos(credit))+'</div>'
+    $('loanList').innerHTML=list.map(e=>{
+      const s=progress(b,e),out=owed(s.loan),next=s.dues.find(d=>d.remaining)
+      const n=net.get(e.person!)!,pct=100*s.paid/s.loan.final
+      const can=all.some(x=>x.person===e.person&&owed(x.loan!.opening!)!==out&&progress(b,x).remaining)
+      const date=next?.date||s.loan.deadline
+      const status=s.dues.length?s.dues.filter(d=>!d.remaining).length+' de '+s.dues.length+' cuotas'+(next?' · '+pesos(next.applied)+' de '+pesos(next.cents):''):Math.floor(pct)+' % pagado'
+      const log=[...s.payments,e].map((x,i)=>line(shortDate(x.date)+' · '+(x.loan!.pair?'Compensación':x.loan!.opening?'Origen':out?'Pago':'Cobro'),pesos(x.cents))+
+        '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em>'+
+        (i===0?'<button data-do="undo">'+(x===e?'Eliminar préstamo':'Deshacer último abono')+'</button>':'')).join('')
+      return '<article class="loanBox"><em>'+safe(s.loan.type)+' · '+safe(name(b,e))+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
+        '<progress max="'+s.loan.final+'" value="'+s.paid+'"></progress><em>'+status+'</em>'+
+        (date&&s.remaining?'<em>'+(date<today()?'Venció':'Siguiente pago')+' · '+shortDate(date)+' · '+pesos(next?.remaining??s.remaining)+'</em>':'')+
+        '<details><summary>Detalle e historial</summary>'+line('Original',pesos(e.cents))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
+        s.dues.map(d=>line(shortDate(d.date),d.remaining?pesos(d.remaining)+' pendiente':'Cubierta ✓')).join('')+'<hr>'+log+'</details>'+
+        (s.remaining?'<em>Neto con '+safe(name(b,e))+' · '+pesos(Math.abs(n))+(n>0?' a favor':n<0?' por pagar':'')+'</em><div class="loanLine">'+
+        (can?'<button data-do="offset">Compensar</button>':'<span></span>')+'<button class="primary" data-do="pay">'+(out?'Abonar':'Cobrar')+'</button></div>':'')+'</article>'
+    }).join('')||'<p class="help">Sin préstamos en esta vista. Crea uno para registrar su primer movimiento.</p>'
+    $('loanList').querySelectorAll('article').forEach((el,i)=>{
+      const e=list[i]!
+      el.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+        if(btn.dataset.do!=='undo')return pay(e,btn.dataset.do==='offset')
+        const last=progress(b,e).payments[0]||e
+        if(confirm(last.loan!.pair?'¿Deshacer ambos lados de la compensación?':'¿Eliminar este registro y revertir su movimiento?')){
+          try{commit(undo(b,last))}catch(err){alert((err as Error).message)}
+        }
+      })
+    })
+  }
+  function show(id?:string){
+
+    const all=starts(get()),e=all.find(x=>x.id===id)
+    input('statusLoan').value=e&&!progress(get(),e).remaining?'Liquidados':'Activos'
+    panel.showModal()
+    draw()
+    panel.querySelector('.fields')!.scrollTop=0
+    if(e){
+      const index=all.filter(x=>!!progress(get(),x).remaining===!!progress(get(),e).remaining).indexOf(e)
+      const card=panel.querySelectorAll('article')[index]!
+      card.querySelector('details')!.open=true
+      card.scrollIntoView({block:'start'})
+    }
+  }
+  $('loanHome').onclick=$('entryLoans').onclick=()=>show()
+  $('period').onchange=$('statusLoan').onchange=draw
+  $('addLoan').onclick=()=>{
+    const b=get()
+    form('Nuevo préstamo',pick('loanType','Operación',[...types])+pick('party','Persona o institución',[])+
+      '<label id="newParty" hidden>Nombre<input id="partyName" maxlength="50"></label><label>Concepto opcional<input id="concept" maxlength="60" placeholder="Ej. Laptop"></label>'+
+      '<div class="loanGrid amounts">'+field('principal','Monto original')+field('final','Total opcional')+'</div>'+
+      field('origin','Fecha de origen',today(),'date')+pick('plan','Pagos',['Libres','Fecha límite','Cuotas fijas','Personalizados'])+
+      '<div id="schedule"></div>',()=>{
+        let next=b,person=val('party')
+        if(!person){
+          person=crypto.randomUUID()
+          next={...b,items:[...b.items,{id:person,name:val('partyName'),type:'person',role:'Ambos',emoji:'👤',color:'#629af7'}]}
+        }
+        const date=val('origin'),cents=cash('principal'),final=val('final')?cash('final'):cents
+        const l:Loan={type:val('loanType') as Loan['type'],final,plan:[]}
+        if(val('plan')==='Fecha límite'){
+          if(!val('deadline'))throw Error('Indica la fecha límite.')
+          l.deadline=val('deadline')
+        }
+        if(val('plan')==='Cuotas fijas')l.plan=schedule(final,Number(val('count')),date,val('freq'),val('first'))
+        if(val('plan')==='Personalizados')l.plan=Array.from($('schedule').querySelectorAll('.customDue'),row=>({
+          date:row.querySelectorAll('input')[0]!.value,cents:amount(row.querySelectorAll('input')[1]!.value)}))
+        const after=createLoan(next,l,person,date,cents,val('loanAccount'),val('concept'))
+        store(after,owed(l),'Activos')
+      },true)
+    options(b,b.items.filter(x=>x.type==='person'&&enabled(b,x)),'party')
+    $<HTMLSelectElement>('party').add(new Option('+ Nueva persona o institución',''))
+    const toggle=()=>{
+      $('newParty').hidden=!!val('party')
+      $('accountArea').hidden=types.indexOf(val('loanType') as Loan['type'])>=3
+      $('loanHint').textContent=$('accountArea').hidden?'Registra el gasto y la deuda. Tu cuenta cambia al abonar.':'Se genera un movimiento de financiamiento en esta cuenta.'
+    }
+    $('party').onchange=$('loanType').onchange=toggle
+    toggle()
+    $('plan').onchange=()=>{
+      const box=$('schedule')
+      box.innerHTML=''
+      if(val('plan')==='Fecha límite')box.innerHTML=field('deadline','Liquidar antes de','','date')
+      if(val('plan')==='Cuotas fijas')box.innerHTML='<div class="loanGrid">'+field('count','Cuotas','3','number')+pick('freq','Frecuencia',['Mensual','Quincenal','Semanal'])+'</div>'+field('first','Primer pago opcional','','date')+'<em>Vacío para iniciar un periodo después del origen. Quincenal equivale a 15 días.</em>'
+      if(val('plan')==='Personalizados'){
+        box.innerHTML='<button id="more" type="button">+ Añadir cuota</button>'
+        const add=()=>{
+          const row=document.createElement('div')
+          row.className='customDue'
+          row.innerHTML='<input aria-label="Fecha" type="date"><input aria-label="Importe" inputmode="decimal" placeholder="0.00"><button type="button" aria-label="Quitar cuota">✕</button>'
+          row.querySelector('button')!.onclick=()=>{if(box.children.length>2)row.remove()}
+          box.insertBefore(row,$('more'))
+        }
+        $('more').onclick=add
+        add()
+      }
+    }
+  }
+  function pay(e:Entry,offset:boolean){
+    const b=get(),s=progress(b,e),out=owed(s.loan)
+    const others=starts(b).filter(x=>x.person===e.person&&owed(x.loan!.opening!)!==out&&progress(b,x).remaining)
+    const suggested=offset?Math.min(s.remaining,progress(b,others[0]!).remaining):s.dues.find(x=>x.remaining)?.remaining??s.remaining
+    form(offset?'Compensar':out?'Registrar abono':'Registrar cobro',line(name(b,e)+' · '+e.title,pesos(s.remaining))+
+      (offset?pick('against','Cruzar con',others.map(x=>x.title+' · '+x.date+' · '+pesos(progress(b,x).remaining))):'')+
+      field('paid','Importe',num(suggested))+field('payDate','Fecha',today(),'date')+
+      '<div id="feeArea">'+field('charge','Intereses y cargos incluidos')+'<em>Propuesta proporcional. Ajusta el desglose según tu comprobante.</em></div>'+
+      '<div id="excess" hidden>'+pick('extraChoice','¿Cómo registrar el excedente?',['Seleccionar','Ingreso por intereses','Corregir importe'])+'</div>',()=>{
+        const n=cash('paid'),extra=Math.max(0,n-s.remaining)
+        if(extra&&(offset||out||val('extraChoice')!=='Ingreso por intereses'))throw Error('Revisa el excedente antes de guardar.')
+        const other=offset?others[$<HTMLSelectElement>('against').selectedIndex]:undefined
+        const after=settle(b,e,val('payDate'),n,val('loanAccount'),amount(val('charge'),true),other,extra)
+        store(after,false,n>=s.remaining?'Liquidados':undefined)
+      },!offset)
+    $('feeArea').hidden=!s.fees
+    const suggest=()=>{
+      try{
+        const n=cash('paid')
+        input('charge').value=num(feeFor(s,n))
+        $('excess').hidden=out||offset||n<=s.remaining
+        $('loanHint').textContent=offset?'Reduce ambas deudas sin mover dinero entre cuentas.':'Capital · '+pesos(Math.min(n,s.remaining)-feeFor(s,n))
+      }catch{$('loanHint').textContent=''}
+    }
+    $('paid').oninput=suggest
+    $('charge').oninput=()=>{
+      try{$('loanHint').textContent='Capital · '+pesos(Math.min(cash('paid'),s.remaining)-amount(val('charge'),true))}catch{$('loanHint').textContent=''}
+    }
+    if(offset)$('against').onchange=()=>{
+      input('paid').value=num(Math.min(s.remaining,progress(b,others[$<HTMLSelectElement>('against').selectedIndex]!).remaining))
+      suggest()
+    }
+    suggest()
+  }
+  $('configure').onclick=()=>{
+    const b=get(),p=policy(b)
+    form('Límite y compromisos',field('limit','Límite mensual',num(p.limit))+pick('modeLoan','Al adquirir compromisos',['Informativo','Preventivo','Restrictivo'])+
+      '<p class="help">Informativo muestra el margen. Preventivo pide confirmación al superar el límite. Restrictivo bloquea nuevos compromisos fechados que lo excedan. Siempre puedes registrar pagos.</p>'+
+      '<h3>Fijos y suscripciones</h3><em>Reservan margen mensual. No descuentan dinero de la cuenta.</em><div id="rules"></div><button type="button" id="addRule">+ Compromiso mensual</button>',()=>{
+        const rules=Array.from($('rules').children,row=>{
+          const [name,cents,start,end]=row.querySelectorAll('input')
+          return {name:name!.value.trim(),cents:amount(cents!.value),start:start!.value,end:end!.value}
+        })
+        const next={...b,revision:b.revision+1,policy:{limit:cash('limit'),mode:val('modeLoan') as Policy['mode'],rules}}
+        store(next,true)
+      })
+    input('modeLoan').value=p.mode
+    function append(rule?:Policy['rules'][number]){
+      const row=document.createElement('div')
+      row.className='loanBox'
+      row.innerHTML='<label>Concepto<input maxlength="55" placeholder="Meli+"></label><label>Importe<input inputmode="decimal"></label><label>Desde<input type="month"></label><label>Hasta (opcional)<input type="month"></label><button type="button">Quitar</button>'
+      const fields=row.querySelectorAll('input')
+      fields[0]!.value=rule?.name||''
+      fields[1]!.value=rule?num(rule.cents):''
+      fields[2]!.value=rule?.start||period()
+      fields[3]!.value=rule?.end||''
+      row.querySelector('button')!.onclick=()=>row.remove()
+      $('rules').append(row)
+    }
+    p.rules.forEach(append)
+    $('addRule').onclick=()=>append()
+  }
+  return {draw,show}
+}

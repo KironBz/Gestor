@@ -1,0 +1,39 @@
+#loanHome,.loanBox{display:block;text-align:left;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
+#loanHome{width:100%;background:color-mix(in srgb,var(--blue) 6%,transparent)}
+#loanHome b{font-size:16px}
+#loanHome .loanLine:first-child span,#entryLoans,#configure,#addRule,#more,.loanBox button:not(.primary){color:var(--blue)}
+#loanHome .loanLine+div{margin-top:9px;font-size:14px;font-weight:400}
+#entryLoans{font-size:14px;width:100%;min-height:36px}
+#loans{width:min(530px,100%)}
+#loans .fields,#loanDialog .fields{min-height:0;overflow-x:hidden}
+.loanLine,.customDue{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin:5px 0}
+.loanLine button,.customDue button{flex:none}
+.loanLine strong{text-align:right}
+.loanLine>*{min-width:0;overflow-wrap:anywhere}
+.loanLine select,.loanLine input{margin:0}
+.loanGrid,.loanTotals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.loanTotals{margin:18px 0;font-size:19px;overflow-wrap:anywhere}
+.loanBox summary{color:var(--blue);padding:7px 0;margin:3px 0}
+.loanBox hr{border:0;border-bottom:1px solid var(--line);margin:13px 0}
+.loanBox details{font-size:14px}
+.loanBox details .loanLine{margin-top:11px}
+.loanBox em{margin-bottom:5px}
+.loanBox progress,#loanHome progress{width:100%;height:8px;accent-color:var(--blue);display:block;margin:9px 0}
+#loanError:not(:empty){padding:9px 16px;color:var(--expense);font-size:14px}
+.customDue input[type=date]{flex:1.7}
+.customDue input:not([type=date]){flex:1}
+#loanDialog input[type=date],#loanDialog input[type=month],#period{max-width:100%;min-width:0}
+@media(max-width:400px){.loanGrid{grid-template-columns:1fr}.loanLine,.loanTotals{font-size:14px}.loanLine button{font-size:13px}.customDue{gap:4px}.customDue input{padding-inline:4px;font-size:14px}}
+.loanGrid.amounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+#loanHome b{background:none;width:auto;height:auto;display:inline;font-weight:650}
+#loanDialog label:first-child{margin-top:0}
+#loanDialog .loanGrid label{margin-top:14px}
+.loanBox progress,#loanHome progress{appearance:none;background:var(--line);border:0;border-radius:8px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--blue);border-radius:8px}
+progress::-moz-progress-bar{background:var(--blue)}
+#loanKeyboard{padding:0 15px 7px;border-top:1px solid var(--line);flex:none;text-align:right}
+#hideLoanPad{min-height:32px;color:var(--blue);font-size:14px}
+#loanPad{margin-top:0;gap:4px}
+#loanPad button{min-height:clamp(32px,5.8dvh,46px);font-size:18px}
+@media(max-height:510px){#loanPad{grid-template-columns:repeat(6,1fr)}}

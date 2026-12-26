@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α3.2</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α4</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> Revisar respaldo</button></div></header>
 <main class="wrap"><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -23,7 +23,8 @@
 <h3>Registro rápido</h3><div class="quick">
 <button id="income"><b>🚇</b><span>Transporte<em>Ingreso</em></span><strong>+$50</strong></button>
 <button id="expense"><b>🚇</b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
-<div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option></select></div>
+<button id="loanHome"></button>
+<div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option></select></div>
 <div class="panel" id="activity"></div></div>
 <aside><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
 <button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
@@ -33,7 +34,7 @@
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 3.2 · Libro de prueba local con saldos ficticios. No se sincroniza con YESS original.</footer>
+<footer>Alpha 4 · Libro de prueba local con saldos ficticios. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -59,7 +60,7 @@
 <dialog id="history"><div class="top"><h3 id="historyName"></h3><button data-close aria-label="Cerrar">✕</button></div><div id="historyBody" class="fields"></div></dialog>
 <dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
-<div id="types"></div>
+<div id="types"></div><button type="button" id="entryLoans">🤝 Préstamos y abonos →</button>
 <div class="moneyHead"><label for="amount">Importe · MXN</label><button type="button" id="mode"><i data-lucide="keyboard"></i><span id="modeText"></span></button></div>
 <div class="moneyBox"><span>$</span><input id="amount" inputmode="decimal" placeholder="0.00" required maxlength="13" autocomplete="off"><button id="clear" type="button" aria-label="Borrar importe">Limpiar</button></div>
 <div id="pad" hidden role="group" aria-label="Teclado numérico"></div>
@@ -74,6 +75,23 @@
 <div class="top"><button id="pickBack" aria-label="Volver" hidden>←</button><h3 id="pickHeading"></h3><button data-close autofocus aria-label="Cerrar selector">✕</button></div>
 <div class="searchArea"><input type="search" autocomplete="off" id="pickSearch" aria-label="Buscar opción"></div>
 <div id="pickList"></div></dialog>
+<dialog id="loans" aria-labelledby="loansHeading">
+<div class="top"><h3 id="loansHeading">Préstamos y deudas</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<div class="loanLine"><input type="month" aria-label="Mes del resumen" id="period"><button id="configure">Límite y fijos</button></div>
+<div id="metrics"></div>
+<div class="loanLine"><select id="statusLoan" aria-label="Estado del préstamo"><option>Activos</option><option>Por pagar</option><option>Por cobrar</option><option>Liquidados</option></select><button id="addLoan" class="primary">+ Préstamo</button></div>
+<div id="loanList"></div>
+</div></dialog>
+<dialog id="loanDialog" aria-labelledby="loanHeading"><form id="loanForm" novalidate>
+<div class="top"><h3 id="loanHeading"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><div id="loanFields"></div>
+<div class="pickField" id="accountArea">Cuenta<select hidden id="loanAccount"></select><button type="button" id="pick-loanAccount" aria-haspopup="dialog"></button></div>
+<p class="help" id="loanHint"></p></div>
+<div id="loanKeyboard" hidden><button type="button" id="hideLoanPad">Listo ↓</button><div id="loanPad"></div></div><div role="alert" id="loanError"></div>
+<div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="saveLoan">Guardar</button></div>
+</form></dialog>
+
 <dialog id="reader"><div class="top"><h3>Revisar respaldo</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><p>Selecciona una copia JSON de YESS v2 sin credenciales. El análisis se hace en este dispositivo y se descarta al cerrar. No cambia el libro de prueba.</p><input id="file" type="file" accept=".json,application/json"><div id="report" aria-live="polite"></div></div></dialog>
 <div id="message" role="status" hidden></div>

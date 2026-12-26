@@ -125,7 +125,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
   $('archive').onclick=()=>save(true)
   function matches(a:Item,b:Book){
     return b.entries.filter(e=>a.type==='account'?e.account===a.id||e.to===a.id:a.type==='category'?e.category===a.id:
-      e.person===a.id || find(b,e.account).owner===a.id || (e.to&&find(b,e.to).owner===a.id))
+      e.person===a.id || (!!e.account&&find(b,e.account).owner===a.id) || (e.to&&find(b,e.to).owner===a.id))
   }
   function history(a:Item){
     const b=get()

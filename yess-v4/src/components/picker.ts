@@ -2,7 +2,7 @@ import { $, input } from './ui'
 import { find, type Book, type Item } from '../core/ledger'
 import './picker.css'
 
-const fields = ['account','to','category'] as const
+const fields = ['account','to','category','loanAccount'] as const
 type Field = typeof fields[number]
 const norm = (value:string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 const select = (id:Field) => $<HTMLSelectElement>(id)
@@ -14,7 +14,7 @@ export function mountPicker(get:()=>Book){
   const list=$('pickList')
   let field:Field='account'
   let group:Item|undefined
-  const title=(id:Field)=>id==='category'?'Categoría':id==='to'?'Destino':$('from').firstChild!.textContent!.trim()
+  const title=(id:Field)=>id==='category'?'Categoría':id==='to'?'Destino':id==='loanAccount'?'Cuenta':$('from').firstChild!.textContent!.trim()
   function name(a:Item){
     return a.name+(a.owner?' · '+find(get(),a.owner).name:'')
   }

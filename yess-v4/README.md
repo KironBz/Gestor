@@ -1,4 +1,4 @@
-# YESS 4.0 · Alpha 3.2
+# YESS 4.0 · Alpha 4
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
@@ -24,6 +24,17 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha3.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
-Alpha 3.2 pasó siete pruebas de dominio y trece casos de navegador en Chromium. Verificar con teclado virtual real antes de publicar. No hay facturación de tarjetas, cuotas, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
+Alpha 4 pasó quince pruebas de dominio y dieciocho casos de navegador en Chromium. Verificar con teclado virtual real antes de publicar. No hay facturación de tarjetas, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
+
+## Recorrido de Alpha 4
+
+1. En Mi día pulsa Préstamos y deudas. También se abre desde Movimiento → Préstamos y abonos. Usa + Préstamo y elige una persona o registra una institución.
+2. Prueba Me prestaron con $1,000 el 31 de enero de un año pasado. Deja vacío el total y elige Pagos libres. Registra un abono de $500 el 15 de febrero del mismo año.
+3. Cambia el mes y abre Desglose del mes. Con el libro vacío, enero tiene $1,000 de financiamiento recibido, flujo de +$1,000 y $1,000 por pagar al cierre. Febrero muestra $500 de capital devuelto, flujo de −$500 y $500 por pagar. Ingresos y gastos ordinarios quedan en cero en ambos meses. Las tarjetas de préstamos muestran el estado actual.
+4. Prueba $500 en cinco cuotas fijas. Abona $40 y luego $160. La primera cuota queda parcial y después aparecen dos cubiertas. Toca un movimiento en Actividad para abrir su historial. Para corregirlo, deshaz los abonos desde el último en orden inverso. Solo se puede eliminar un origen sin abonos.
+5. Con dos obligaciones opuestas de la misma persona, pulsa Compensar y confirma el importe. El efectivo se conserva. Deshacer elimina los dos apuntes de la compensación.
+6. Límite y fijos permite elegir importe y modo y sumar suscripciones a la previsión. Los fijos no crean pagos automáticos. Registra el gasto cuando lo pagues. Para preservar los meses anteriores, indica el último mes de vigencia en vez de quitar el fijo.
+
+[Reglas de cálculo y almacenamiento](../docs/DATA_MODEL.md#alpha-4). El HTML abierto como archivo puede guardar un libro distinto por ruta. Conserva tu copia previa. Usa datos de prueba hasta completar la migración y la restauración.

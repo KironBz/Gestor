@@ -1,3 +1,5 @@
+import {mountLoans} from './modules/loans'
+import {economicKind,spending} from './core/loans'
 import {movement} from './components/movement'
 import {mountPicker} from './components/picker'
 import {directory,options} from './modules/directory'
@@ -26,10 +28,11 @@ function commit(next:Book){
 }
 function render(){
   draw()
+  loans.draw()
   $('today').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})
-  const net=(k:Kind)=>book.entries.filter(e=>e.kind===k && e.date===today() && !find(book,e.account).owner).reduce((sum,e)=>sum+e.cents,0)
-  $('stats').innerHTML='<span>Entradas hoy<strong>'+pesos(net('Ingreso'))+'</strong></span><span>Gastos hoy<strong>'+pesos(net('Gasto'))+'</strong></span>'
-  const list=book.entries.filter(e=>!find(book,e.account).owner).filter(e=>!input('filter').value||e.kind===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
+  const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
+  $('stats').innerHTML='<span>Ingresos hoy<strong>'+pesos(net('Ingreso'))+'</strong></span><span>Gastos hoy<strong>'+pesos(net('Gasto'))+'</strong></span>'
+  const list=book.entries.filter(e=>!e.account||!find(book,e.account).owner).filter(e=>!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
   const transport=find(book,'Transporte')
   for(const id of ['income','expense']){
     $(id).querySelector('b')!.textContent=transport.emoji
@@ -58,6 +61,8 @@ function setKind(k:Kind){
   $('types').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.textContent===k)))
 }
 function openEntry(k:Kind,e?:Entry,preset=''){
+  if(e?.loan)return loans.show(e.loan.id)
+  $('entryLoans').hidden=!!e
   editing=e?.id
   $('caption').textContent=e?'Editar movimiento':'Nuevo movimiento'
   $('remove').hidden=!e
@@ -117,6 +122,7 @@ $('new').onclick=()=>openEntry('Gasto')
 $('filter').onchange=render
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
 const syncPicker=mountPicker(()=>book)
+const loans=mountLoans(()=>book,commit,syncPicker,message)
 const prepareInput=initPreferences()
 mountReader()
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e))

@@ -22,6 +22,7 @@ export function initPreferences(){
     remember('theme',dark?'dark':'light')
   }
 
+  mountLoanPad()
   const field=input('amount')
   const pad=$('pad')
   const compact=matchMedia('(max-width:640px), (pointer:coarse)')
@@ -41,30 +42,12 @@ export function initPreferences(){
     if(!integrated)field.setSelectionRange(field.value.length,field.value.length)
   }
   function press(key:string){
-    let next=field.value.replace(',','.')
-    if(key==='Backspace')next=next.slice(0,-1)
-    else if(key==='Delete')next=''
-    else{
-      if(replace)next=''
-      if(key==='.')next=(next||'0')+'.'
-      else next=next==='0'?key:next+key
-      if(!/^\d{0,10}(\.\d{0,2})?$/.test(next))return
-    }
+    field.value=nextAmount(field,key,replace)
     replace=false
-    field.value=next
     field.scrollLeft=field.scrollWidth
     $('error').textContent=''
   }
-  for(const key of ['1','2','3','4','5','6','7','8','9','.','0','Backspace']){
-    const button=document.createElement('button')
-    button.type='button'
-    if(key==='Backspace'){
-      button.setAttribute('aria-label','Borrar último dígito')
-      button.innerHTML='<i data-lucide="delete"></i>'
-    }else button.textContent=key
-    button.onclick=()=>press(key)
-    pad.append(button)
-  }
+  keys(pad,press)
   field.onkeydown=event=>{
     const key=event.key===','?'.':event.key
     if(!field.readOnly||event.ctrlKey||event.metaKey||event.altKey)return
@@ -80,4 +63,69 @@ export function initPreferences(){
     display(mode?mode==='pad':compact.matches)
     replace=true
   }
+}
+
+function nextAmount(field:HTMLInputElement,key:string,replace:boolean){
+    let next=field.value.replace(',','.')
+    if(key==='Backspace')next=next.slice(0,-1)
+    else if(key==='Delete')next=''
+    else{
+      if(replace)next=''
+      if(key==='.')next=(next||'0')+'.'
+      else next=next==='0'?key:next+key
+      if(!/^\d{0,10}(\.\d{0,2})?$/.test(next))return field.value
+    }
+    return next
+}
+function keys(pad:HTMLElement,press:(k:string)=>void){
+  for(const key of ['1','2','3','4','5','6','7','8','9','.','0','Backspace']){
+    const button=document.createElement('button')
+    button.type='button'
+    if(key==='Backspace'){
+      button.setAttribute('aria-label','Borrar último dígito')
+      button.innerHTML='<i data-lucide="delete"></i>'
+    }else button.textContent=key
+    button.onclick=()=>press(key)
+    pad.append(button)
+  }
+}
+
+// Comparte el teclado y la preferencia con el formulario de movimientos.
+function mountLoanPad(){
+  const dialog=$('loanDialog'),tray=$('loanKeyboard')
+  const compact=matchMedia('(max-width:640px), (pointer:coarse)')
+  let target:HTMLInputElement|undefined,replace=true
+  const hide=()=>{tray.hidden=true;target=undefined}
+  const press=(key:string)=>{
+    if(!target)return
+    target.value=nextAmount(target,key,replace)
+    replace=false
+    target.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  keys($('loanPad'),press)
+  $('hideLoanPad').onclick=()=>{target?.blur();hide()}
+  tray.onpointerdown=ev=>ev.preventDefault()
+  dialog.addEventListener('focusin',ev=>{
+    const el=ev.target
+    if(el instanceof Node&&tray.contains(el))return
+    hide()
+    if(!(el instanceof HTMLInputElement)||el.dataset.money!=='yes')return
+    target=el
+    replace=true
+    tray.hidden=false
+    el.scrollIntoView({block:'nearest'})
+  })
+  dialog.addEventListener('input',ev=>{
+    if(ev.target===target)replace=false
+  })
+  dialog.addEventListener('close',hide)
+  const observer=new MutationObserver(()=>{
+    const pref=preference(compact.matches?'touch':'desktop')
+    if(pref?pref!=='pad':!compact.matches)return
+    dialog.querySelectorAll<HTMLInputElement>('input[inputmode=decimal]').forEach(el=>{
+      el.dataset.money='yes'
+      el.inputMode='none'
+    })
+  })
+  observer.observe($('loanFields'),{childList:true,subtree:true})
 }

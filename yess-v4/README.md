@@ -37,3 +37,7 @@ Compilación y cinco casos Vitest superados. Playwright validó el recorrido de 
 ## Preferencias de Alpha 2
 
 Usa el sol o la luna del encabezado para cambiar de tema. En móvil los números se introducen dentro del editor. Si el valor ya está precargado, el primer dígito lo sustituye. Para recuperar la entrada anterior pulsa Teclado del sistema. En escritorio la entrada física sigue activa por defecto.
+
+## Ejemplo interactivo de cuentas
+
+En Mis cuentas → Ver ejemplo, prueba mover dinero bajo resguardo y reservar dinero propio. Ambas acciones son reversibles y solo modifican el ejemplo. Al abrirlo de nuevo vuelve al estado inicial. El archivo dist/YESS-Cuentas.html generado por npm run standalone abre directamente el ejemplo. No es una nueva versión del modelo persistente.

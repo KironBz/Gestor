@@ -25,10 +25,34 @@
 <button id="expense"><b><i data-lucide="train-front"></i></b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
 <div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option></select></div>
 <div class="panel" id="activity"></div></div>
-<aside><h3>Mis cuentas</h3><div class="panel" id="accounts"></div><button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
+<aside><div class="inline"><h3>Mis cuentas</h3><button id="fundsOpen">Ver ejemplo</button></div><div class="panel" id="accounts"></div><button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
 <p class="help">Toca la estrella para elegir tu cuenta principal. Los saldos negativos se muestran en rojo.</p></aside></div>
 <footer>Prueba local · Saldo inicial ficticio de $100 en Efectivo. Los cambios se guardan solo en este navegador.</footer>
 </main>
+<dialog id="funds" aria-labelledby="fundsLabel">
+<div class="top"><h3 id="fundsLabel">Mercado Pago · Ejemplo</h3><button data-close aria-label="Cerrar ejemplo">✕</button></div>
+<div class="fields" id="fundsBody">
+<div class="fundsCard">
+<div class="line"><span>Saldo de la cuenta</span><strong id="fundsTotal"></strong></div>
+<small>Puedes gastar</small>
+<div id="fundsFree"></div>
+<div id="slices" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
+<div class="line"><span class="legend">Disponible para ti</span><strong id="freeRow"></strong></div>
+<div class="line"><span class="legend reserve">Apartado para pagos</span><strong id="fundsReserved"></strong></div>
+<div class="line"><span class="legend held">De otras personas</span><strong id="fundsHeld"></strong></div>
+<details><summary>Ver sobres y personas</summary>
+<div class="line">Deudas<strong id="debtReserve"></strong></div>
+<div class="line">Suscripciones<strong>$200.00</strong></div>
+<div class="line">Mamá en esta cuenta<strong id="motherHere"></strong></div>
+<div class="line">Otra persona aquí<strong>$100.00</strong></div>
+<div class="line">Mamá en efectivo, fuera de la cuenta<strong id="motherCash"></strong></div>
+</details>
+<p id="effect" role="status"></p>
+<button id="moveExample" class="outline"></button>
+<button id="reserveExample" class="outline"></button>
+<p class="help">Simulación con dinero ficticio. Al cerrar vuelves a Mi día sin cambiar tus movimientos.</p>
+</div></dialog>
 <dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div id="types"></div>

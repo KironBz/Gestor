@@ -1,0 +1,24 @@
+#fundsOpen{font-size:14px;margin:0;color:var(--blue)}
+#funds{--mint:#007461;--gold:#975916;--iris:#6948ac;--inset:#eff4fb}
+[data-theme=dark] #funds{--mint:#75e5c5;--gold:#ffcc80;--iris:#bfa5ff;--inset:#1d2e46}
+#fundsBody{padding-top:5px}
+#funds .fundsCard{background:var(--inset);padding:17px;border-radius:16px;margin:8px 0 13px}
+#funds small{font-size:12px;font-weight:600}
+#funds .line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#fundsFree{font-size:36px;font-weight:700;color:var(--mint);letter-spacing:-1px}
+#slices{display:flex;gap:3px;overflow:hidden;border-radius:5px;margin-top:10px;height:10px}
+#slices i{background:var(--mint);transition:width .22s}
+#slices i:nth-child(2),#funds .reserve::before{background:var(--gold)}
+#slices i:nth-child(3),#funds .held::before{background:var(--iris)}
+#funds .legend{font-size:15px;font-weight:600;flex:1}
+#funds .legend::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mint);margin-right:8px}
+#funds .legend.reserve::before{background:var(--gold)}
+#funds .legend.held::before{background:var(--iris)}
+#funds .line{min-height:38px}
+#funds summary{font-size:13px;margin:2px 0 0;padding:7px 0}
+#funds details .line{color:var(--muted);font-size:13px;min-height:28px}
+#funds details{border-bottom:1px solid var(--line);padding-bottom:7px}
+#funds .outline{margin-top:8px}
+#effect{font-size:14px;margin:13px 0 3px;min-height:40px}
+#funds p.help{margin:10px 0 0}
+@media(max-width:370px){#funds .legend,#funds .line,#funds .outline{font-size:13px}#funds .outline{padding:10px 5px}#funds h3{font-size:16px}}

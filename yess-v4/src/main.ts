@@ -1,3 +1,4 @@
+import {mountFundsExample} from './modules/funds-example'
 import {$,input,pesos,safe} from './components/ui'
 import './styles/base.css'
 import './styles/preferences.css'
@@ -98,6 +99,7 @@ $('filter').onchange=render
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
 const prepareInput=initPreferences()
 mountReader()
+mountFundsExample()
 try{book=read(localStorage);render()}catch{
   document.querySelector('main')!.textContent='No se pudo abrir el libro de prueba. Verifica el almacenamiento local. La copia original sigue intacta.'
 }

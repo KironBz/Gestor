@@ -24,3 +24,7 @@ Tema oscuro inicial con fondo #0c1421, superficie #141f30, texto #e7eef9, acció
 El importe usa teclado integrado por defecto en pantallas de hasta 640 px o puntero principal de precisión baja. En escritorio conserva la entrada física. El botón junto a Importe permite alternar sin borrar el valor. La primera cifra sustituye un importe precargado. Se admiten dos decimales, retroceso y limpieza total. Título y notas usan el teclado del dispositivo. El panel de acciones permanece separado del área desplazable.
 
 Las preferencias se guardan en yess.v4.ui.theme, yess.v4.ui.touch y yess.v4.ui.desktop. El libro de prueba conserva la clave de Alpha 1. No hay migración ni cambios al cálculo. La persistencia en archivos locales puede variar entre navegadores y rutas.
+
+## Prototipo de cuentas · Divulgación progresiva
+
+Destacar el disponible personal y mostrar el saldo de cuenta como referencia. Tres cantidades con etiquetas y una barra proporcional distinguen disponible, reservado y ajeno. Desplegar personas y sobres solo a petición. La simulación separada permite comparar el efecto de cambiar la ubicación de fondos ajenos y de reservar fondos propios sin alterar el libro.

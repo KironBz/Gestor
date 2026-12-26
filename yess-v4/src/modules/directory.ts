@@ -1,0 +1,218 @@
+import {$,input,pesos,safe} from '../components/ui'
+import {splitOpening,balances,find,own,enabled,path,nature,amount,type Item,type Entity,type Book,type Entry} from '../core/ledger'
+import './directory.css'
+
+export function options(book:Book,list:Item[],select:string,id?:string){
+  const el=$<HTMLSelectElement>(select)
+  const previous=id??el.value
+  el.replaceChildren(...list.map(a=>new Option(a.emoji+' '+path(book,a),a.id)))
+  if(list.some(a=>a.id===previous))el.value=previous
+}
+const label={account:'Cuenta',category:'Categoría',person:'Persona'}
+const badge=(a:Item)=>'<span class="badge" style="--tint:'+a.color+'">'+safe(a.emoji)+'</span>'
+const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+const modal=$<HTMLDialogElement>('itemModal')
+const blank=(id:string,name:string)=>$<HTMLSelectElement>(id).add(new Option(name,''),0)
+export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,notify:(s:string)=>void,openEntry:(e:Entry)=>void){
+  let tab=0, full=false, current:Item|undefined, parent:Item|undefined
+  let type:Entity='account'
+  const actions:(()=>void)[]=[]
+  const button=(text:string,fn:()=>void,css='')=>'<button class="'+css+'" data-act="'+(actions.push(fn)-1)+'">'+text+'</button>'
+  document.addEventListener('click',e=>{
+    const btn=(e.target as Element).closest<HTMLButtonElement>('[data-act]')
+    if(btn)actions[Number(btn.dataset.act)]?.()
+  })
+  const nav=Array.from($('nav').querySelectorAll('button'))
+  function go(i:number){
+    tab=i
+    type=i===2?'category':i===3?'person':'account'
+    nav.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)))
+    $('directoryBody').replaceChildren()
+    $('directory').hidden=!i
+    $('home').hidden=!!i
+    $('pageTitle').textContent=nav[i]!.textContent
+    $('addItem').textContent='+ '+label[type]
+    input('search').value=''
+    input('showState').value='Activos'
+    refresh()
+    window.scrollTo(0,0)
+  }
+  nav.forEach((btn,i)=>btn.onclick=()=>go(i))
+  nav[0]!.setAttribute('aria-pressed','true')
+  $('manage').onclick=()=>go(1)
+  $('view').onclick=()=>{full=!full;refresh()}
+  $('search').oninput=refresh
+  $('showState').onchange=refresh
+  $('addItem').onclick=()=>edit()
+  $('nature').replaceChildren(...nature.map(s=>new Option(s,s)))
+  function depend(){
+    $('personalFields').hidden=!!input('owner').value || input('nature').value==='Crédito'
+    $('hideRow').hidden=!!parent
+    $('splitRow').hidden=!parent||!!current||input('nature').value==='Crédito'||!parent.initial||parent.initial<=0
+    $('linkEnv').hidden=!input('reserved').checked
+    $('openingHint').textContent=input('nature').value==='Crédito'?'Registra el saldo adeudado con signo negativo. El límite de crédito no es saldo.':'Solo el saldo de esta parte. Para separar dinero ya registrado, inicia en cero y usa Transferir.'
+    if(!$('splitRow').hidden && input('split').checked)
+      $('openingHint').textContent='Se resta del saldo directo de '+parent!.name+'. El total de la cuenta se conserva.'
+  }
+  for(const k of ['reserved','owner','nature','split'])$(k).onchange=depend
+  function edit(a?:Item,p?:Item){
+    const b=get()
+    current=a
+    parent=p??(a?.parent?find(b,a.parent):undefined)
+    $('itemCaption').textContent=(a?'Editar ':'Nueva ')+(parent?'sub'+label[type].toLowerCase()+' · '+parent.name:label[type].toLowerCase())
+    $('itemError').textContent=''
+    $('archive').hidden=!a
+    $('archive').textContent=a?.archived?'Restaurar':'Archivar'
+    input('itemName').value=a?.name??''
+    input('emoji').value=a?.emoji??parent?.emoji??(type==='person'?'🙂':type==='account'?'💳':'🏷️')
+    input('color').value=a?.color??parent?.color??'#699bf6'
+    $('bankFields').hidden=type!=='account'
+    $('personFields').hidden=type!=='person'
+    $('scopeField').hidden=type!=='category'
+    input('alias').value=a?.alias??''
+    input('role').value=a?.role??'Ambos'
+    input('scope').value=a?.scope??parent?.scope??'Ambos'
+    input('nature').value=a?.nature??parent?.nature??'Débito'
+    input('opening').value=String((a?.initial??0)/100)
+    const linked=!!a && (b.entries.some(e=>e.account===a.id||e.to===a.id)||b.items.some(i=>i.parent===a.id))
+    input('opening').disabled=type!=='account'||linked
+    options(b,b.items.filter(i=>i.type==='person'&&!i.archived),'owner')
+    blank('owner','Yo')
+    input('owner').value=a?.owner??''
+    input('owner').disabled=linked
+    input('nature').disabled=linked
+    input('primary').checked=a?.id===b.primary
+    input('primary').disabled=a?.id===b.primary
+    input('split').checked=true
+    input('hide').checked=!!a?.hidden
+    input('reserved').checked=a?.reserved??false
+    input('envelope').value=a?.envelope??''
+    $('envelopes').replaceChildren(...Array.from(new Set(b.items.map(x=>x.envelope).filter(Boolean))).map(x=>new Option(x,x)))
+    depend()
+    modal.showModal()
+    modal.querySelector('.fields')!.scrollTop=0
+  }
+  function save(archive:boolean){
+    const b=get()
+    try{
+      const item:Item=archive&&current?{...current,archived:!current.archived}:{
+        id:current?.id??crypto.randomUUID(),type,parent:parent?.id,archived:current?.archived,
+        name:input('itemName').value.trim(),emoji:input('emoji').value.trim(),color:input('color').value}
+      if(!archive){
+        if(type==='account'){
+          item.hidden=!parent&&input('hide').checked
+          item.nature=input('nature').value
+          item.initial=amount(input('opening').value,true)
+          item.owner=input('owner').value||undefined
+          item.reserved=own(item)&&input('reserved').checked
+          if(item.reserved)item.envelope=input('envelope').value.trim()
+        }else if(type==='person'){
+          item.role=input('role').value
+          item.alias=input('alias').value.trim()
+        }else item.scope=input('scope').value
+      }
+      const base=type==='account' && !current && !$('splitRow').hidden && input('split').checked && item.initial ? splitOpening(b,item) : b.items
+      const items=current?b.items.map(x=>x.id===item.id?item:x):[...base,item]
+      const primary=!archive&&type==='account'&&own(item)&&input('primary').checked?item.id:b.primary
+      commit({...b,items,primary,revision:b.revision+1})
+      modal.close()
+      notify(archive?(item.archived?'Archivado':'Restaurado'):'Cambios guardados')
+    }catch(e){$('itemError').textContent=e instanceof Error?e.message:'No se pudo guardar.'}
+  }
+  $('itemForm').onsubmit=e=>{e.preventDefault();save(false)}
+  $('archive').onclick=()=>save(true)
+  function matches(a:Item,b:Book){
+    return b.entries.filter(e=>a.type==='account'?e.account===a.id||e.to===a.id:a.type==='category'?e.category===a.id:
+      e.person===a.id || find(b,e.account).owner===a.id || (e.to&&find(b,e.to).owner===a.id))
+  }
+  function history(a:Item){
+    const b=get()
+    $('historyName').textContent=path(b,a)
+    const entries=matches(a,b).sort((x,y)=>y.date.localeCompare(x.date))
+    const count=entries.reduce((v,e)=>v+(e.kind==='Ingreso'?e.cents:e.kind==='Gasto'?-e.cents:0),0)
+    $('historyBody').innerHTML=(a.type==='category'?'<p>Neto de la categoría · '+pesos(count)+'</p>':'')+(a.type==='account'?'<p>Saldo inicial · '+pesos(a.initial!)+'</p>':'')+
+      (entries.map(e=>'<button class="record"><strong>'+safe(e.title||e.kind)+' · '+pesos(e.cents)+'</strong><em>'+e.date+' · '+safe(path(b,find(b,e.account))+(e.to?' → '+path(b,find(b,e.to)):''))+'</em></button>').join('')||'<p>Sin movimientos vinculados.</p>')
+    $('historyBody').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{
+      $<HTMLDialogElement>('history').close()
+      openEntry(entries[i]!)
+    })
+    $<HTMLDialogElement>('history').showModal()
+  }
+  function reorder(a:Item,peers:Item[],step:number){
+    const b=get(),other=peers[peers.indexOf(a)+step]
+    if(!other)return
+    const items=b.items.map(x=>x===a?other:x===other?a:x)
+    try{commit({...b,items,revision:b.revision+1})}catch{notify('Recarga para actualizar la lista.')}
+  }
+  function draw(){
+    const expanded=new Set(Array.from($('directoryBody').querySelectorAll<HTMLDetailsElement>('details[open][data-group]')).map(x=>x.dataset.group))
+    actions.length=0
+    const b=get()
+    const {balance,sum,total,available}=balances(b)
+    const visible=(a:Item)=>own(a)&&(full||!a.reserved)
+    $('total').textContent=pesos(full?total:available)
+    $('view').textContent=(full?'Total propio':'Disponible')+' · MXN ⇄'
+    const acc=b.items.filter(x=>x.type==='account'&&enabled(b,x))
+    const children=(a:Item)=>acc.filter(c=>c.parent===a.id)
+    const wallet=(a:Item)=>[a,...children(a)]
+    const cash=(n:number)=>'<strong class="'+(n<0?'negative':'')+'">'+pesos(n)+'</strong>'
+    const line=(a:Item,name:string,detail:string,value:string)=>badge(a)+'<span class="identity">'+safe(name)+(a.id===b.primary?' ★':'')+'<em>'+safe(detail)+'</em></span>'+value
+    const row=(a:Item,name:string,detail:string,value:string)=>'<div class="ledgerRow">'+line(a,name,detail,value)+'</div>'
+    $('hiddenInfo').hidden=!acc.some(a=>a.hidden&&own(a))
+    const parents=acc.filter(a=>!a.parent&&!a.hidden&&wallet(a).some(own))
+    $('accounts').innerHTML=parents.map(a=>{
+      const personal=wallet(a).filter(own)
+      return '<details class="group"><summary>'+line(a,a.name,personal.length>1?(personal.length-1)+' apartados':a.nature!,cash(sum(personal.filter(visible))))+'</summary>'+
+        personal.map(x=>row(x,x===a?'Saldo directo':x.name,x.reserved?'Reservado':'Disponible',cash(balance[x.id]!))).join('')+
+        button('Gestionar cuentas',()=>go(1),'subAction')+'</details>'
+    }).join('')
+    if(!tab)return
+    const q=norm(input('search').value), archive=input('showState').value==='Archivados'
+    const all=b.items.filter(x=>x.type===type && !!x.archived===archive)
+    const hit=(a:Item)=>norm(path(b,a)+' '+(a.alias??'')+' '+(a.envelope??'')).includes(q)
+    function card(a:Item,peers:Item[],child=false){
+      const title=a.parent&&!child?path(b,a):type==='account'&&!a.parent&&own(a)&&children(a).some(own)?'Saldo directo':a.name
+      const count=matches(a,b).length
+      const info=a.type==='person'?[a.alias,a.role].filter(Boolean).join(' · '):a.type==='category'?a.scope!:
+        [a.nature,a.hidden?'Oculta en inicio':'',a.reserved?'Reservado':'',a.envelope].filter(Boolean).join(' · ')
+      const value=type==='account'?cash(balance[a.id]!):''
+      const index=peers.indexOf(a)
+      return '<details class="item '+(child?'child':'')+'"><summary class="ledgerRow">'+line(a,title,info,value||String(count)+' mov.')+'</summary><div class="ops">'+
+        button(archive?'Gestionar':'Editar',()=>edit(a))+button('Historial ('+count+')',()=>history(a))+
+        (!archive&&index>0?button('↑ Subir',()=>reorder(a,peers,-1)):'')+(!archive&&index+1<peers.length?button('↓ Bajar',()=>reorder(a,peers,1)):'')+'</div></details>'
+    }
+    const section=(name:string,body:string)=>body?'<h3>'+name+'</h3><div class="panel">'+body+'</div>':''
+    let html=''
+    if(archive||type==='person')html=section(archive?'Archivados':'Directorio',all.filter(hit).map(a=>card(a,all)).join(''))
+    else{
+      const groups=all.filter(a=>!a.parent&&(type!=='account'||own(a)))
+      for(const a of groups){
+        const subs=all.filter(c=>c.parent===a.id&&(type!=='account'||own(c)))
+        if(!hit(a)&&!subs.some(hit))continue
+        const amountText=type==='account'?cash(sum([a,...subs])):''
+        const subTitle=type==='account'?'subcuenta':'subcategoría'
+        html+='<details class="group panel" data-group="'+b.items.indexOf(a)+'" '+(q||expanded.has(String(b.items.indexOf(a)))?'open':'')+'><summary>'+line(a,a.name,subs.length+' '+subTitle+(subs.length===1?'':'s'),amountText)+'</summary>'+
+          card(a,groups)+subs.map(x=>card(x,subs,true)).join('')+
+          button('+ Añadir '+subTitle,()=>edit(undefined,a),'subAction')+
+          (type==='account'?'<details class="reconcile"><summary>Conciliar saldo completo</summary><p>Incluye resguardos en esta ubicación · '+pesos(sum(wallet(a).filter(x=>x.nature!=='Crédito')))+'</p></details>':'')+'</details>'
+      }
+      if(type==='account'){
+        const credit=all.filter(a=>!a.owner&&a.nature==='Crédito')
+        html+=section('Crédito · separado',credit.filter(hit).map(a=>card(a,credit)).join(''))
+        const held=all.filter(a=>a.owner)
+        const persons=b.items.filter(a=>a.type==='person' && held.some(x=>x.owner===a.id&&hit(x)))
+        if(persons.length)html+='<details class="group panel" data-group="'+'held'+'" '+(q||expanded.has(String('held'))?'open':'')+'><summary>Resguardos · dinero ajeno</summary>'+persons.map(p=>{
+          const list=held.filter(a=>a.owner===p.id)
+          return row(p,p.name,'Total en resguardo',cash(sum(list)))+list.map(a=>card(a,list)).join('')
+        }).join('')+'</details>'
+        const bags=Array.from(new Set(all.map(a=>a.envelope).filter((s):s is string=>!!s)))
+        html+=section('Sobres compartidos',bags.filter(s=>norm(s).includes(q)).map(s=>{
+          const list=all.filter(a=>a.envelope===s)
+          return '<details class="group"><summary>'+safe(s)+cash(sum(list))+'</summary>'+list.map(a=>row(a,path(b,a),'',cash(balance[a.id]!))).join('')+'</details>'
+        }).join(''))
+      }
+    }
+    $('directoryBody').innerHTML=(type==='account'&&!archive?'<p class="help">Aquí ves el total propio de cada grupo. Abre una cuenta para editar sus apartados o conciliar el saldo.</p>':'')+(html||'<p class="empty">Sin resultados.</p>')
+  }
+  return draw
+}

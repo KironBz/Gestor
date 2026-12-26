@@ -1,5 +1,24 @@
-export const accounts = ['Efectivo', 'Metro', 'Metro 2', 'Mercado Pago'] as const
-export type Account = typeof accounts[number]
+export type Account=string
+export type Entity='account'|'category'|'person'
+export const nature=['Efectivo','Débito','Monedero','Ahorro','Inversión','Crédito','Otra']
+export interface Item {
+  id:string
+  type:Entity
+  name:string
+  emoji:string
+  color:string
+  parent?:string
+  archived?:boolean
+  hidden?:boolean
+  nature?:string
+  initial?:number
+  owner?:string
+  reserved?:boolean
+  envelope?:string
+  role?:string
+  alias?:string
+  scope?:string
+}
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
@@ -11,9 +30,11 @@ export interface Entry {
   cents: number
   category: string
   title: string
+  person?: string
   note: string
 }
 export interface Book {
+  items:Item[]
   version: 4
   revision: number
   primary: Account
@@ -31,42 +52,125 @@ export function amount(raw: string, signed = false) {
   if (!signed && cents <= 0) throw Error('El importe debe ser mayor a cero.')
   return cents
 }
-export function demo(): Book {
-  return {version:4,revision:0,primary:'Efectivo',entries:[]}
-}
-export function balances(book:Book) {
-  const balance:Record<Account,number> = {Efectivo:10000,Metro:0,'Metro 2':0,'Mercado Pago':0}
-  for (const e of book.entries) {
-    balance[e.account] += e.kind === 'Ingreso' ? e.cents : -e.cents
-    if (e.kind === 'Transferencia' && e.to) balance[e.to] += e.cents
-    if (!Object.values(balance).every(Number.isSafeInteger)) throw Error('Saldo fuera de rango.')
+
+export function demo():Book{
+  const items:Item[]=[]
+  function add(type:Entity,id:string,name:string,emoji:string,color:string,props:Partial<Item>={}){
+    items.push({type,id,name,emoji,color,...props})
   }
-  const total = Object.values(balance).reduce((a,b)=>a+b,0)
-  if (!Number.isSafeInteger(total)) throw Error('Total fuera de rango.')
-  return {balance,total}
+  add('account','mp','Mercado Pago','💳','#45b7fa',{initial:6500,nature:'Débito'})
+  add('account','Efectivo','Efectivo','💵','#28b498',{initial:10000,nature:'Efectivo'})
+  add('account','Metro','Metro','🚇','#fc9743',{initial:0,nature:'Monedero'})
+  add('account','Metro 2','Metro 2','🚆','#ef767a',{initial:0,nature:'Monedero'})
+  for(const [id,name,emoji] of [['debt','Deudas','📩'],['subs','Suscripciones','🎬'],['spare','Reserva','🛟']] as const)
+    add('account',id,name,emoji,'#739af3',{parent:'mp',nature:'Débito',reserved:true,initial:0,envelope:id==='debt'?'Sobre 120':''})
+  add('account','cashbag','Sobre físico','✉️','#5fbaa4',{parent:'Efectivo',nature:'Efectivo',reserved:true,initial:0,envelope:'Sobre 120'})
+  add('person','mom','Mamá','🌸','#ec93bc',{role:'Ambos'})
+  add('account','held','Resguardo','🌸','#ec93bc',{parent:'mp',owner:'mom',nature:'Débito',initial:3500})
+  add('account','heldCash','Resguardo','🌸','#ec93bc',{parent:'Efectivo',owner:'mom',nature:'Efectivo',initial:0})
+  for(const [name,emoji] of [['Transporte','🚇'],['Comida','🍴'],['Educación','📚'],['Ocio','🎟️'],['Teléfono','📱'],['Otro','🏷️']] as const)
+    add('category',name,name,emoji,'#629af7',{scope:'Ambos'})
+  add('category','coffee','Cafetería','☕','#bf8357',{scope:'Gasto',parent:'Comida'})
+  return {version:4,revision:0,primary:'Efectivo',items,entries:[]}
 }
-export function validate(book:Book) {
-  const bad = () => {throw Error('Libro incompatible. Se conservó la copia existente.')}
-  if (book.version!==4 || !Number.isSafeInteger(book.revision) || book.revision<0 ||
-      !accounts.includes(book.primary) || !Array.isArray(book.entries)) bad()
-  const ids = new Set<string>()
-  for (const e of book.entries) {
-    if (typeof e.id!=='string' || !e.id || ids.has(e.id) || !accounts.includes(e.account)
-      || !kinds.includes(e.kind) || !Number.isSafeInteger(e.cents) || e.cents<=0 || e.cents>999999999999
-      || ![e.title,e.note,e.category,e.date].every(x=>typeof x==='string')
-      || !e.category.trim() || !/^\d{4}-\d\d-\d\d$/.test(e.date)
-      || new Date(e.date).toISOString().slice(0,10)!==e.date) bad()
-    if (e.kind==='Transferencia' ? !e.to || !accounts.includes(e.to) || e.account===e.to : e.to!==undefined)
-      throw Error('Selecciona dos cuentas distintas.')
+export function find(book:Book,id:string){
+  const item=book.items.find(x=>x.id===id)
+  if(!item)throw Error('Registro inexistente.')
+  return item
+}
+export function path(book:Book,a:Item){
+  return (a.parent?find(book,a.parent).name+' › ':'')+a.name+(a.owner?' · '+find(book,a.owner).name:'')
+}
+export function enabled(book:Book,a:Item){
+  return !a.archived && (!a.parent || !find(book,a.parent).archived)
+}
+export function own(a:Item){
+  return !a.owner && a.nature!=='Crédito'
+}
+export function balances(book:Book){
+  const accounts=book.items.filter(a=>a.type==='account')
+  const balance:Record<string,number>=Object.create(null)
+  const add=(a:number,b:number)=>{
+    if(!Number.isSafeInteger(a+b))throw Error('Saldo fuera de rango.')
+    return a+b
+  }
+  for(const a of accounts)balance[a.id]=a.initial!
+  for(const e of book.entries){
+    balance[e.account]=add(balance[e.account]!,e.kind==='Ingreso'?e.cents:-e.cents)
+    if(e.to)balance[e.to]=add(balance[e.to]!,e.cents)
+  }
+  const sum=(list:Item[])=>list.reduce((n,a)=>add(n,balance[a.id]!),0)
+  const personal=accounts.filter(own)
+  return {balance,sum,total:sum(personal),available:sum(personal.filter(a=>!a.reserved))}
+}
+export function validate(book:Book){
+  function check(ok:unknown,text='Libro incompatible. Se conservó la copia existente.'):asserts ok{
+    if(!ok)throw Error(text)
+  }
+  check(book.version===4 && Number.isSafeInteger(book.revision) && book.revision>=0 && Array.isArray(book.items) && Array.isArray(book.entries))
+  const names=new Set<string>(), ids=new Set<string>()
+  for(const a of book.items){
+    check(typeof a.id==='string' && a.id && !ids.has(a.id) && ['person','category','account'].includes(a.type))
+    ids.add(a.id)
+    check(typeof a.name==='string' && a.name.trim() && typeof a.emoji==='string' && /^#[a-f0-9]{6}$/i.test(a.color),'Revisa nombre, emoji y color.')
+    const signature=JSON.stringify([a.type,a.parent,a.owner,a.name.trim().toLowerCase()])
+    check(!names.has(signature),'Ya existe ese nombre en este grupo.')
+    names.add(signature)
+    if(a.parent){
+      const p=find(book,a.parent)
+      check(p.type===a.type && !p.parent && !p.owner && a.type!=='person' && (!p.archived||a.archived),'Grupo no válido o archivado.')
+    }
+    if(a.type==='account'){
+      check(Number.isSafeInteger(a.initial) && nature.includes(a.nature!))
+      if(a.owner)check(a.nature!=='Crédito','El resguardo requiere una cuenta de fondos, no crédito.')
+      if(a.owner)check(find(book,a.owner).type==='person' && !find(book,a.owner).archived,'Conserva la persona vinculada al resguardo.')
+      if(a.envelope)check(a.reserved && own(a),'Los sobres requieren ahorro propio reservado.')
+    }
+    if(a.type==='category')check(['Ingreso','Gasto','Ambos'].includes(a.scope!))
+  }
+  const primary=find(book,book.primary)
+  check(primary.type==='account' && own(primary) && enabled(book,primary),'Elige otra cuenta principal antes de continuar.')
+  ids.clear()
+  for(const e of book.entries){
+    check(typeof e.id==='string' && e.id && !ids.has(e.id) && find(book,e.account).type==='account'
+      && kinds.includes(e.kind) && Number.isSafeInteger(e.cents) && e.cents>0 && e.cents<=999999999999
+      && [e.title,e.note,e.category,e.date].every(x=>typeof x==='string')
+      && /^\d{4}-\d\d-\d\d$/.test(e.date) && new Date(e.date).toISOString().slice(0,10)===e.date)
+    if(e.person)check(find(book,e.person).type==='person')
+    if(e.kind==='Transferencia'){
+      check(e.to && e.to!==e.account && find(book,e.to).type==='account','Selecciona dos cuentas distintas.')
+      check(find(book,e.account).owner===find(book,e.to).owner,'El destino debe pertenecer a la misma persona.')
+    }else{
+      check(!e.to)
+      const cat=find(book,e.category)
+      check(cat.type==='category' && (cat.scope==='Ambos'||cat.scope===e.kind),'Categoría incompatible con el movimiento.')
+    }
     ids.add(e.id)
   }
-  balances(book)
+  const {balance}=balances(book)
+  for(const a of book.items)if(a.type==='account'){
+    if(a.archived)check(balance[a.id]===0,'Antes de archivar, deja el saldo en cero.')
+    if(a.owner||a.reserved)check(balance[a.id]!>=0,'El apartado o resguardo no tiene saldo suficiente.')
+  }
   return book
 }
 export function update(book:Book, id:string, entry?:Entry) {
+  if (entry && [entry.account,entry.to,entry.person,entry.kind!=='Transferencia'?entry.category:undefined].some(id=>id && !enabled(book,find(book,id))))throw Error('Reactiva el registro archivado para editar.')
   if (entry && entry.id!==id) throw Error('Identidad incorrecta.')
   const exists = book.entries.some(e=>e.id===id)
   const entries = !entry ? book.entries.filter(e=>e.id!==id) : exists ?
     book.entries.map(e=>e.id===id ? entry : e) : [entry,...book.entries]
   return validate({...book,revision:book.revision+1,entries})
+}
+
+
+// Distribuye la base de apertura sin crear ingresos ni simular un préstamo.
+export function splitOpening(b:Book,item:Item){
+  if(!item.parent || item.type!=='account' || item.nature==='Crédito' || item.initial===undefined || item.initial<0)
+    throw Error('Revisa el importe y la cuenta de origen.')
+  const source=find(b,item.parent)
+  if(!own(source)||source.initial!<item.initial || balances(b).balance[source.id]!<item.initial)
+    throw Error('El importe supera el saldo inicial o directo. Inicia en cero para transferir después.')
+  const initial=source.initial!-item.initial
+  return b.items.map(i=>i===source?{...i,initial}:i)
 }

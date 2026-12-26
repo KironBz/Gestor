@@ -1,6 +1,6 @@
 # YESS · Gestor de finanzas personales
 
-**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). La Alpha 2 ya permite probar el flujo diario en un libro ficticio.
+**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). La Alpha 3 permite probar cuentas, subcuentas, personas, categorías y captura diaria en un libro ficticio.
 
 - [Instalación y recorrido de prueba](yess-v4/README.md)
 - [Especificación y alcance](docs/MASTER_SPEC.md)

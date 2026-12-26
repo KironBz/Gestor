@@ -2,7 +2,7 @@
 
 [Inicio](../README.md) · [Decisiones de producto](decisiones.md) · [Contrato heredado](datos.md) · [Pruebas](pruebas.md)
 
-**D10 · 25 de diciembre de 2026 · Decisión aceptada.** Migrar YESS a TypeScript modular para alinearlo con HBL Suite. El código Blazor sigue disponible como referencia funcional y de compatibilidad. Esta revisión define el destino de la migración. La [Alpha 2](../yess-v4/README.md) implementa el primer recorrido de captura y diagnóstico. La migración definitiva sigue pendiente.
+**D10 · 25 de diciembre de 2026 · Decisión aceptada.** Migrar YESS a TypeScript modular para alinearlo con HBL Suite. El código Blazor sigue disponible como referencia funcional y de compatibilidad. Esta revisión define el destino de la migración. La [Alpha 3](../yess-v4/README.md) implementa el primer recorrido de captura y diagnóstico. La migración definitiva sigue pendiente.
 
 ## Integración con HBL
 
@@ -25,7 +25,7 @@ Ubicar el nuevo proyecto en `yess-v4/` durante la transición. Mantener la aplic
 
 La demo utiliza localStorage en una clave exclusiva. La elección para producción sigue pendiente de pruebas de escritura y recuperación. No compartir la clave heredada ni el Gist activo durante las pruebas. Un identificador legible puede cambiar sin romper el vínculo interno de una deuda. Una transferencia constituye una operación con dos efectos inseparables.
 
-## Primer incremento · Alpha 2
+## Primer incremento · Alpha 3
 
 1. Preparar compilación y pruebas reproducibles, con un perfil de datos sintéticos aislado.
 2. Implementar captura rápida de transporte en ambos sentidos. Probar cuenta principal, fecha de hoy, importe editable, título opcional, corrección y anulación. Verificar teclado móvil y escritorio.

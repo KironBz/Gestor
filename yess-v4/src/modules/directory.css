@@ -1,0 +1,56 @@
+#nav{display:flex;gap:6px;padding:16px 0 0;border-bottom:1px solid var(--line)}
+#nav button{padding:0 17px;color:var(--muted);border-bottom:3px solid transparent}
+#nav button[aria-pressed=true]{color:var(--blue);border-color:currentColor}
+#view{color:#d0e3f6;min-height:32px;font-size:14px}
+#manage,.ops button,.subAction{color:var(--blue);font-size:14px}
+#directory{max-width:780px;margin:auto}
+#directory .tools{margin:14px 0}
+.tools input,.tools select{margin:0;min-height:44px}
+#directory .panel{margin:12px 0}
+.group>summary,.ledgerRow{margin:0;display:flex;align-items:center;gap:12px;padding:14px 17px;color:inherit;list-style:none;overflow-wrap:anywhere}
+.group>summary{font-size:15px;min-height:60px}
+.group>summary::-webkit-details-marker{display:none}
+.group>summary:after{content:'›';font-size:22px;line-height:1;color:var(--muted)}
+.group[open]>summary:after{transform:rotate(90deg)}
+.group>summary strong,.ledgerRow strong{margin-left:auto;font-size:15px}
+.group+.group,.item+.item,.group[open]>summary,.group .ledgerRow{border-top:1px solid var(--line)}
+.group[open]>summary{background:#779dd511}
+.identity{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.badge{font-size:21px;padding:7px 0;text-align:center;width:42px;border-radius:13px;overflow:hidden;background:color-mix(in srgb,var(--tint) 18%,transparent);border:1px solid color-mix(in srgb,var(--tint) 50%,transparent)}
+.item .ledgerRow{padding-bottom:0}
+.ops{display:flex;gap:15px;padding:0 16px 4px 70px;flex-wrap:wrap}
+.ops button{font-size:13px}
+.item.child{margin-left:24px;border-left:2px solid var(--line)}
+.subAction,.reconcile,.record{padding:10px 18px}
+.reconcile summary{margin:0}
+#historyBody,#historyName,#itemCaption{overflow-wrap:anywhere}
+.record{border-bottom:1px solid var(--line)}
+.tick{display:flex;align-items:center;gap:9px;min-height:38px}
+.tick input{width:20px;height:20px;margin:0;accent-color:#367ada}
+#color{height:46px;padding:4px}
+#itemError{margin:0;padding:6px 18px;color:#bd3c46}
+[data-theme=dark] #itemError{color:#ffacac}
+#saveItem{flex:1}
+#itemForm .grid{grid-template-columns:1fr 1fr}
+#itemForm label:first-child{margin-top:6px}
+#itemForm .grid label{margin-top:12px}
+#directory .heading h1{font-size:27px}
+@media(max-width:640px){
+#nav{gap:0;justify-content:space-between;padding-top:6px}
+#nav button{font-size:clamp(12px,3.35vw,15px);padding:0 4px}
+.group>summary,.ledgerRow{padding:12px;gap:8px;font-size:14px}
+.ops{padding-left:14px;gap:0 13px}
+.badge{width:34px;font-size:18px}
+.group>summary strong,.ledgerRow strong{font-size:14px}
+#directory .heading h1{font-size:21px}
+#directory .primary{font-size:13px}
+#directory .tools{gap:6px}
+}
+.item .ledgerRow{padding-block:11px;list-style:none;font-size:14px}
+.item .ledgerRow:after{content:'···';color:var(--muted);letter-spacing:1px}
+.item[open] .ledgerRow:after{content:'−'}
+.item .ledgerRow::-webkit-details-marker{display:none}
+.item .ledgerRow .badge{width:33px;font-size:17px}
+.record{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+#directoryBody summary{overflow-wrap:anywhere}
+@media(max-width:380px){.item.child{margin-left:9px}.item .ledgerRow{gap:5px}.ops button{font-size:12px}}

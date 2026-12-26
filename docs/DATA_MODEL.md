@@ -4,19 +4,22 @@
 
 ## Esquema experimental del libro local
 
-La clave exclusiva es `yess.v4.alpha1.demo`. La versión 4 identifica el prototipo en esa clave. El formato persistente de producción aún no está cerrado. El libro abre con una base ficticia de 10000 centavos en Efectivo y cero en las demás cuentas. Esta base está en código y no cuenta como ingreso.
+Clave exclusiva de la demo `yess.v4.alpha3.demo`. No se mezclan libros Alpha 1 o 2, el ejemplo anterior de resguardos ni el respaldo v2.
 
 | Entidad | Campos y reglas |
 |---|---|
-| Book | version 4, revision entera creciente, primary entre las cuentas disponibles y entries con ID único. |
-| Entry | id UUID estable en nuevas altas, date como día local YYYY-MM-DD, kind en Ingreso, Gasto o Transferencia, account de origen o receptora del ingreso. |
-| Importe | cents en centavos MXN enteros positivos. Hasta diez cifras enteras y dos decimales en el campo. El separador puede ser punto o coma. |
-| Destino | to solo para transferencia. Origen y destino distintos. Un único registro produce dos efectos opuestos. |
-| Presentación | category obligatoria. title y note admiten cadena vacía. No participan en identidad ni aritmética. |
+| Book | version 4, revision creciente, primary apunta a una cuenta propia activa, items aporta catálogos y entries contiene el historial. |
+| Item | id estable, type account/category/person, name, color, emoji, parent opcional y archived. Solo hay un nivel de descendencia. El orden es el del arreglo. |
+| Cuenta | initial en centavos, nature, owner opcional vinculado a una persona, hidden para ocultar en inicio, reserved para excluir del disponible y envelope para agrupar reservas propias. |
+| Categoría | scope de Ingreso, Gasto o Ambos. El filtro de captura aplica el alcance de cada fila. |
+| Persona | alias y role. Vincular como contraparte de un movimiento es distinto de ser propietaria del saldo. |
+| Entry | id, date local, kind, account, to solo en transferencia, cents positivo, category por ID o marca Transferencia, person opcional, title y note. |
 
-Al corregir se sustituye el registro por ID. Al eliminar se quita la operación entera. La suma de saldos incluye todas las cuentas de la demo y permite negativos visibles. El historial ordena por fecha descendente y conserva el orden de alta en el mismo día. La vista de hoy excluye transferencias. No hay historial de versiones de las ediciones en esta fase.
+El saldo directo suma el inicial y las entradas menos las salidas. Una transferencia debita y acredita con un solo registro. Corregir sustituye por ID y borrar revierte ambos efectos. Las transferencias de terceros requieren un destino del mismo propietario. Las reservas y los resguardos no admiten saldo negativo.
 
-El servicio lee y compara la copia anterior antes de escribir. Si es distinta, pide recargar. Esta comparación no garantiza exclusión mutua entre escrituras simultáneas. Un libro inválido bloquea la captura. No se inicializa encima de él.
+El grupo suma su saldo directo y el de sus hijos propios sin crédito. Disponible excluye también reservas. Ocultar un grupo de inicio conserva los totales. La conciliación agrega resguardos, excluyendo crédito. El listado de resguardos muestra saldos por persona y ubicación. Las entradas de resguardo no se muestran en la actividad personal. Un crédito se presenta aparte con saldo firmado. No se calcula patrimonio neto en este incremento.
+
+Separar dinero de apertura reasigna parte del saldo inicial del grupo al crear la subcuenta. La suma física se conserva. Se limita al saldo inicial y directo disponible. Una reserva compartida se identifica por el mismo texto de sobre y su total es una vista derivada. La versión de producción requerirá identificadores de sobre y un registro de cambios.
 
 ## Lectura del esquema 2
 
@@ -30,7 +33,7 @@ El servicio lee y compara la copia anterior antes de escribir. Si es distinta, p
 
 ## Diseño de producción pendiente
 
-Usar IDs estables para cuentas, personas y categorías en lugar de las etiquetas fijas de la demo. Vincular cada pago con deudaId y cada cuota con su calendario. Preservar referencia legible y fecha de alta. Distinguir una obligación de los movimientos que la liquidan.
+Conservar los identificadores de catálogo durante la migración. Vincular cada pago con deudaId y cada cuota con su calendario. Preservar referencia legible y fecha de alta. Distinguir una obligación de los movimientos que la liquidan.
 
 Un sobre agrupa asignaciones con cuentaId, sobreId, periodo e importe. Reservar reduce la disponibilidad libre sin cambiar patrimonio. Mover entre cuentas cambia la ubicación y consumir la reserva enlaza con un solo movimiento. Un beneficio de una suscripción no genera otro cargo.
 

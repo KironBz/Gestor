@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · DEMO</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α3</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> Revisar respaldo</button></div></header>
-<main class="wrap"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
-<section class="hero"><div><span>Saldo total · MXN</span><h2 id="total"></h2><div id="stats"></div></div>
+<main class="wrap"><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
+<section class="hero"><div><button id="view">Disponible ▾</button><h2 id="total"></h2><div id="stats"></div></div>
 <svg class="scene" viewBox="0 0 460 200" aria-hidden="true">
 <circle cx="307" cy="94" r="83" fill="#ffd891"/>
 <path fill="#698bb8" d="M0 161L88 88 130 116 198 57 240 81 270 68 349 125 433 49 483 96V200H0"/>
@@ -25,34 +25,38 @@
 <button id="expense"><b><i data-lucide="train-front"></i></b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
 <div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option></select></div>
 <div class="panel" id="activity"></div></div>
-<aside><div class="inline"><h3>Mis cuentas</h3><button id="fundsOpen">Ver ejemplo</button></div><div class="panel" id="accounts"></div><button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
-<p class="help">Toca la estrella para elegir tu cuenta principal. Los saldos negativos se muestran en rojo.</p></aside></div>
-<footer>Prueba local · Saldo inicial ficticio de $100 en Efectivo. Los cambios se guardan solo en este navegador.</footer>
+<aside><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
+<button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
+<p class="help">Toca una cuenta para consultar sus apartados. El dinero ajeno y el crédito quedan fuera de tus totales.</p></aside></div></section>
+<section id="directory" hidden>
+<div class="heading"><h1 id="pageTitle">Cuentas</h1><button class="primary" id="addItem">+ Cuenta</button></div>
+<div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
+<div id="directoryBody"></div>
+</section>
+<footer>Alpha 3 · Libro de prueba local con saldos ficticios. No se sincroniza con YESS original.</footer>
 </main>
-<dialog id="funds" aria-labelledby="fundsLabel">
-<div class="top"><h3 id="fundsLabel">Mercado Pago · Ejemplo</h3><button data-close aria-label="Cerrar ejemplo">✕</button></div>
-<div class="fields" id="fundsBody">
-<div class="fundsCard">
-<div class="line"><span>Saldo de la cuenta</span><strong id="fundsTotal"></strong></div>
-<small>Puedes gastar</small>
-<div id="fundsFree"></div>
-<div id="slices" aria-hidden="true"><i></i><i></i><i></i></div>
+<dialog id="itemModal"><form id="itemForm">
+<div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<label>Nombre<input id="itemName" maxlength="45" required></label>
+<div class="grid"><label>Emoji<input id="emoji" maxlength="12" required></label><label>Color<input id="color" type="color"></label></div>
+<div id="bankFields">
+<div class="grid"><label>Tipo<select id="nature"></select></label><label>Saldo inicial<input id="opening" inputmode="decimal" required></label></div>
+<label class="tick" id="splitRow"><input id="split" type="checkbox"> Separar del saldo inicial de la cuenta</label>
+<p class="help" id="openingHint">Solo el saldo de esta parte. Para separar dinero ya registrado, inicia en cero y usa Transferir.</p>
+<label>Dueño del dinero<select id="owner"></select></label>
+<div id="personalFields">
+<label class="tick" id="hideRow"><input id="hide" type="checkbox"> Ocultar grupo en Mi día</label>
+<label class="tick"><input id="reserved" type="checkbox"> Excluir del disponible</label>
+<label id="linkEnv">Sobre compartido (opcional)<input id="envelope" list="envelopes" maxlength="40" placeholder="Ej. Sobre 120"><datalist id="envelopes"></datalist></label>
+<label class="tick"><input id="primary" type="checkbox"> Usar como cuenta principal</label></div></div>
+<label id="scopeField">Permitir en<select id="scope"><option>Ambos</option><option>Ingreso</option><option>Gasto</option></select></label>
+<div id="personFields"><label>Alias<input id="alias" maxlength="35"></label><label>Relación<select id="role"><option>Ambos</option><option>Acreedor</option><option>Deudor</option><option>Ninguno</option></select></label></div>
 </div>
-<div class="line"><span class="legend">Disponible para ti</span><strong id="freeRow"></strong></div>
-<div class="line"><span class="legend reserve">Apartado para pagos</span><strong id="fundsReserved"></strong></div>
-<div class="line"><span class="legend held">De otras personas</span><strong id="fundsHeld"></strong></div>
-<details><summary>Ver sobres y personas</summary>
-<div class="line">Deudas<strong id="debtReserve"></strong></div>
-<div class="line">Suscripciones<strong>$200.00</strong></div>
-<div class="line">Mamá en esta cuenta<strong id="motherHere"></strong></div>
-<div class="line">Otra persona aquí<strong>$100.00</strong></div>
-<div class="line">Mamá en efectivo, fuera de la cuenta<strong id="motherCash"></strong></div>
-</details>
-<p id="effect" role="status"></p>
-<button id="moveExample" class="outline"></button>
-<button id="reserveExample" class="outline"></button>
-<p class="help">Simulación con dinero ficticio. Al cerrar vuelves a Mi día sin cambiar tus movimientos.</p>
-</div></dialog>
+<p role="alert" id="itemError"></p>
+<div class="actions"><button type="button" id="archive">Archivar</button><button class="primary" id="saveItem">Guardar</button></div>
+</form></dialog>
+<dialog id="history"><div class="top"><h3 id="historyName"></h3><button data-close aria-label="Cerrar">✕</button></div><div id="historyBody" class="fields"></div></dialog>
 <dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div id="types"></div>
@@ -63,7 +67,7 @@
 <label id="target">Destino<select id="to"></select></label>
 <label id="cat">Categoría<select id="category"><option>Transporte</option><option>Comida</option><option>Educación</option><option>Ocio</option><option>Teléfono</option><option>Otro</option></select></label></div>
 <label>Fecha<input type="date" id="date" required></label>
-<details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
+<label id="who">Persona (opcional)<select id="person"></select></label><details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
 </div><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
 <dialog id="reader"><div class="top"><h3>Revisar respaldo</h3><button data-close aria-label="Cerrar">✕</button></div>

@@ -28,3 +28,7 @@ Las preferencias se guardan en yess.v4.ui.theme, yess.v4.ui.touch y yess.v4.ui.d
 ## Prototipo de cuentas · Divulgación progresiva
 
 Destacar el disponible personal y mostrar el saldo de cuenta como referencia. Tres cantidades con etiquetas y una barra proporcional distinguen disponible, reservado y ajeno. Desplegar personas y sobres solo a petición. La simulación separada permite comparar el efecto de cambiar la ubicación de fondos ajenos y de reservar fondos propios sin alterar el libro.
+
+## Alpha 3 · Preferencia por cuentas agrupadas
+
+La vista de ejemplo anterior queda sustituida por cuentas desplegables. El inicio alterna Disponible y Total propio. La pantalla Cuentas muestra total propio por grupo y mantiene crédito, resguardos y sobres en secciones separadas. El saldo físico solo se ve al desplegar la conciliación. Las acciones secundarias se abren al tocar la fila con tres puntos. La navegación mantiene cuatro destinos para reducir el número de opciones visibles.

@@ -9,16 +9,16 @@ test('centavos',()=>{
 })
 test('saldo, corrección y anulación',()=>{
   const b=update(demo(),'a',e)
-  expect(balances(b).total).toBe(15000)
-  expect(balances(update(b,'a',{...e,cents:200})).total).toBe(10200)
-  expect(balances(update(b,'a')).total).toBe(10000)
+  expect(balances(b).total).toBe(21500)
+  expect(balances(update(b,'a',{...e,cents:200})).total).toBe(16700)
+  expect(balances(update(b,'a')).total).toBe(16500)
 })
 test('transferencia indivisible',()=>{
   const t:Entry={...e,kind:'Transferencia',to:'Metro',cents:3000}
   expect(()=>update(demo(),'a',{...t,to:'Efectivo'})).toThrow()
   const b=update(demo(),'a',t)
   expect(balances(b).balance.Metro).toBe(3000)
-  expect(balances(b).total).toBe(10000)
+  expect(balances(b).total).toBe(16500)
   expect(balances(update(b,'a')).balance.Metro).toBe(0)
 })
 test('rechaza sobreescritura desde copia antigua',()=>{
@@ -31,4 +31,18 @@ test('proyección de v2',()=>{
   expect(preview(JSON.stringify(data)).accounts[0]?.cents).toBe(895)
   expect(()=>preview('{}')).toThrow()
   expect(()=>preview(JSON.stringify({...data,movimientos:[m,m]}))).toThrow()
+})
+test('el resguardo y el crédito no inflan los recursos propios',()=>{
+  const b=demo()
+  b.items.push({type:'account',name:'Crédito',id:'cc',initial:500000,color:'#112233',emoji:'💳',nature:'Crédito'})
+  expect(balances(b).total).toBe(16500)
+  const t:Entry={...e,kind:'Transferencia',account:'held',to:'heldCash',cents:3500}
+  expect(balances(update(b,'a',t)).available).toBe(16500)
+  expect(()=>update(b,'a',{...t,to:'mp'})).toThrow(/persona/)
+  expect(()=>update(b,'a',{...t,cents:3501})).toThrow(/suficiente/)
+})
+test('reservar en una subcuenta solo reduce el disponible',()=>{
+  const b=update(demo(),'a',{...e,kind:'Transferencia',account:'mp',to:'debt',cents:2000})
+  expect(balances(b).available).toBe(14500)
+  expect(balances(b).total).toBe(16500)
 })

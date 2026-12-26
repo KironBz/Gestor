@@ -1,0 +1,36 @@
+# YESS 4.0 · Especificación maestra
+
+[Inicio](../README.md) · [Decisiones](decisiones.md) · [Modelo](DATA_MODEL.md) · [Diseño](DESIGN_SYSTEM.md)
+
+La operación diaria debe poder registrarse con una mano. Los informes deben explicar cómo se llegó a cada saldo. HBL podrá abrir la aplicación de forma independiente sin recibir el contenido del libro. Una versión de demostración nunca escribe sobre el historial real.
+
+## Estado de los módulos
+
+| ID | Alcance y criterio de aceptación | Alpha 1 |
+|---|---|---|
+| 01 Inicio | Mostrar el saldo de las cuentas y las entradas y gastos del día. Cambiar al guardar y al revertir. | Disponible en el libro de prueba |
+| 02 Movimientos | Ingresos y gastos de transporte precargados, captura libre, anotaciones, historial, filtro por tipo, edición, eliminación y transferencias. | Disponible. Favoritos personalizables pendientes |
+| 03 Cuentas | Seleccionar cuenta principal, comparar saldos y distinguir recursos propios, reservados y ajenos. | Cuatro cuentas fijas y principal seleccionable |
+| 04 Préstamos | Diferenciar recibir y prestar. Admitir plazo, total pactado, abonos parciales y resumen por persona. Conservar vínculo al editar. | Diagnóstico de referencias v2 |
+| 05 Tarjetas | Ficha visual, límite, corte, vencimiento, compra, MSI y liquidación. Cargar el gasto una sola vez. | Pendiente |
+| 06 Suscripciones | Vigencia, importe, renovación, beneficios incluidos y responsable por periodo. Una recuperación de tercero debe conservar su vínculo. | Pendiente |
+| 07 Presupuestos | Unificar sobres físicos y digitales por finalidad. Desglosar asignado, reservado, utilizado y faltante por semana y ciclo. | Pendiente |
+| 08 Metas | Prioridad flexible, progreso por etapas, aportaciones y archivo reversible. | Pendiente |
+| 09 Balance | Separar patrimonio, efectivo disponible, deuda y fondos de terceros. Conciliar con saldos externos. | Solo saldo de prueba y lectura por cuenta v2 |
+| 10 Estadísticas | Comparar meses y categorías, seis meses de historial, salud financiera explicable y gastos pequeños frente a diferencias sin justificar. | Flujo mensual v2 |
+| 11 Proyección | Perfiles con y sin beca, compromisos recurrentes y límite personal configurable. Un presupuesto reservado puede exceder el importe realmente debido. | Pendiente |
+| 12 Calendario | Consultar fechas de corte y obligaciones próximas. Filtrar sin alterar la fecha contable. | Secundario |
+| 13 Catálogos | Categorías y subcategorías, personas, colores y emojis editables con ID estable. | Categorías fijas |
+| 14 Configuración | Privacidad, exportación segura, vista previa, migración reversible, sincronización opcional y control de conflictos. | Vista previa local v2 |
+| 15 Auditoría | Seguir cambios, conciliaciones y anulaciones. Investigar relaciones ambiguas antes de importar. | Alertas de vínculos, deuda y transferencias |
+
+## Secuencia de entrega
+
+1. **Validación diaria.** Probar captura móvil, importes, historial y recuperación al reabrir. [Recorrido](../yess-v4/README.md).
+2. **Integridad histórica.** Resolver incidencias de la [auditoría](auditoria.md) que afecten al lector. Incorporar catálogos, préstamos, comprobación de saldos y migración reversible antes de abrir el libro real.
+3. **Planificación.** Integrar tarjetas y suscripciones con obligaciones y sobres. Calcular el apartado semanal repartiendo el faltante entre las fechas de aportación previas al vencimiento. Tratar vencidos por separado y asignar centavos sobrantes de forma explícita. Una previsión nunca crea un asiento.
+4. **Publicación.** Probar copia y restauración, bloqueo ante conflictos, actualización sin conexión, accesibilidad y apertura desde HBL. Validar en Pruebas antes de promover a main.
+
+## Condiciones de continuidad
+
+Cada cambio de dato debe incluir su regla, prueba y migración. Un usuario que nunca active Gist debe conservar la operación local. Los saldos de la demo son ejemplos. Las preferencias y cifras privadas del usuario quedan fuera del repositorio.

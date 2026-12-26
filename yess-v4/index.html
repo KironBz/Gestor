@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · DEMO</span>
+<button id="review"><i data-lucide="file-search"></i> Revisar respaldo</button></div></header>
+<main class="wrap"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
+<section class="hero"><div><span>Saldo total · MXN</span><h2 id="total"></h2><div id="stats"></div></div>
+<svg class="scene" viewBox="0 0 460 200" aria-hidden="true">
+<circle cx="307" cy="94" r="83" fill="#ffd891"/>
+<path fill="#698bb8" d="M0 161L88 88 130 116 198 57 240 81 270 68 349 125 433 49 483 96V200H0"/>
+<path fill="#446e99" d="M0 176L74 147 154 96 178 125 201 108 282 145 349 105 385 120 469 85V205H0"/>
+<g fill="#28476c"><path d="M70 198V139H95V123H118V155H151V99H169V136H211V161H234V135H258V194ZM362 156V83H386V101H408V62H416V45H427V62H438V134H469V200H362"/></g>
+<path d="M15 194L466 124M20 200L466 133" stroke="#80dfd2" stroke-width="3"/>
+<g transform="rotate(-9 280 154)"><path fill="#122a49" d="M74 150H477V157H74Z"/>
+<g id="train"><path d="M115 148L132 123Q136 115 151 115H237V148Z" fill="#e5f6eb"/><path d="M124 136L135 121H152V136Z" fill="#193456"/>
+<path fill="#183654" d="M158 121H173V136H158ZM179 121H194V136H179ZM200 121H215V136H200ZM222 121H232V146H222Z"/>
+<path stroke="#20baaa" stroke-width="5" d="M120 140H237"/></g>
+<use href="#train" x="126"/><use href="#train" x="252"/>
+<path fill="#e5f6eb" d="M241 115H279V148H241ZM367 115H405V148H367Z"/><path fill="#193456" d="M245 121H258V136H245ZM263 121H278V136H263ZM371 121H384V136H371ZM389 121H404V136H389Z"/>
+<path stroke="#20baaa" stroke-width="5" d="M241 140H279M367 140H405"/></g>
+<path fill="#122a49" d="M15 205L460 135V210Z"/><path d="M129 47l8 4 8-6m17-15 6 4 7-6m207 8 8 4 7-7" fill="none" stroke="#daeaea" stroke-width="2"/></svg></section>
+<div class="layout"><div>
+<h3>Registro rápido</h3><div class="quick">
+<button id="income"><b><i data-lucide="arrow-down-left"></i></b><span>Transporte<em>Ingreso</em></span><strong>+$50</strong></button>
+<button id="expense"><b><i data-lucide="train-front"></i></b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
+<div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option></select></div>
+<div class="panel" id="activity"></div></div>
+<aside><h3>Mis cuentas</h3><div class="panel" id="accounts"></div><button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
+<p class="help">Toca la estrella para elegir tu cuenta principal. Los saldos negativos se muestran en rojo.</p></aside></div>
+<footer>Prueba local · Saldo inicial ficticio de $100 en Efectivo. Los cambios se guardan solo en este navegador.</footer>
+</main>
+<dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<div id="types"></div>
+<label>Importe en pesos<input id="amount" inputmode="decimal" placeholder="0.00" required maxlength="13"></label>
+<div class="grid"><label id="from">Cuenta<select id="account"></select></label>
+<label id="target">Destino<select id="to"></select></label>
+<label id="cat">Categoría<select id="category"><option>Transporte</option><option>Comida</option><option>Educación</option><option>Ocio</option><option>Teléfono</option><option>Otro</option></select></label></div>
+<label>Fecha<input type="date" id="date" required></label>
+<details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
+<p id="error" role="alert"></p></div>
+<div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
+<dialog id="reader"><div class="top"><h3>Revisar respaldo</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><p>Selecciona una copia JSON de YESS v2 sin credenciales. El análisis se hace en este dispositivo y se descarta al cerrar. No cambia el libro de prueba.</p><input id="file" type="file" accept=".json,application/json"><div id="report" aria-live="polite"></div></div></dialog>
+<div id="message" role="status" hidden></div>
+<script type="module" src="./src/main.ts"></script></body></html>

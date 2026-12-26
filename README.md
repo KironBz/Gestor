@@ -1,6 +1,13 @@
 # YESS · Gestor de finanzas personales
 
-**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). Esta rama contiene el diseño y la auditoría. Las instrucciones siguientes corresponden a la aplicación heredada.
+**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). La Alpha 1 ya permite probar el flujo diario en un libro ficticio.
+
+- [Instalación y recorrido de prueba](yess-v4/README.md)
+- [Especificación y alcance](docs/MASTER_SPEC.md)
+- [Modelo de datos y transición](docs/DATA_MODEL.md)
+- [Sistema de diseño](docs/DESIGN_SYSTEM.md)
+
+Las instrucciones siguientes corresponden a la aplicación heredada.
 
 ## Versión actual
 
@@ -38,3 +45,4 @@ Consulta la URL del proceso. El perfil HTTP declara el puerto 5062. Usa un perfi
 Usa **Configuración → Exportar sin credenciales** y conserva el original fuera del repositorio. El archivo mantiene información personal. No uses el aviso de copia de la pantalla principal para compartir un respaldo. Lee [las precauciones de restauración](docs/datos.md) antes de importar.
 
 La [auditoría anterior](https://github.com/KironBz/Gestor/blob/adeb7870fd7372537f833ac67fa38455425caad5/README.md) queda disponible en el historial. Sus estimaciones de incidencias y horas no se utilizan como resultados comprobados.
+

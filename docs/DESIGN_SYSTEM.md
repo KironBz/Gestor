@@ -1,0 +1,18 @@
+# YESS 4.0 · Sistema de diseño
+
+[Especificación](MASTER_SPEC.md) · [Estilos implementados](../yess-v4/src/styles/base.css)
+
+La primera pantalla prioriza el saldo, la captura cotidiana y la comprobación de la operación. La ilustración del transporte es un SVG decorativo sin interacción. La navegación de los demás módulos se incorporará según su disponibilidad.
+
+| Elemento | Regla |
+|---|---|
+| Fondo y superficies | Fondo #f5f7fb, panel blanco y borde #dce4ec. Ancho máximo 1060 px. |
+| Tipografía | Familia del sistema, cifras tabulares, 15 px de cuerpo, 16 px en campos y 30 px para la captura de importes. |
+| Jerarquía | Tinta #162c48, secundario #566b82, acción #2154b2, entrada #007767, error o saldo negativo #b32c3f. Conservar signos, texto y estado accesible además del color. |
+| Componentes | Acciones con altura mínima de 44 px. Iconos Lucide incluidos en la compilación. Cuenta principal con estrella y aria-pressed. Diálogo nativo con cierre y Escape. |
+| Adaptación | Hasta 940 px las cuentas siguen al historial. Hasta 640 px el editor se ancla abajo. Hasta 370 px los selectores pasan a una columna. Cuerpo del formulario desplazable y acciones fuera del desplazamiento. |
+| Estados | Diferenciar lista vacía y filtro sin resultados. Mostrar errores de captura dentro del diálogo. Pedir confirmación antes de eliminar. |
+
+## Interacciones por validar
+
+Probar teclado virtual real, zoom al 200 %, orientación horizontal, lector de pantalla, contraste y textos largos. Mantener toque, teclado y puntero equivalentes al incorporar gráficas. El modo privacidad deberá cubrir saldos, listas y gráficos. La información financiera no se incluirá en la ficha del catálogo HBL.

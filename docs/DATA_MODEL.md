@@ -86,3 +86,11 @@ Una compra nueva para un tercero vincula dos registros en la misma revisión. El
 - Una condonación parcial o total solo se registra en una obligación por cobrar. El movimiento virtual lleva loan.waived. No genera ingreso, gasto ni flujo. Se puede deshacer el último evento. Eliminar el origen sin abonos elimina también la compra vinculada. La edición directa, el diferimiento posterior de compras ya vinculadas y la división entre varias personas quedan fuera de esta entrega.
 
 [Dominio](../yess-v4/src/core/thirdParty.ts) · [Pruebas de cálculo](../yess-v4/tests/thirdParty.test.ts) · [Pruebas de interfaz](../yess-v4/tests/thirdParty.spec.ts)
+
+## Alpha 5.2
+
+[Guía de migración](YESS-Migracion-v4.md) · [Contrato JSON](../yess-v4/src/core/book.schema.json) · [Conversor](../yess-v4/src/core/importer.ts) · [Reparto](../yess-v4/src/core/split.ts)
+
+La raíz mantiene version 4 y admite goals como referencia. La copia temporal solo pasa a yess.v4.alpha52.import por guardado manual. Los registros review participan en saldos directos, pero quedan pendientes de conciliación económica. La app compara la suma en centavos para cada cuenta v2. La conciliación de saldos por sí sola no garantiza la clasificación correcta.
+
+El cargo raíz de una compra dividida contiene parts y su categoría de referencia corresponde a la primera parte. Los informes usan la categoría y el importe de cada parte. Las partes ajenas crean aperturas virtuales enlazadas mediante claim. Cada mensualidad se distribuye proporcionalmente sobre el saldo restante de cada concepto. La última parte recibe el residuo en centavos. Los cargos financieros se reparten de la misma forma y solo la porción propia se reconoce como gasto personal. Un borrado revierte todo el grupo cuando no existen abonos.

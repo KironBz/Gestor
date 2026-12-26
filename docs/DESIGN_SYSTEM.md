@@ -60,3 +60,7 @@ Mi día mantiene separadas las tarjetas y los préstamos. La ficha muestra créd
 ## Alpha 5.1 · Compras para terceros
 
 La opción de compra para terceros aparece en un gasto nuevo con tarjeta configurada. Se muestra un ejemplo con la primera cuota bancaria y la parte que cuenta para el límite. Actividad muestra una sola compra, con persona y porcentaje inicial. Al tocarla se abre la cuenta por cobrar con sus acciones de cobro y condonación. El desglose del límite distingue el importe ponderado de la obligación completa. Las tarjetas conservan el importe bancario y desglosan la parte ponderada en cada cuota.
+
+## Alpha 5.2 · Datos y reparto
+
+El botón JSON abre vista previa, conversión y exportación. Una franja identifica el modo temporal y permite guardar o volver a la demo. Actividad pagina en bloques de 100. Dividir compra está disponible en gastos nuevos con fondos propios o tarjeta configurada. La selección por niveles se usa en cada concepto. El detalle de la operación abre las cuentas por cobrar correspondientes.

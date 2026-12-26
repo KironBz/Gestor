@@ -1,3 +1,5 @@
+import {mountSplit} from './modules/split'
+import {myFee} from './core/split'
 import {mountAgreement} from './modules/thirdParty'
 import {mountCards} from './modules/cards'
 import {mountLoans} from './modules/loans'
@@ -16,6 +18,7 @@ import {mountReader} from './modules/reader'
 
 const editor=$<HTMLDialogElement>('editor')
 const icons=()=>createIcons({icons:{Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
+let pageSize=100
 let book:Book, editing:string|undefined, kind:Kind, timer:number
 function message(text:string){
   clearTimeout(timer)
@@ -24,7 +27,9 @@ function message(text:string){
   timer=window.setTimeout(()=>$('message').hidden=true,3500)
 }
 function commit(next:Book){
-  write(localStorage,book,validate(next))
+  validate(next)
+  if(reader.temporary())reader.changed()
+  else write(localStorage,book,next)
   book=next
   render()
 }
@@ -34,15 +39,16 @@ function render(){
   credit.draw()
   $('today').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
-  const fees=book.entries.reduce((n,e)=>n+(!e.claim&&e.terms?.from===today()?e.terms.fee:0),0)
+  const fees=book.entries.reduce((n,e)=>n+(e.terms?.from===today()?myFee(e):0),0)
   $('stats').innerHTML='<span>Ingresos hoy<strong>'+pesos(net('Ingreso'))+'</strong></span><span>Gastos hoy<strong>'+pesos(net('Gasto')+fees)+'</strong></span>'
   const list=book.entries.filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
-  const transport=find(book,'Transporte')
+  const transport=book.items.find(x=>x.type==='category'&&x.name==='Transporte'&&enabled(book,x))
   for(const id of ['income','expense']){
-    $(id).querySelector('b')!.textContent=transport.emoji
-    $(id).querySelector('span')!.firstChild!.textContent=transport.name
+    $(id).querySelector('b')!.textContent=transport?.emoji||'🏷️'
+    $(id).querySelector('span')!.firstChild!.textContent=transport?.name||'Otro'
   }
-  $('activity').innerHTML=list.map(e=>movement(book,e)).join('')||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
+  $('moreActivity').hidden=list.length<=pageSize
+  $('activity').innerHTML=list.slice(0,pageSize).map(e=>movement(book,e)).join('')||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
   $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>openEntry(list[i]!.kind,list[i]))
   icons()
 }
@@ -52,9 +58,10 @@ function targets(to?:string){
   $('who').hidden=kind==='Transferencia'||!!origin.owner
   credit.sync(kind)
   agreement.sync(kind,editing)
+  split.sync(kind,editing)
   $('from').firstChild!.textContent=kind==='Transferencia'?'Origen':'Cuenta'
 }
-$('account').onchange=()=>targets()
+$('account').onchange=()=>{targets();syncPicker()}
 function setKind(k:Kind){
   const cats=book.items.filter(a=>a.type==='category'&&enabled(book,a)&&(a.scope==='Ambos'||a.scope===k))
   options(book,cats,'category')
@@ -62,13 +69,16 @@ function setKind(k:Kind){
   kind=k
   targets()
   $('target').hidden=k!=='Transferencia'
-  $('cat').hidden=k==='Transferencia'
+  $('cat').hidden=k==='Transferencia'||split.active()
   syncPicker()
   $('types').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.textContent===k)))
 }
 function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
+  if(e?.parts)return split.show(e)
+  if(e?.review&&!confirm('Este apunte requiere conciliación. Al guardar se clasificará como movimiento ordinario. ¿Continuar?'))return
   if(e?.claim)return loans.show(e.claim.id)
   if(e?.loan)return loans.show(e.loan.id)
+  split.reset()
   agreement.reset()
   credit.prepare(e)
   $('entryLoans').hidden=!!e||!!cardId
@@ -85,7 +95,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   setKind(k)
   targets(e?.to??(k==='Transferencia'?cardId:undefined)??(book.primary==='Efectivo'?'Metro':'Efectivo'))
   input('date').value=e?.date??today()
-  const desired=e && !e.to?e.category:preset&&!cardId?'Transporte':'Otro'
+  const desired=e&&!e.to?e.category:book.items.find(x=>x.type==='category'&&enabled(book,x)&&x.name===(preset&&!cardId?'Transporte':'Otro')&&(x.scope==='Ambos'||x.scope===k))?.id||''
   if(k!=='Transferencia' && Array.from($<HTMLSelectElement>('category').options).some(o=>o.value===desired))input('category').value=desired
   input('title').value=e?.title??''
   input('note').value=e?.note??''
@@ -113,7 +123,7 @@ $('entry').onsubmit=ev=>{
     if(!row.category)throw Error('Agrega una categoría compatible.')
     if(kind==='Transferencia'&&!row.to)throw Error('Crea otra subcuenta del mismo propietario.')
     credit.apply(row)
-    const next=agreement.save(row)
+    const next=split.active()?split.save(row):agreement.save(row)
     if(!credit.accept(next,row))return
     commit(next)
     editor.close()
@@ -132,7 +142,8 @@ $('income').onclick=()=>openEntry('Ingreso',undefined,'50')
 $('expense').onclick=()=>openEntry('Gasto',undefined,'10')
 $('transfer').onclick=()=>openEntry('Transferencia')
 $('new').onclick=()=>openEntry('Gasto')
-$('filter').onchange=render
+$('filter').onchange=()=>{pageSize=100;render()}
+$('moreActivity').onclick=()=>{pageSize+=100;render()}
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
 const syncPicker=mountPicker(()=>book)
 const agreement=mountAgreement(()=>book)
@@ -140,8 +151,19 @@ const credit=mountCards(()=>book,commit,openEntry)
 for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$(id).addEventListener('input',()=>credit.sync(kind))
 $('to').onchange=()=>credit.sync(kind)
 const loans=mountLoans(()=>book,commit,syncPicker,message)
+const split=mountSplit(()=>book,commit,loans.show)
+$('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}
 const prepareInput=initPreferences()
-mountReader()
+const reader=mountReader(()=>book,next=>{
+  const previous=book
+  try{
+    book=next??read(localStorage)
+    pageSize=100
+    for(const id of ['account','to','category','person','loanAccount'])$(id).replaceChildren()
+    input('filter').value=''
+    $('nav').querySelector('button')!.click()
+  }catch(err){book=previous;render();throw err}
+})
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 try{book=read(localStorage);render()}catch{
   document.querySelector('main')!.textContent='No se pudo abrir el libro de prueba. Verifica el almacenamiento local. La copia original sigue intacta.'

@@ -53,9 +53,10 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
     const rows=(due?:string)=>s.slices.map((x,i)=>{
       if(!x.left||!(due?x.due===due:x.cut<=s.cut))return ''
       const purchase=events.find(e=>e.id===x.id)
+      const part=x.part===undefined?undefined:purchase?.parts?.[x.part]
       const counted=x.left-reduction(ranges[i]!,x.amount-x.left,x.amount)
-      return line((labels.get(x.id)||'Saldo inicial')+(x.count>1?' · '+x.index+' de '+x.count:''),pesos(x.left))+
-        (purchase?.claim?'<em>'+safe(find(b,purchase.person!).name)+' · Para tu límite '+pesos(counted)+'</em>':'')
+      return line((part?.title||(part?find(b,part.category).name:labels.get(x.id))||'Saldo inicial')+(x.count>1?' · '+x.index+' de '+x.count:''),pesos(x.left))+
+        ((part?.claim||purchase?.claim)?'<em>'+safe(find(b,(part?.person||purchase?.person)!).name)+' · Para tu límite '+pesos(counted)+'</em>':'')
     }).join('')
     body.innerHTML='<div class="plastic" style="--accent:'+a.color+'"><div class="loanLine"><strong>'+safe(a.emoji+' '+a.name)+'</strong><span>'+safe(c.status)+'</span></div>'+
       '<small>Crédito disponible</small><div class="creditNumber">'+pesos(s.available)+'</div>'+

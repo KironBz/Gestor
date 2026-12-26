@@ -52,7 +52,7 @@ export function preview(json:string) {
       pairs.set(key,p)
     }else if(['Préstamo','Pago','Cargo','Abono'].includes(m.categoria)){
       const origin = ['Préstamo','Cargo'].includes(m.categoria)
-      check((signed>0)===['Préstamo','Abono'].includes(m.categoria))
+      if((signed>0)!==['Préstamo','Abono'].includes(m.categoria)){missing++;continue}
       if(!m.referenciaAuto || !m.personaId) {missing++;continue}
       const key=(['Préstamo','Pago'].includes(m.categoria)?'PR/':'CR/')+String(m.referenciaAuto)
       const debt=debts.get(key)??{origins:[] as number[],paid:0}

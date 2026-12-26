@@ -1,0 +1,268 @@
+{
+  "version": 4,
+  "revision": 0,
+  "primary": "cash",
+  "items": [
+    {
+      "id": "cash",
+      "type": "account",
+      "name": "Efectivo",
+      "emoji": "💵",
+      "color": "#4888cc",
+      "nature": "Efectivo",
+      "initial": 10000
+    },
+    {
+      "id": "Transporte",
+      "type": "category",
+      "name": "Transporte",
+      "emoji": "🚇",
+      "color": "#4888cc",
+      "scope": "Ambos"
+    },
+    {
+      "id": "Otro",
+      "type": "category",
+      "name": "Otro",
+      "emoji": "🏷️",
+      "color": "#4888cc",
+      "scope": "Ambos"
+    },
+    {
+      "id": "mom",
+      "type": "person",
+      "name": "Mamá",
+      "emoji": "🌸",
+      "color": "#4888cc",
+      "role": "Ambos",
+      "weight": 75
+    },
+    {
+      "id": "dad",
+      "type": "person",
+      "name": "Papá",
+      "emoji": "👤",
+      "color": "#4888cc",
+      "role": "Deudor"
+    },
+    {
+      "id": "mp",
+      "type": "account",
+      "name": "Mercado Pago",
+      "emoji": "💳",
+      "color": "#4888cc",
+      "nature": "Débito",
+      "initial": 6500
+    },
+    {
+      "id": "apart",
+      "type": "account",
+      "name": "Deudas",
+      "emoji": "✉️",
+      "color": "#4888cc",
+      "nature": "Débito",
+      "initial": 0,
+      "parent": "mp",
+      "reserved": true,
+      "envelope": "Sobre 120"
+    },
+    {
+      "id": "held",
+      "type": "account",
+      "name": "Resguardo",
+      "emoji": "🌸",
+      "color": "#4888cc",
+      "nature": "Débito",
+      "initial": 3500,
+      "parent": "mp",
+      "owner": "mom"
+    },
+    {
+      "id": "plata",
+      "type": "account",
+      "name": "Plata",
+      "emoji": "💳",
+      "color": "#4888cc",
+      "nature": "Crédito",
+      "initial": 0,
+      "card": {
+        "limit": 1000000,
+        "cut": 22,
+        "pay": 22,
+        "since": "2026-12-01",
+        "issuer": "Plata",
+        "network": "",
+        "digits": "",
+        "status": "Activa",
+        "minimums": {}
+      }
+    },
+    {
+      "id": "phone",
+      "type": "category",
+      "name": "Teléfono",
+      "emoji": "📱",
+      "color": "#4888cc",
+      "scope": "Gasto"
+    },
+    {
+      "id": "mine",
+      "type": "category",
+      "name": "Mío",
+      "emoji": "📱",
+      "color": "#4888cc",
+      "parent": "phone",
+      "scope": "Gasto"
+    },
+    {
+      "id": "tools",
+      "type": "category",
+      "name": "Herramientas",
+      "emoji": "🔧",
+      "color": "#4888cc",
+      "scope": "Gasto"
+    }
+  ],
+  "entries": [
+    {
+      "id": "ab",
+      "date": "2026-12-10",
+      "account": "cash",
+      "cents": 4000,
+      "title": "Abono de ejemplo",
+      "category": "Financiamiento",
+      "kind": "Gasto",
+      "note": "",
+      "person": "mom",
+      "loan": {
+        "id": "pr",
+        "fee": 0
+      }
+    },
+    {
+      "id": "pr",
+      "date": "2026-12-08",
+      "account": "cash",
+      "cents": 10000,
+      "title": "Préstamo de ejemplo",
+      "category": "Financiamiento",
+      "kind": "Ingreso",
+      "note": "",
+      "person": "mom",
+      "loan": {
+        "id": "pr",
+        "fee": 0,
+        "opening": {
+          "type": "Me prestaron",
+          "final": 10000,
+          "plan": []
+        }
+      }
+    },
+    {
+      "id": "cr",
+      "date": "2026-12-06",
+      "account": "",
+      "cents": 7200,
+      "title": "Herramientas",
+      "category": "Financiamiento",
+      "kind": "Gasto",
+      "note": "",
+      "person": "dad",
+      "loan": {
+        "id": "cr",
+        "fee": 0,
+        "opening": {
+          "type": "Pagué por alguien",
+          "purchase": "order",
+          "final": 7200,
+          "plan": [
+            {
+              "date": "2027-01-22",
+              "cents": 3600
+            },
+            {
+              "date": "2027-02-22",
+              "cents": 3600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order",
+      "date": "2026-12-06",
+      "account": "plata",
+      "cents": 27200,
+      "title": "Pedido compartido",
+      "category": "mine",
+      "kind": "Gasto",
+      "note": "",
+      "terms": {
+        "from": "2026-12-06",
+        "count": 2,
+        "fee": 0
+      },
+      "parts": [
+        {
+          "title": "Accesorios",
+          "category": "mine",
+          "cents": 20000
+        },
+        {
+          "title": "Herramientas",
+          "category": "tools",
+          "cents": 7200,
+          "person": "dad",
+          "claim": {
+            "id": "cr",
+            "weight": 75
+          }
+        }
+      ]
+    },
+    {
+      "id": "tr",
+      "date": "2026-12-04",
+      "account": "mp",
+      "cents": 2000,
+      "title": "Reservar",
+      "category": "Transferencia",
+      "kind": "Transferencia",
+      "note": "",
+      "to": "apart"
+    },
+    {
+      "id": "out",
+      "date": "2026-12-03",
+      "account": "cash",
+      "cents": 1000,
+      "title": "Metro",
+      "category": "Transporte",
+      "kind": "Gasto",
+      "note": ""
+    },
+    {
+      "id": "in",
+      "date": "2026-12-03",
+      "account": "cash",
+      "cents": 5000,
+      "title": "Transporte",
+      "category": "Transporte",
+      "kind": "Ingreso",
+      "note": ""
+    }
+  ],
+  "policy": {
+    "limit": 50000,
+    "mode": "Informativo",
+    "weight": 75,
+    "rules": [
+      {
+        "name": "Suscripción de ejemplo",
+        "cents": 9900,
+        "start": "2027-01"
+      }
+    ]
+  }
+}

@@ -1,7 +1,8 @@
 # YESS · Gestor de finanzas personales
 
-**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). La [Alpha 5.1](yess-v4/README.md) permite probar compras para terceros, tarjetas de crédito, préstamos, compromisos mensuales, cuentas, subcuentas, personas, categorías y captura diaria en un libro ficticio.
+**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). La [Alpha 5.2](yess-v4/README.md) permite importar JSON en una copia separada, dividir compras y probar compras para terceros, tarjetas de crédito, préstamos, compromisos mensuales, cuentas, subcuentas, personas, categorías y captura diaria en un libro de prueba.
 
+- [Guía de migración v2 a v4](docs/YESS-Migracion-v4.md)
 - [Instalación y recorrido de prueba](yess-v4/README.md)
 - [Especificación y alcance](docs/MASTER_SPEC.md)
 - [Modelo de datos y transición](docs/DATA_MODEL.md)

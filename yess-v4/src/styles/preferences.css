@@ -55,3 +55,12 @@ body:has(dialog[open]){overflow:hidden}
 .movement i{font:22px/1 sans-serif;color:var(--muted)}
 .quick span{min-width:0;overflow-wrap:anywhere}
 #historyBody .movement{padding-inline:0}
+#reader .fields button{width:100%;margin-top:6px;color:var(--blue)}
+#reader .fields .primary{color:white;background:#2455ad}
+#report{overflow-wrap:anywhere}
+#trial{font-size:13px}
+.portion{padding:11px 14px;border:1px solid var(--line);border-radius:15px;margin:10px 0;overflow-wrap:anywhere}
+.portion button,#difference,#addPart{color:var(--blue);font-size:14px;overflow-wrap:anywhere}
+.portion button:disabled{opacity:.4}
+#splitError,#deleteSplit{color:var(--expense)}
+#splitInfo{overflow-wrap:anywhere}

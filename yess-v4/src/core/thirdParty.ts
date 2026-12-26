@@ -54,7 +54,7 @@ export function validateClaims(b:Book){
         origin.cents!==e.cents+(e.terms?.fee||0))throw Error('Revisa la compra vinculada y su ponderación.')
     }
     const l=e.loan?.opening
-    if(l?.purchase&&(l.type!=='Pagué por alguien'||l.final!==e.cents||entries.get(l.purchase)?.claim?.id!==e.id))
+    if(l?.purchase&&(l.type!=='Pagué por alguien'||l.final!==e.cents||(entries.get(l.purchase)?.claim?.id!==e.id&&!entries.get(l.purchase)?.parts?.some(p=>p.claim?.id===e.id))))
       throw Error('La cuenta por cobrar necesita su compra de origen.')
   }
 }

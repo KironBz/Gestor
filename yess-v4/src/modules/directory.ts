@@ -138,14 +138,15 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
   $('itemForm').onsubmit=e=>{e.preventDefault();save(false)}
   $('archive').onclick=()=>save(true)
   function matches(a:Item,b:Book){
-    return b.entries.filter(e=>a.type==='account'?e.account===a.id||e.to===a.id:a.type==='category'?e.category===a.id:
+    return b.entries.filter(e=>a.type==='account'?e.account===a.id||e.to===a.id:a.type==='category'?(e.parts?e.parts.some(p=>p.category===a.id):e.category===a.id):
+      e.parts?.some(p=>p.person===a.id)||
       !e.loan?.opening?.purchase&&e.person===a.id || (!!e.account&&find(b,e.account).owner===a.id) || (e.to&&find(b,e.to).owner===a.id))
   }
   function history(a:Item){
     const b=get()
     $('historyName').textContent=path(b,a)
     const entries=matches(a,b).sort((x,y)=>y.date.localeCompare(x.date))
-    const count=entries.reduce((v,e)=>v+(e.claim?0:e.kind==='Ingreso'?e.cents:e.kind==='Gasto'?-e.cents:0),0)
+    const count=entries.reduce((v,e)=>v+(e.parts?-e.parts.reduce((n,p)=>n+(!p.person&&p.category===a.id?p.cents:0),0):e.claim?0:e.kind==='Ingreso'?e.cents:e.kind==='Gasto'?-e.cents:0),0)
     $('historyBody').innerHTML=(a.type==='category'?'<p>Neto de la categoría · '+pesos(count)+'</p>':'')+(a.type==='account'?'<p>Saldo inicial · '+pesos(a.initial!)+'</p>':'')+
       (entries.map(e=>movement(b,e)).join('')||'<p>Sin movimientos vinculados.</p>')
     $('historyBody').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{

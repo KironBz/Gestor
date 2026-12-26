@@ -1,5 +1,6 @@
 import {validateLoans,type Link,type Policy} from './loans'
 import {validateCards,type Card,type Terms} from './cards'
+import {validateParts} from './split'
 import {validateClaims} from './thirdParty'
 export type Account=string
 export type Entity='account'|'category'|'person'
@@ -27,6 +28,8 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  review?:string
+  parts?:import("./split").Part[]
   claim?:{id:string,weight:number}
   terms?:Terms
   loan?:Link
@@ -42,6 +45,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  goals?:{id:string,name:string,target:number,priority:number,completed:boolean,archived:boolean}[]
   policy?:Policy
   items:Item[]
   version: 4
@@ -161,6 +165,7 @@ export function validate(book:Book){
   }
   validateLoans(book)
   validateCards(book)
+  validateParts(book)
   validateClaims(book)
   const {balance}=balances(book)
   for(const a of book.items)if(a.type==='account'){
@@ -170,6 +175,7 @@ export function validate(book:Book){
   return book
 }
 export function update(book:Book, id:string, entry?:Entry) {
+  if(entry?.parts||book.entries.find(e=>e.id===id)?.parts)throw Error('Abre la compra dividida.')
   if(entry?.claim||book.entries.find(e=>e.id===id)?.claim)throw Error('Gestiona la compra desde su cuenta por cobrar.')
   if(entry?.loan||book.entries.find(x=>x.id===id)?.loan)throw Error('Abre el préstamo para modificar sus movimientos.')
   if (entry && [entry.account,entry.to,entry.person,entry.kind!=='Transferencia'?entry.category:undefined].some(id=>id && !enabled(book,find(book,id))))throw Error('Reactiva el registro archivado para editar.')

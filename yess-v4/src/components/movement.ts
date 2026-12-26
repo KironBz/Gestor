@@ -14,11 +14,11 @@ export function movement(book:Book,e:Entry){
     return '<button class="row movement"><b>🤝</b><span>'+safe(title)+'<em>'+safe(target)+' · '+dateFormat.format(new Date(e.date+'T12:00:00'))+'</em></span><strong data-kind="Financiamiento">'+sign+pesos(e.cents)+'</strong><i>›</i></button>'
   }
   const category=e.to?undefined:find(book,e.category)
-  const label=category?path(book,category):'Transferencia'
+  const label=e.parts?'Compra dividida · '+e.parts.length+' partes':category?path(book,category):'Transferencia'
   const account=path(book,find(book,e.account))+(e.to?' → '+path(book,find(book,e.to)):'')
   const date=dateFormat.format(new Date(e.date+'T12:00:00'))
   const sign=e.kind==='Ingreso'?'+':e.kind==='Gasto'?'−':''
-  const link=e.claim?'<em>Para '+safe(find(book,e.person!).name)+' · '+e.claim.weight+' % inicial</em>':''
+  const link=e.parts?'<em>'+safe(e.parts.map(p=>p.title||find(book,p.category).name).join(' · '))+'</em>':e.review?'<em>Revisar · '+safe(e.review)+'</em>':e.claim?'<em>Para '+safe(find(book,e.person!).name)+' · '+e.claim.weight+' % inicial</em>':''
   const plan=e.terms?'<em>'+e.terms.count+(e.terms.fee?' meses · total '+pesos(e.cents+e.terms.fee):' MSI')+(e.terms.from!==e.date?' · Diferida':'')+'</em>':''
   const context=e.title && e.title!==label?'<em>'+safe(label)+'</em>':''
   return '<button class="row movement"><b aria-hidden="true">'+safe(category?.emoji||'⇄')+'</b>'+

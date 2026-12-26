@@ -85,15 +85,16 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       const can=all.some(x=>x.person===e.person&&owed(x.loan!.opening!)!==out&&progress(b,x).remaining)
       const date=next?.date||s.loan.deadline
       const purchase=s.loan.purchase?b.entries.find(x=>x.id===s.loan.purchase):undefined
-      const link=purchase?'<em>💳 '+safe(find(b,purchase.account).name)+' · '+purchase.claim!.weight+' % sobre lo pendiente</em>':''
+      const part=purchase?.parts?.find(p=>p.claim?.id===e.id)
+      const link=part?'<em>'+safe(find(b,purchase!.account).name)+' · '+safe(part.title||find(b,part.category).name)+'</em>':purchase?'<em>💳 '+safe(find(b,purchase.account).name)+' · '+purchase.claim!.weight+' % sobre lo pendiente</em>':''
       const status=s.dues.length?s.dues.filter(d=>!d.remaining).length+' de '+s.dues.length+' cuotas'+(s.waived?' resueltas':'')+(next?' · '+pesos(next.applied)+' de '+pesos(next.cents-next.forgiven):''):Math.floor(pct)+(s.waived?' % resuelto':' % pagado')
       const log=[...s.payments,e].map((x,i)=>line(shortDate(x.date)+' · '+(x.loan!.waived?'Condonación':x.loan!.pair?'Compensación':x.loan!.opening?'Origen':out?'Pago':'Cobro'),pesos(x.cents))+
         '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em>'+
-        (i===0?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')).join('')
+        (i===0&&!(part&&x===e)?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')).join('')
       return '<article class="loanBox"><em>'+safe(s.loan.type)+' · '+safe(name(b,e))+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
         '<progress max="'+s.loan.final+'" value="'+s.paid+'"></progress><em>'+status+'</em>'+link+(s.waived?line('Condonado',pesos(s.waived)):'')+
         (date&&s.remaining?'<em>'+(date<today()?'Venció':'Siguiente pago')+' · '+shortDate(date)+' · '+pesos(next?.remaining??s.remaining)+'</em>':'')+
-        '<details><summary>Detalle e historial</summary>'+(purchase?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
+        '<details><summary>Detalle e historial</summary>'+(purchase&&!part?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
         s.dues.map(d=>line(shortDate(d.date),(d.remaining?pesos(d.remaining)+' pendiente':d.forgiven?'Resuelta':'Cubierta ✓')+(d.forgiven?' · '+pesos(d.forgiven)+' condonado':''))).join('')+'<hr>'+log+'</details>'+
         (s.remaining?'<em>Neto con '+safe(name(b,e))+' · '+pesos(Math.abs(n))+(n>0?' a favor':n<0?' por pagar':'')+'</em><div class="loanLine">'+
         (!out?'<button data-do="forgive">Condonar</button>':'')+

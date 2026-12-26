@@ -109,10 +109,12 @@ export function settle(b:Book,start:Entry,date:string,cents:number,account:strin
 export function undo(b:Book,e:Entry){
   check(e.loan&&b.entries.find(x=>x.loan?.id===e.loan!.id)?.id===e.id,'Deshaz primero el último abono.')
   const purchase=e.loan.opening?.purchase
+  check(!purchase||!b.entries.find(x=>x.id===purchase)?.parts,'Elimina la compra dividida desde Actividad.')
   return validate({...b,entries:b.entries.filter(x=>x.id!==e.id&&x.id!==e.loan!.pair&&x.id!==purchase),revision:b.revision+1})
 }
 export function spending(e:Entry){
-  if(e.claim||e.loan?.waived)return 0
+  if(e.parts)return e.parts.reduce((n,p)=>n+(p.person?0:p.cents),0)
+  if(e.review||e.claim||e.loan?.waived)return 0
   if(!e.loan)return e.kind==='Transferencia'?0:e.cents
   if(e.loan.opening)return financed(e.loan.opening)?e.cents:0
   return e.loan.fee
@@ -138,7 +140,7 @@ export function monthly(b:Book,m:string){
         for(const d of s.dues)if(month(d.date)===m)due+=d.remaining
       }else credit+=s.remaining
     }
-    if(month(e.date)!==m||e.to)continue
+    if(month(e.date)!==m||e.to||e.review)continue
     if(economicKind(e)==='Ingreso')income+=spending(e)
     else expense+=spending(e)
     if(!e.account||related(b,e))continue

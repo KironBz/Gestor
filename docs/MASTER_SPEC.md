@@ -12,16 +12,16 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 02 Movimientos | Ingresos y gastos de transporte precargados, captura libre, anotaciones, historial, filtro por tipo, edición, eliminación y transferencias. | Disponible con teclado integrado. Favoritos personalizables pendientes |
 | 03 Cuentas | Seleccionar cuenta principal, comparar saldos y distinguir recursos propios, reservados y ajenos. | Grupos, saldos directos, principal, archivo, resguardos y crédito separado |
 | 04 Préstamos | Diferenciar recibir y prestar. Admitir plazo, total pactado, abonos parciales y resumen por persona. Conservar vínculo al editar. | Alpha 5.1 · Condonaciones, cobros vinculados, alta, pagos, compensación y reversión. Edición de condiciones pendiente |
-| 05 Tarjetas | Ficha visual, límite, corte, vencimiento, compra, MSI y liquidación. Cargar el gasto una sola vez. | Alpha 5.1 · Compras para terceros, ponderación, ciclos estimados, compras, diferimiento, pagos y cashback manual |
+| 05 Tarjetas | Ficha visual, límite, corte, vencimiento, compra, MSI y liquidación. Cargar el gasto una sola vez. | Alpha 5.2 · Compras divididas y para terceros, ponderación, ciclos estimados, compras, diferimiento, pagos y cashback manual |
 | 06 Suscripciones | Vigencia, importe, renovación, beneficios incluidos y responsable por periodo. Una recuperación de tercero debe conservar su vínculo. | Fijos mensuales para el límite. Gestión de renovaciones pendiente |
 | 07 Presupuestos | Unificar sobres físicos y digitales por finalidad. Desglosar asignado, reservado, utilizado y faltante por semana y ciclo. | Consolidación por nombre de sobre. Ciclos y topes pendientes |
 | 08 Metas | Prioridad flexible, progreso por etapas, aportaciones y archivo reversible. | Pendiente |
-| 09 Balance | Separar patrimonio, efectivo disponible, deuda y fondos de terceros. Conciliar con saldos externos. | Solo saldo de prueba y lectura por cuenta v2 |
+| 09 Balance | Separar patrimonio, efectivo disponible, deuda y fondos de terceros. Conciliar con saldos externos. | Conciliación de saldos directos al convertir desde v2 |
 | 10 Estadísticas | Comparar meses y categorías, seis meses de historial, salud financiera explicable y gastos pequeños frente a diferencias sin justificar. | Flujo mensual v2 |
 | 11 Proyección | Perfiles con y sin beca, compromisos recurrentes y límite personal configurable. Un presupuesto reservado puede exceder el importe realmente debido. | Pendiente |
 | 12 Calendario | Consultar fechas de corte y obligaciones próximas. Filtrar sin alterar la fecha contable. | Secundario |
 | 13 Catálogos | Categorías y subcategorías, personas, colores y emojis editables con ID estable. | Altas, edición, archivo, búsqueda, orden e historial por entidad |
-| 14 Configuración | Privacidad, exportación segura, vista previa, migración reversible, sincronización opcional y control de conflictos. | Vista previa local v2 |
+| 14 Configuración | Privacidad, exportación segura, vista previa, migración reversible, sincronización opcional y control de conflictos. | Alpha 5.2 · Importación de prueba v2 y v4, exportación v4, copia local separada |
 | 15 Auditoría | Seguir cambios, conciliaciones y anulaciones. Investigar relaciones ambiguas antes de importar. | Alertas de vínculos, deuda y transferencias |
 
 ## Secuencia de entrega

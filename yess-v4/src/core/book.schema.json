@@ -1,0 +1,537 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 4
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999999999
+    },
+    "primary": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "person",
+              "category",
+              "account"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "emoji": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "initial": {
+            "type": "integer",
+            "minimum": -999999999999,
+            "maximum": 999999999999
+          },
+          "nature": {
+            "type": "string",
+            "enum": [
+              "Efectivo",
+              "Débito",
+              "Monedero",
+              "Ahorro",
+              "Inversión",
+              "Crédito",
+              "Otra"
+            ]
+          },
+          "reserved": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "Gasto",
+              "Ingreso",
+              "Ambos"
+            ]
+          },
+          "envelope": {
+            "type": "string"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999999999999
+              },
+              "cut": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31
+              },
+              "pay": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31
+              },
+              "since": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "network": {
+                "type": "string"
+              },
+              "digits": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "Activa",
+                  "Bloqueada",
+                  "Cancelada"
+                ]
+              },
+              "minimums": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999999999999
+                }
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0
+              },
+              "annual": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999999999
+              }
+            },
+            "required": [
+              "limit",
+              "cut",
+              "pay",
+              "since",
+              "issuer",
+              "network",
+              "digits",
+              "status",
+              "minimums"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "emoji",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "account": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "Ingreso",
+              "Gasto",
+              "Transferencia"
+            ]
+          },
+          "person": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "category": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "cents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999999999
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+              },
+              "fee": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999999999
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "from",
+              "fee",
+              "count"
+            ],
+            "additionalProperties": false
+          },
+          "loan": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S(?:.*\\S)?$"
+              },
+              "fee": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999999999
+              },
+              "opening": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "Yo presté",
+                      "Me prestaron",
+                      "Pagué por alguien",
+                      "Pagaron por mí",
+                      "Compra financiada"
+                    ]
+                  },
+                  "final": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999999999999
+                  },
+                  "plan": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+                        },
+                        "cents": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 999999999999
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "cents"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "deadline": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+                  },
+                  "purchase": {
+                    "type": "string",
+                    "pattern": "^\\S(?:.*\\S)?$"
+                  }
+                },
+                "required": [
+                  "type",
+                  "final",
+                  "plan"
+                ],
+                "additionalProperties": false
+              },
+              "waived": {
+                "type": "boolean"
+              },
+              "extra": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999999999
+              },
+              "pair": {
+                "type": "string",
+                "pattern": "^\\S(?:.*\\S)?$"
+              }
+            },
+            "required": [
+              "id",
+              "fee"
+            ],
+            "additionalProperties": false
+          },
+          "claim": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S(?:.*\\S)?$"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "id",
+              "weight"
+            ],
+            "additionalProperties": false
+          },
+          "review": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string",
+                  "pattern": "^\\S(?:.*\\S)?$"
+                },
+                "cents": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999999999999
+                },
+                "person": {
+                  "type": "string",
+                  "pattern": "^\\S(?:.*\\S)?$"
+                },
+                "claim": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^\\S(?:.*\\S)?$"
+                    },
+                    "weight": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "title",
+                "category",
+                "cents"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "account",
+          "date",
+          "title",
+          "note",
+          "category",
+          "kind",
+          "cents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999999999
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Informativo",
+            "Preventivo",
+            "Restrictivo"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^\\S(?:.*\\S)?$"
+              },
+              "cents": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999999999999
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "cents",
+              "start"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "limit",
+        "mode",
+        "rules"
+      ],
+      "additionalProperties": false
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "target",
+          "priority",
+          "completed",
+          "archived"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "revision",
+    "primary",
+    "items",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YESS 4 · Alpha 5.2"
+}

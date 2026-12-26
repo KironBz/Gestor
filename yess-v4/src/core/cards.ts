@@ -1,3 +1,4 @@
+import {dividePlan,myFee} from './split'
 import {find,own,type Book,type Entry,type Item} from './ledger'
 
 export interface Card {
@@ -14,7 +15,7 @@ export interface Card {
   minimums:Record<string,number>
 }
 export interface Terms { count:number, fee:number, from:string }
-export interface Slice {id:string,cut:string,due:string,amount:number,left:number,index:number,count:number}
+export interface Slice {part?:number,id:string,cut:string,due:string,amount:number,left:number,index:number,count:number}
 export function cards(b:Book){return b.items.filter(x=>x.card)}
 export function related(b:Book,e:Entry){
   const id=e.to||e.account
@@ -57,7 +58,7 @@ export function statement(b:Book,a:Item,date:string){
   for(const e of events){
     if(e.kind==='Gasto'){
       const terms=e.terms&&e.terms.from<=date?e.terms:undefined
-      slices.push(...installments(c,e.id,terms?.from||e.date,e.cents+(terms?.fee||0),terms?.count||1))
+      slices.push(...dividePlan({...e,terms},installments(c,e.id,terms?.from||e.date,e.cents+(terms?.fee||0),terms?.count||1)))
       if(e.date>cut)after+=e.cents
     }else{
       credits+=e.cents
@@ -81,21 +82,23 @@ export function statement(b:Book,a:Item,date:string){
 // Una cuota bancaria pesa menos solo en la parte que la persona aún debe.
 // Los cobros cubren el inicio del plan y las condonaciones el final.
 export function exposure(b:Book,slices:Slice[],until:string){
-  const byId=new Map(b.entries.filter(e=>e.claim).map(e=>[e.id,e]))
+  const byId=new Map(b.entries.filter(e=>e.claim||e.parts).map(e=>[e.id,e]))
   const offsets=new Map<string,number>()
   return slices.map(s=>{
     const purchase=byId.get(s.id)
-    if(!purchase?.claim)return {start:0,end:0,weight:100}
-    const {id,weight}=purchase.claim
+    const part=s.part===undefined?undefined:purchase?.parts?.[s.part]
+    const claim=part?.claim??purchase?.claim
+    if(!claim||!purchase)return {start:0,end:0,weight:100}
+    const {id,weight}=claim
     let collected=0,waived=0
     for(const e of b.entries){
       if(e.loan?.id!==id||e.loan.opening||e.date>until)continue
       if(e.loan.waived)waived+=e.cents
       else collected+=e.cents-(e.loan.extra||0)
     }
-    const offset=offsets.get(s.id)||0
-    offsets.set(s.id,offset+s.amount)
-    return {start:Math.max(0,collected-offset),end:Math.min(s.amount,purchase.cents+(purchase.terms?.fee||0)-waived-offset),weight}
+    const offset=offsets.get(id)||0
+    offsets.set(id,offset+s.amount)
+    return {start:Math.max(0,collected-offset),end:Math.min(s.amount,(part?b.entries.find(x=>x.id===id)!.cents:purchase.cents+(purchase.terms?.fee||0))-waived-offset),weight}
   })
 }
 export function reduction(range:ReturnType<typeof exposure>[number],from:number,to:number){
@@ -103,7 +106,7 @@ export function reduction(range:ReturnType<typeof exposure>[number],from:number,
   return eligible-Math.round(eligible*range.weight/100)
 }
 function monthlyReduction(b:Book,a:Item,slices:Slice[],m:string){
-  if(!slices.length||!b.entries.some(e=>e.account===a.id&&e.claim))return 0
+  if(!slices.length||!b.entries.some(e=>e.account===a.id&&(e.claim||e.parts)))return 0
   const ranges=exposure(b,slices,onDay(m,31))
   // Reconstruye el orden de aplicación de los créditos igual que statement.
   const payments=b.entries.filter(e=>(e.to===a.id||e.account===a.id&&e.kind==='Ingreso')&&month(e.date)<=m)
@@ -136,7 +139,7 @@ export function cardMonth(b:Book,m:string){
     for(const x of s.slices)if(month(x.due)===m)due+=x.left
     for(const e of b.entries){
       if(e.to===a.id&&month(e.date)===m)paid+=e.cents
-      if(!e.claim&&e.account===a.id&&e.terms&&month(e.terms.from)===m)fees+=e.terms.fee
+      if(!e.claim&&e.account===a.id&&e.terms&&month(e.terms.from)===m)fees+=myFee(e)
     }
   }
   return {paid,due,debt,fees,discount}

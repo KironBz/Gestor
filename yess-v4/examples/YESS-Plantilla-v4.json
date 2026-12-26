@@ -1,0 +1,39 @@
+{
+  "version": 4,
+  "revision": 0,
+  "primary": "cash",
+  "items": [
+    {
+      "id": "cash",
+      "type": "account",
+      "name": "Efectivo",
+      "emoji": "💵",
+      "color": "#4888cc",
+      "nature": "Efectivo",
+      "initial": 0
+    },
+    {
+      "id": "Transporte",
+      "type": "category",
+      "name": "Transporte",
+      "emoji": "🚇",
+      "color": "#4888cc",
+      "scope": "Ambos"
+    },
+    {
+      "id": "Otro",
+      "type": "category",
+      "name": "Otro",
+      "emoji": "🏷️",
+      "color": "#4888cc",
+      "scope": "Ambos"
+    }
+  ],
+  "entries": [],
+  "policy": {
+    "limit": 50000,
+    "mode": "Informativo",
+    "weight": 75,
+    "rules": []
+  }
+}

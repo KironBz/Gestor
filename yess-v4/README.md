@@ -1,8 +1,12 @@
-# YESS 4.0 · Alpha 5.1
+# YESS 4.0 · Alpha 5.2
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
-Libro local ficticio con la misma clave de Alpha 3. Los libros existentes conservan su catálogo. La prueba no importa datos de versiones anteriores. YESS v2 se puede analizar en modo de lectura. La versión actual no sincroniza ni reemplaza el sistema de producción.
+La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 5.2 · División de compras
+
+En un gasto nuevo pulsa Dividir compra. Añade dos o más conceptos con importe, categoría y responsable. La suma debe coincidir con el cargo. Hay una sola operación y un préstamo por parte ajena. En Actividad abre el desglose para cobrar o borrar el conjunto. Deshaz antes cualquier abono asociado. Para corregir un reparto, elimina la compra y vuelve a registrarla.
 
 ## Recorrido de Alpha 5.1
 
@@ -24,7 +28,7 @@ Libro local ficticio con la misma clave de Alpha 3. Los libros existentes conser
 5. Registra el mínimo del corte conforme al estado de cuenta. Usa Cashback cuando el abono ya esté acreditado. Comprueba las cifras en el desglose mensual de Préstamos y deudas.
 6. Para editar la tarjeta, usa Cuentas. Cambiar los días de corte o pago recalcula todo el calendario de la tarjeta, incluso meses anteriores.
 
-La versión trabaja con movimientos registrados localmente. El cálculo del pago para no generar intereses es una estimación. No modela excepciones del emisor, ajustes de días inhábiles ni intereses automáticos. Las compras divididas quedan para entregas posteriores. [Reglas de tarjetas](../docs/DATA_MODEL.md#alpha-50).
+La versión trabaja con movimientos registrados localmente. El cálculo del pago para no generar intereses es una estimación. No modela excepciones del emisor, ajustes de días inhábiles ni intereses automáticos. Se admiten compras divididas desde Alpha 5.2. [Reglas de tarjetas](../docs/DATA_MODEL.md#alpha-50).
 
 ## Recorrido
 
@@ -46,7 +50,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha5.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha5.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

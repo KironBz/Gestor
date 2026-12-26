@@ -70,6 +70,8 @@ export function demo():Book{
   add('account','heldCash','Resguardo','🌸','#ec93bc',{parent:'Efectivo',owner:'mom',nature:'Efectivo',initial:0})
   for(const [name,emoji] of [['Transporte','🚇'],['Comida','🍴'],['Educación','📚'],['Ocio','🎟️'],['Teléfono','📱'],['Otro','🏷️']] as const)
     add('category',name,name,emoji,'#629af7',{scope:'Ambos'})
+  for(const [id,name,emoji] of [['mobile1','Papá','🧢'],['mobile2','Mamá','🌸'],['mobile3','Mío','📱']] as const)
+    add('category',id,name,emoji,'#75b1ea',{scope:'Gasto',parent:'Teléfono'})
   add('category','coffee','Cafetería','☕','#bf8357',{scope:'Gasto',parent:'Comida'})
   return {version:4,revision:0,primary:'Efectivo',items,entries:[]}
 }

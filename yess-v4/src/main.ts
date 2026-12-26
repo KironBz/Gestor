@@ -1,3 +1,4 @@
+import {mountPicker} from './components/picker'
 import {directory,options} from './modules/directory'
 import {$,input,pesos,safe} from './components/ui'
 import './styles/base.css'
@@ -51,6 +52,7 @@ function setKind(k:Kind){
   targets()
   $('target').hidden=k!=='Transferencia'
   $('cat').hidden=k==='Transferencia'
+  syncPicker()
   $('types').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.textContent===k)))
 }
 function openEntry(k:Kind,e?:Entry,preset=''){
@@ -73,6 +75,7 @@ function openEntry(k:Kind,e?:Entry,preset=''){
   input('note').value=e?.note??''
   $<HTMLDetailsElement>('details').open=!!(e?.note||e?.title)
   input('amount').value=e?(e.cents/100).toFixed(2):preset
+  syncPicker()
   prepareInput()
   editor.showModal()
   editor.querySelector('.fields')!.scrollTop=0
@@ -111,6 +114,7 @@ $('transfer').onclick=()=>openEntry('Transferencia')
 $('new').onclick=()=>openEntry('Gasto')
 $('filter').onchange=render
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
+const syncPicker=mountPicker(()=>book)
 const prepareInput=initPreferences()
 mountReader()
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e))

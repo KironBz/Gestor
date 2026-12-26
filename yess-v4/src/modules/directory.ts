@@ -69,6 +69,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     $('bankFields').hidden=type!=='account'
     $('personFields').hidden=type!=='person'
     $('scopeField').hidden=type!=='category'
+    $<HTMLDetailsElement>('aliasDetails').open=!!a?.alias
     input('alias').value=a?.alias??''
     input('role').value=a?.role??'Ambos'
     input('scope').value=a?.scope??parent?.scope??'Ambos'

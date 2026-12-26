@@ -1,0 +1,20 @@
+.pickField{min-width:0;margin-top:14px;font-size:14px;font-weight:600}
+.pickField button{display:flex;width:100%;margin-top:5px;border-radius:10px;border:1px solid var(--line);padding:9px 10px;justify-content:space-between;font-size:15px;font-weight:500;line-height:1.3;text-align:left}
+.pickField button:after{content:'⌄';color:var(--muted)}
+.pickField span,#pickHeading,.pickRow span{min-width:0;overflow-wrap:anywhere}
+.pickField small{font-size:12px;margin-bottom:3px}
+[data-theme=dark] .pickField button{background:#0e1827;border-color:#354963}
+#picker{height:min(550px,84dvh)}
+#picker .top{justify-content:start}
+#picker .top button:last-child{margin-left:auto}
+#pickBack{font-size:23px;color:var(--blue)}
+#picker .searchArea{padding:10px 16px}
+#pickSearch{margin:0}
+#pickList{overflow:auto;overscroll-behavior:contain;padding:0 16px max(16px,env(safe-area-inset-bottom))}
+.pickRow{display:flex;width:100%;justify-content:flex-start;text-align:left;gap:12px;min-height:60px;padding:9px 3px}
+.pickRow+.pickRow{border-top:1px solid var(--line)}
+.pickRow .badge{flex:none;font-size:18px;width:38px}
+.pickRow span:last-child{margin-left:auto;color:var(--blue);font-size:23px}
+.pickRow:focus-visible{outline-offset:-2px}
+.pickRow em{font-size:12px}
+#picker::backdrop{background:#050e1ba8}

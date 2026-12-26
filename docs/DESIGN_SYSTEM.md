@@ -32,3 +32,11 @@ Destacar el disponible personal y mostrar el saldo de cuenta como referencia. Tr
 ## Alpha 3 · Preferencia por cuentas agrupadas
 
 La vista de ejemplo anterior queda sustituida por cuentas desplegables. El inicio alterna Disponible y Total propio. La pantalla Cuentas muestra total propio por grupo y mantiene crédito, resguardos y sobres en secciones separadas. El saldo físico solo se ve al desplegar la conciliación. Las acciones secundarias se abren al tocar la fila con tres puntos. La navegación mantiene cuatro destinos para reducir el número de opciones visibles.
+
+## Alpha 3.1 · Selección por niveles
+
+En movimientos, mostrar una sola fila por cuenta o categoría principal. Si tiene opciones compatibles, abrir su detalle. Para operar directamente sobre el grupo, ofrecer «Saldo directo» o «Usar sin subcategoría» cuando esté permitido. Conservar las restricciones de titular y tipo de movimiento.
+
+La búsqueda inicial alcanza ambos niveles e ignora acentos y mayúsculas. Dentro de un grupo se limita a sus hijos. Volver permite cambiar de grupo. Cancelar conserva la elección anterior. En un libro de ejemplo nuevo, probar Gasto → Categoría → Teléfono → Mamá y repetir buscando «mama» desde el primer nivel.
+
+En Personas, el nombre basta. El apodo sirve para localizar a la misma persona por otro nombre en el directorio. Se despliega al editar si ya tiene valor.

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α3</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α3.1</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> Revisar respaldo</button></div></header>
 <main class="wrap"><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -33,7 +33,7 @@
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 3 · Libro de prueba local con saldos ficticios. No se sincroniza con YESS original.</footer>
+<footer>Alpha 3.1 · Libro de prueba local con saldos ficticios. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -51,7 +51,7 @@
 <label id="linkEnv">Sobre compartido (opcional)<input id="envelope" list="envelopes" maxlength="40" placeholder="Ej. Sobre 120"><datalist id="envelopes"></datalist></label>
 <label class="tick"><input id="primary" type="checkbox"> Usar como cuenta principal</label></div></div>
 <label id="scopeField">Permitir en<select id="scope"><option>Ambos</option><option>Ingreso</option><option>Gasto</option></select></label>
-<div id="personFields"><label>Alias<input id="alias" maxlength="35"></label><label>Relación<select id="role"><option>Ambos</option><option>Acreedor</option><option>Deudor</option><option>Ninguno</option></select></label></div>
+<div id="personFields"><details id="aliasDetails"><summary>Apodo opcional</summary><label>Buscar también por<input id="alias" maxlength="35" placeholder="Ej. Fer"></label></details><label>Relación<select id="role"><option>Ambos</option><option>Acreedor</option><option>Deudor</option><option>Ninguno</option></select></label></div>
 </div>
 <p role="alert" id="itemError"></p>
 <div class="actions"><button type="button" id="archive">Archivar</button><button class="primary" id="saveItem">Guardar</button></div>
@@ -63,13 +63,17 @@
 <div class="moneyHead"><label for="amount">Importe · MXN</label><button type="button" id="mode"><i data-lucide="keyboard"></i><span id="modeText"></span></button></div>
 <div class="moneyBox"><span>$</span><input id="amount" inputmode="decimal" placeholder="0.00" required maxlength="13" autocomplete="off"><button id="clear" type="button" aria-label="Borrar importe">Limpiar</button></div>
 <div id="pad" hidden role="group" aria-label="Teclado numérico"></div>
-<div class="grid"><label id="from">Cuenta<select id="account"></select></label>
-<label id="target">Destino<select id="to"></select></label>
-<label id="cat">Categoría<select id="category"><option>Transporte</option><option>Comida</option><option>Educación</option><option>Ocio</option><option>Teléfono</option><option>Otro</option></select></label></div>
+<div class="grid"><div class="pickField" id="from">Cuenta<select id="account" hidden></select><button type="button" id="pick-account" aria-haspopup="dialog"></button></div>
+<div class="pickField" id="target">Destino<select id="to" hidden></select><button type="button" id="pick-to" aria-haspopup="dialog"></button></div>
+<div class="pickField" id="cat">Categoría<select id="category" hidden></select><button type="button" id="pick-category" aria-haspopup="dialog"></button></div></div>
 <label>Fecha<input type="date" id="date" required></label>
 <label id="who">Persona (opcional)<select id="person"></select></label><details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
 </div><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
+<dialog id="picker" aria-labelledby="pickHeading">
+<div class="top"><button id="pickBack" aria-label="Volver" hidden>←</button><h3 id="pickHeading"></h3><button data-close autofocus aria-label="Cerrar selector">✕</button></div>
+<div class="searchArea"><input type="search" autocomplete="off" id="pickSearch" aria-label="Buscar opción"></div>
+<div id="pickList"></div></dialog>
 <dialog id="reader"><div class="top"><h3>Revisar respaldo</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><p>Selecciona una copia JSON de YESS v2 sin credenciales. El análisis se hace en este dispositivo y se descarta al cerrar. No cambia el libro de prueba.</p><input id="file" type="file" accept=".json,application/json"><div id="report" aria-live="polite"></div></div></dialog>
 <div id="message" role="status" hidden></div>

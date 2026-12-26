@@ -16,3 +16,11 @@ La primera pantalla prioriza el saldo, la captura cotidiana y la comprobación d
 ## Interacciones por validar
 
 Probar teclado virtual real, zoom al 200 %, orientación horizontal, lector de pantalla, contraste y textos largos. Mantener toque, teclado y puntero equivalentes al incorporar gráficas. El modo privacidad deberá cubrir saldos, listas y gráficos. La información financiera no se incluirá en la ficha del catálogo HBL.
+
+## Alpha 2 · Preferencias de captura
+
+Tema oscuro inicial con fondo #0c1421, superficie #141f30, texto #e7eef9, acción #8abaff y entradas #72e4c0. El botón de sol o luna permite cambiar al tema alternativo. El tema claro conserva la paleta anterior.
+
+El importe usa teclado integrado por defecto en pantallas de hasta 640 px o puntero principal de precisión baja. En escritorio conserva la entrada física. El botón junto a Importe permite alternar sin borrar el valor. La primera cifra sustituye un importe precargado. Se admiten dos decimales, retroceso y limpieza total. Título y notas usan el teclado del dispositivo. El panel de acciones permanece separado del área desplazable.
+
+Las preferencias se guardan en yess.v4.ui.theme, yess.v4.ui.touch y yess.v4.ui.desktop. El libro de prueba conserva la clave de Alpha 1. No hay migración ni cambios al cálculo. La persistencia en archivos locales puede variar entre navegadores y rutas.

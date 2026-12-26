@@ -1,0 +1,45 @@
+#theme{width:44px;color:var(--blue);border-radius:50%}
+#theme:hover{background:#e5edf7}
+[data-theme=dark] #theme .lucide-moon,[data-theme=light] #theme .lucide-sun{display:none}
+.moneyHead,.moneyBox{display:flex;align-items:center;justify-content:space-between}
+.moneyHead label{margin:0}
+#mode,#clear{color:var(--blue);font-size:13px;gap:5px}
+.moneyBox{background:white;border:1px solid #c4d0dc;border-radius:12px;padding:0 12px;gap:6px}
+.moneyBox:focus-within{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.moneyBox span{font-size:23px;color:var(--muted)}
+#amount{border:0;background:none;outline:none;margin:0;padding:6px 0;border-radius:0}
+#amount[readonly]{caret-color:transparent}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+#pad button{font-size:21px;background:#edf2f9;border-radius:11px;touch-action:manipulation;min-height:clamp(44px,6.2dvh,56px);user-select:none}
+#pad button:last-child{color:var(--blue)}
+#pad button:active{background:#b9d3f8;transform:scale(.97)}
+#error{margin:0;padding:8px 16px;font-size:14px;font-weight:600}
+body:has(dialog[open]){overflow:hidden}
+[data-theme=dark]{color-scheme:dark;--line:#2a394d;--muted:#a2b5cd;--blue:#98c4ff;--green:#72e4c0}
+[data-theme=dark] body{background:#0c1421;color:#e7eef9}
+[data-theme=dark] :is(header,.quick button,.panel,dialog){background:#141f30}
+[data-theme=dark] .hero{background:linear-gradient(110deg,#142f50,#214874);border:1px solid #30557e}
+[data-theme=dark] .tag,[data-theme=dark] .outline,[data-theme=dark] b,[data-theme=dark] .empty svg:not(.scene),[data-theme=dark] #theme:hover{background:#223859;color:var(--blue)}
+[data-theme=dark] #income b{background:#173e39}
+[data-theme=dark] .primary{background:#8abaff;color:#0b223f}
+[data-theme=dark] .row+.row{border-color:var(--line)}
+[data-theme=dark] :is(input:not(#amount),select,textarea,.moneyBox,#types){background:#0e1827;border-color:#354963}
+[data-theme=dark] .moneyBox:focus-within{border-color:var(--blue)}
+[data-theme=dark] #types [aria-pressed=true]{background:#263e5c}
+[data-theme=dark] #pad button{background:#23334a}
+[data-theme=dark] #pad button:active{background:#3a5e88}
+[data-theme=dark] .empty strong{color:#e7eef9}
+[data-theme=dark] :is(.negative,#remove,#error){color:#ff9f9f}
+[data-theme=dark] #message{background:#d9edff;color:#102844}
+[data-theme=dark] dialog::backdrop{background:#020811ad}
+@media(max-width:640px){
+  dialog[open],form{max-height:97dvh}
+  .top{padding-block:4px}
+  .fields{padding-block:10px}
+  .actions{padding-top:9px;padding-bottom:max(env(safe-area-inset-bottom),10px)}
+  #mode{font-size:12px}
+  #mode svg{display:none}
+  .grid label,.fields>label,.fields summary{margin-top:10px}
+  #amount{font-size:26px}
+}
+@media(max-width:410px){.tag{display:none}}

@@ -6,10 +6,10 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 
 ## Estado de los módulos
 
-| ID | Alcance y criterio de aceptación | Alpha 1 |
+| ID | Alcance y criterio de aceptación | Alpha 2 |
 |---|---|---|
 | 01 Inicio | Mostrar el saldo de las cuentas y las entradas y gastos del día. Cambiar al guardar y al revertir. | Disponible en el libro de prueba |
-| 02 Movimientos | Ingresos y gastos de transporte precargados, captura libre, anotaciones, historial, filtro por tipo, edición, eliminación y transferencias. | Disponible. Favoritos personalizables pendientes |
+| 02 Movimientos | Ingresos y gastos de transporte precargados, captura libre, anotaciones, historial, filtro por tipo, edición, eliminación y transferencias. | Disponible con teclado integrado. Favoritos personalizables pendientes |
 | 03 Cuentas | Seleccionar cuenta principal, comparar saldos y distinguir recursos propios, reservados y ajenos. | Cuatro cuentas fijas y principal seleccionable |
 | 04 Préstamos | Diferenciar recibir y prestar. Admitir plazo, total pactado, abonos parciales y resumen por persona. Conservar vínculo al editar. | Diagnóstico de referencias v2 |
 | 05 Tarjetas | Ficha visual, límite, corte, vencimiento, compra, MSI y liquidación. Cargar el gasto una sola vez. | Pendiente |

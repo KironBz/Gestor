@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
+<html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
 <body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · DEMO</span>
+<button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> Revisar respaldo</button></div></header>
 <main class="wrap"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
 <section class="hero"><div><span>Saldo total · MXN</span><h2 id="total"></h2><div id="stats"></div></div>
@@ -31,13 +32,15 @@
 <dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div id="types"></div>
-<label>Importe en pesos<input id="amount" inputmode="decimal" placeholder="0.00" required maxlength="13"></label>
+<div class="moneyHead"><label for="amount">Importe · MXN</label><button type="button" id="mode"><i data-lucide="keyboard"></i><span id="modeText"></span></button></div>
+<div class="moneyBox"><span>$</span><input id="amount" inputmode="decimal" placeholder="0.00" required maxlength="13" autocomplete="off"><button id="clear" type="button" aria-label="Borrar importe">Limpiar</button></div>
+<div id="pad" hidden role="group" aria-label="Teclado numérico"></div>
 <div class="grid"><label id="from">Cuenta<select id="account"></select></label>
 <label id="target">Destino<select id="to"></select></label>
 <label id="cat">Categoría<select id="category"><option>Transporte</option><option>Comida</option><option>Educación</option><option>Ocio</option><option>Teléfono</option><option>Otro</option></select></label></div>
 <label>Fecha<input type="date" id="date" required></label>
 <details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
-<p id="error" role="alert"></p></div>
+</div><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
 <dialog id="reader"><div class="top"><h3>Revisar respaldo</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><p>Selecciona una copia JSON de YESS v2 sin credenciales. El análisis se hace en este dispositivo y se descarta al cerrar. No cambia el libro de prueba.</p><input id="file" type="file" accept=".json,application/json"><div id="report" aria-live="polite"></div></div></dialog>

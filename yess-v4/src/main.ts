@@ -1,12 +1,14 @@
 import {$,input,pesos,safe} from './components/ui'
 import './styles/base.css'
-import {createIcons, Layers,FileSearch,Plus,ArrowDownLeft,ArrowUpRight,ArrowRightLeft,TrainFront,Wallet,Star,ChevronRight} from 'lucide'
+import './styles/preferences.css'
+import {initPreferences} from './components/preferences'
+import {createIcons, Layers,FileSearch,Plus,ArrowDownLeft,ArrowUpRight,ArrowRightLeft,TrainFront,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
 import {accounts,kinds,amount,balances,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
 import {read,write} from './services/local'
 import {mountReader} from './modules/reader'
 
 const editor=$<HTMLDialogElement>('editor')
-const icons=()=>createIcons({icons:{Layers,FileSearch,Plus,ArrowDownLeft,ArrowUpRight,ArrowRightLeft,TrainFront,Wallet,Star,ChevronRight}})
+const icons=()=>createIcons({icons:{Layers,FileSearch,Plus,ArrowDownLeft,ArrowUpRight,ArrowRightLeft,TrainFront,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
 const day=(date:string)=>new Date(date+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
 let book:Book, editing:string|undefined, kind:Kind, timer:number
 function message(text:string){
@@ -59,9 +61,11 @@ function openEntry(k:Kind,e?:Entry,preset=''){
   $<HTMLDetailsElement>('details').open=!!(e?.note||e?.title)
   input('amount').value=e?(e.cents/100).toFixed(2):preset
   setKind(k)
+  prepareInput()
   editor.showModal()
+  editor.querySelector('.fields')!.scrollTop=0
   input('amount').focus()
-  input('amount').select()
+  if(!input('amount').readOnly)input('amount').select()
 }
 function fail(e:unknown){
   $('error').textContent=e instanceof DOMException?'No se pudo guardar en este navegador.':e instanceof Error?e.message:'Error al guardar.'
@@ -92,6 +96,7 @@ $('transfer').onclick=()=>openEntry('Transferencia')
 $('new').onclick=()=>openEntry('Gasto')
 $('filter').onchange=render
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
+const prepareInput=initPreferences()
 mountReader()
 try{book=read(localStorage);render()}catch{
   document.querySelector('main')!.textContent='No se pudo abrir el libro de prueba. Verifica el almacenamiento local. La copia original sigue intacta.'

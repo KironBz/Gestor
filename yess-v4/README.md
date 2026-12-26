@@ -1,8 +1,8 @@
-# YESS 4.0 · Alpha 1
+# YESS 4.0 · Alpha 2
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
-Primer incremento independiente del proyecto Blazor. Usa Node 22.12 o posterior y ejecuta dentro de yess-v4.
+Prototipo independiente del proyecto Blazor. Usa Node 22.12 o posterior y ejecuta dentro de yess-v4.
 
 ```sh
 npm ci
@@ -18,7 +18,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-La generación valida TypeScript, compila con Vite y crea dist/YESS-4-Alpha1.html con CSS, JavaScript y licencia de Lucide incluidos. El servidor de pruebas usa la compilación de dist en el puerto 4173. Puedes indicar un Chromium ya instalado mediante CHROMIUM_PATH. La configuración de Netlify anterior se conserva sin cambios.
+La generación valida TypeScript, compila con Vite y crea dist/YESS-4-Alpha2.html con CSS, JavaScript y licencia de Lucide incluidos. El servidor de pruebas usa la compilación de dist en el puerto 4173. Puedes indicar un Chromium ya instalado mediante CHROMIUM_PATH. La configuración de Netlify anterior se conserva sin cambios.
 
 ## Recorrido de aceptación
 
@@ -30,6 +30,10 @@ La generación valida TypeScript, compila con Vite y crea dist/YESS-4-Alpha1.htm
 
 La persistencia al abrir como archivo depende del navegador y de la ubicación. Para uso repetido, preferir un origen local estable. Esta versión permite eliminar movimientos de prueba sin recuperación. No usar como libro definitivo. No hay sincronización, despliegue ni instalación PWA en esta entrega.
 
-## Verificación de Alpha 1
+## Verificación de Alpha 2
 
-Compilación y cinco casos Vitest superados. Playwright validó el recorrido de captura, edición, transferencia y borrado a 320, 390, 768 y 1366 px y una prueba de lectura de respaldo sin escritura. Se comprobó el HTML autónomo en Chromium. Queda por verificar la experiencia en dispositivos físicos.
+Compilación y cinco casos Vitest superados. Playwright validó el recorrido de captura, edición, transferencia y borrado a 320, 390, 768 y 1366 px y una prueba de lectura de respaldo sin escritura. Se añadieron dos pruebas de teclado y preferencias para un total de siete recorridos en navegador. Se comprobó el HTML autónomo en Chromium. Queda por verificar la experiencia en dispositivos físicos.
+
+## Preferencias de Alpha 2
+
+Usa el sol o la luna del encabezado para cambiar de tema. En móvil los números se introducen dentro del editor. Si el valor ya está precargado, el primer dígito lo sustituye. Para recuperar la entrada anterior pulsa Teclado del sistema. En escritorio la entrada física sigue activa por defecto.

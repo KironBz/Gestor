@@ -1,42 +1,36 @@
-═══════════════════════════════════════════════════════════════
-  YESS GESTOR — AUDITORÍA ARQUITECTÓNICA COMPLETA (100%)
-═══════════════════════════════════════════════════════════════
+# YESS · Gestor de finanzas personales
 
-✅ VISTO (20/20 archivos):
-  • Pages (7): Balance, Configuracion, Dashboard, Metas, Movimientos, Prestamos, Resumen
-  • Models (8): DatosApp, Cuenta, Movimiento, Persona, Meta, Categoria, DeudaPendiente, DashboardModels
-  • Components (4): ModalAgregarCategoria, ModalAgregarCuenta, ModalAgregarPersona, SyncIndicator
-  • Layout (2): MainLayout, NavMenu
-  • Services (3): ArchivoService, DeudaCalculatorService, ExportService
-  • Config (4): app.css, index.html, App.razor, Program.cs, .csproj, _Imports.razor
+Aplicación Blazor WebAssembly para registrar movimientos, administrar préstamos y metas, y consultar saldos y tendencias. El navegador guarda el documento financiero en localStorage. La copia en GitHub Gist es opcional.
 
-🔴 PROBLEMAS ENCONTRADOS: ~140 TOTAL
-  ├─ 🔴 CRÍTICOS (45): Strings mágicos, lógica en Pages, acoplamiento fuerte
-  ├─ 🟠 ALTA (65): Rendimiento, testabilidad, seguridad, logging
-  └─ 🟡 MEDIA (30): Code cosmético, mantenibilidad
+**Estado al 25 de diciembre de 2026** · Se auditó [main en adeb787](https://github.com/KironBz/Gestor/tree/adeb7870fd7372537f833ac67fa38455425caad5). Hay firmas duplicadas y llamadas incompatibles con la nueva API de eventos. La compilación sigue pendiente de verificación. Evita publicar esta revisión sobre una instalación con datos reales hasta resolver los bloqueos y validar la restauración.
 
-════════════════════════════════════════════════════════════════
-  REFACTOR MAESTRO — 6 FASES LISTAS PARA EJECUTAR
-════════════════════════════════════════════════════════════════
+## Por dónde empezar
 
-FASE 1: Enums + Constantes
-  └─ 30-45 min | Elimina 150+ strings mágicos
+| Si necesitas… | Consulta |
+|---|---|
+| Entender una pantalla, un cálculo o un flujo | [Arquitectura y guía funcional](docs/arquitectura.md) |
+| Cambiar el formato de datos o recuperar un respaldo | [Datos, sincronización y recuperación](docs/datos.md) |
+| Priorizar correcciones y localizar evidencia | [Auditoría técnica](docs/auditoria.md) |
+| Preparar una entrega y comprobar regresiones | [Pruebas y mantenimiento](docs/pruebas.md) |
+| Consultar el alcance previsto de YESS 4.0 | [Decisiones y evolución](docs/decisiones.md) |
+| Localizar archivos de la versión auditada | [Inventario de 114 archivos](docs/inventario.md) |
 
-FASE 2: Servicios de Negocio (Inyectables)
-  └─ 3-4 horas | CalculationService, MovementService, LoanService, etc.
+## Desarrollo local
 
-FASE 3: Mappers
-  └─ 1-1.5 horas | MovementMapper, LoanMapper, MetaMapper
+Ejecuta desde la raíz del repositorio con el SDK .NET 8.0.422 indicado por `global.json` y acceso al origen de paquetes. El contenedor de desarrollo usa la imagen general 8.0. Comprueba la versión antes de restaurar.
 
-FASE 4: Componentes Genéricos
-  └─ 2-3 horas | GenericTable, ResponsiveList, ToastNotification
+```sh
+dotnet --version
+cd "YESS MV/YESSMobilePWA"
+dotnet restore
+dotnet build -c Release --no-restore
+dotnet run --launch-profile http
+```
 
-FASE 5: Observable Pattern
-  └─ 1-1.5 horas | EventService, inter-page sync automático
+Consulta la URL del proceso. El perfil HTTP declara el puerto 5062. Usa un perfil de navegador separado, datos ficticios y credenciales vacías. Para generar el sitio estático, ejecuta `dotnet publish -c Release -o publish` desde el directorio del proyecto. Netlify apunta a `publish/wwwroot` y la aplicación espera la raíz del dominio.
 
-FASE 6: Testing + Limpieza
-  └─ 2-3 horas | Unit tests, Integration tests, Logging, Error boundaries
+## Antes de tocar datos
 
-TIEMPO TOTAL: 10-14 horas
+Usa **Configuración → Exportar sin credenciales** y conserva el original fuera del repositorio. El archivo mantiene información personal. No uses el aviso de copia de la pantalla principal para compartir un respaldo. Lee [las precauciones de restauración](docs/datos.md) antes de importar.
 
-════════════════════════════════════════════════════════════════
+La [auditoría anterior](https://github.com/KironBz/Gestor/blob/adeb7870fd7372537f833ac67fa38455425caad5/README.md) queda disponible en el historial. Sus estimaciones de incidencias y horas no se utilizan como resultados comprobados.

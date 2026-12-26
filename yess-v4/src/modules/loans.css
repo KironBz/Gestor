@@ -37,3 +37,6 @@ progress::-moz-progress-bar{background:var(--blue)}
 #loanPad{margin-top:0;gap:4px}
 #loanPad button{min-height:clamp(32px,5.8dvh,46px);font-size:18px}
 @media(max-height:510px){#loanPad{grid-template-columns:repeat(6,1fr)}}
+#agreement{padding:1px 14px 8px;border-radius:14px;background:color-mix(in srgb,var(--blue) 6%,transparent);margin-top:12px}
+#loanList .loanLine{flex-wrap:wrap}
+#loanList [data-do=forgive]{color:var(--muted);font-size:14px}

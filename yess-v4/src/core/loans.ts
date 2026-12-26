@@ -4,10 +4,10 @@ import {cardMonth,cardMonths,related} from './cards'
 export const types=['Yo presté','Me prestaron','Pagué por alguien','Pagaron por mí','Compra financiada'] as const
 export type LoanType=typeof types[number]
 export type Due={date:string,cents:number}
-export type Loan={type:LoanType,final:number,plan:Due[],deadline?:string}
-export type Link={id:string,opening?:Loan,fee:number,pair?:string,extra?:number}
+export type Loan={purchase?:string,type:LoanType,final:number,plan:Due[],deadline?:string}
+export type Link={waived?:boolean,id:string,opening?:Loan,fee:number,pair?:string,extra?:number}
 export type Rule={name:string,cents:number,start:string,end?:string}
-export type Policy={limit:number,mode:'Informativo'|'Preventivo'|'Restrictivo',rules:Rule[]}
+export type Policy={weight?:number,limit:number,mode:'Informativo'|'Preventivo'|'Restrictivo',rules:Rule[]}
 export const policy=(b:Book):Policy=>b.policy??{limit:50000,mode:'Informativo',rules:[]}
 const month=(d:string)=>d.slice(0,7)
 export const owed=(l:Loan)=>l.type!=='Yo presté'&&l.type!=='Pagué por alguien'
@@ -35,13 +35,16 @@ export function progress(b:Book,start:Entry,until='9999-12-31'){
   const payments=b.entries.filter(e=>e.loan?.id===start.id&&!e.loan.opening&&e.date<=until)
   let paid=0,interest=0
   for(const e of payments){paid+=e.cents-(e.loan!.extra||0);interest+=e.loan!.fee-(e.loan!.extra||0)}
-  let left=paid
+  const waived=payments.reduce((n,e)=>n+(e.loan!.waived?e.cents:0),0)
+  let left=paid-waived,offset=0
   const dues=loan.plan.map(d=>{
     const applied=Math.min(left,d.cents)
     left-=applied
-    return {...d,applied,remaining:d.cents-applied}
+    offset+=d.cents
+    const forgiven=Math.min(d.cents,Math.max(0,offset-(loan.final-waived)))
+    return {...d,applied,forgiven,remaining:d.cents-applied-forgiven}
   })
-  return {loan,payments,paid,dues,remaining:loan.final-paid,fees:loan.final-start.cents-interest,capital:start.cents-paid+interest}
+  return {loan,payments,paid,waived,dues,remaining:loan.final-paid,fees:loan.final-start.cents-interest,capital:start.cents-paid+interest}
 }
 export function feeFor(s:ReturnType<typeof progress>,amount:number){
   if(!s.remaining)return 0
@@ -58,7 +61,9 @@ export function validateLoans(b:Book){
     const l=start?.loan?.opening
     check(start&&l&&start.person&&start.person===e.person&&e.date>=start.date&&!e.to,'Revisa la persona y fecha del préstamo.')
     check(e.kind===((opening?owed(l):!owed(l))?'Ingreso':'Gasto'),'Sentido incorrecto.')
-    check(!e.account?!!pair||!!opening&&financed(l):!pair&&!(opening&&financed(l))&&own(find(b,e.account)),'Usa una cuenta propia.')
+    if(e.loan.waived)check(!owed(l)&&!opening&&!pair&&!extra,'Condonación inválida.')
+    const virtual=!!pair||!!e.loan.waived||!!opening&&(financed(l)||!!l.purchase)
+    check(virtual?!e.account:!!e.account&&own(find(b,e.account)),'Usa una cuenta propia.')
     check(Number.isSafeInteger(fee)&&fee>=0&&fee<=e.cents&&Number.isSafeInteger(extra)&&extra>=0&&extra<=fee,'Revisa los intereses.')
     if(opening){
       check(id===e.id&&!fee&&!pair&&types.includes(l.type)&&money(l.final)&&l.final>=e.cents,'El total debe cubrir el monto original.')
@@ -103,9 +108,11 @@ export function settle(b:Book,start:Entry,date:string,cents:number,account:strin
 }
 export function undo(b:Book,e:Entry){
   check(e.loan&&b.entries.find(x=>x.loan?.id===e.loan!.id)?.id===e.id,'Deshaz primero el último abono.')
-  return validate({...b,entries:b.entries.filter(x=>x.id!==e.id&&x.id!==e.loan!.pair),revision:b.revision+1})
+  const purchase=e.loan.opening?.purchase
+  return validate({...b,entries:b.entries.filter(x=>x.id!==e.id&&x.id!==e.loan!.pair&&x.id!==purchase),revision:b.revision+1})
 }
 export function spending(e:Entry){
+  if(e.claim||e.loan?.waived)return 0
   if(!e.loan)return e.kind==='Transferencia'?0:e.cents
   if(e.loan.opening)return financed(e.loan.opening)?e.cents:0
   return e.loan.fee
@@ -141,7 +148,8 @@ export function monthly(b:Book,m:string){
     if(e.loan&&e.kind==='Ingreso'&&e.loan.opening)received+=e.cents
     if(e.loan&&e.kind==='Gasto'&&!e.loan.opening){paid+=e.cents;returned+=e.cents-e.loan.fee}
   }
-  return {income,expense,flow,paid,due,received,returned,debt,credit,lent,recovered,recurring,total:paid+due+recurring}
+  const actual=paid+due+recurring
+  return {income,expense,flow,paid,due,received,returned,debt,credit,lent,recovered,recurring,actual,discount:card.discount,total:actual-card.discount}
 }
 // Solo se evalúan meses en los que aumenta el compromiso.
 export function exceeds(before:Book,after:Book){

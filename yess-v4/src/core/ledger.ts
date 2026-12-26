@@ -1,9 +1,11 @@
 import {validateLoans,type Link,type Policy} from './loans'
 import {validateCards,type Card,type Terms} from './cards'
+import {validateClaims} from './thirdParty'
 export type Account=string
 export type Entity='account'|'category'|'person'
 export const nature=['Efectivo','Débito','Monedero','Ahorro','Inversión','Crédito','Otra']
 export interface Item {
+  weight?:number
   card?:Card
   id:string
   type:Entity
@@ -25,6 +27,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  claim?:{id:string,weight:number}
   terms?:Terms
   loan?:Link
   id: string
@@ -158,6 +161,7 @@ export function validate(book:Book){
   }
   validateLoans(book)
   validateCards(book)
+  validateClaims(book)
   const {balance}=balances(book)
   for(const a of book.items)if(a.type==='account'){
     if(a.archived)check(balance[a.id]===0,'Antes de archivar, deja el saldo en cero.')
@@ -166,6 +170,7 @@ export function validate(book:Book){
   return book
 }
 export function update(book:Book, id:string, entry?:Entry) {
+  if(entry?.claim||book.entries.find(e=>e.id===id)?.claim)throw Error('Gestiona la compra desde su cuenta por cobrar.')
   if(entry?.loan||book.entries.find(x=>x.id===id)?.loan)throw Error('Abre el préstamo para modificar sus movimientos.')
   if (entry && [entry.account,entry.to,entry.person,entry.kind!=='Transferencia'?entry.category:undefined].some(id=>id && !enabled(book,find(book,id))))throw Error('Reactiva el registro archivado para editar.')
   if (entry && entry.id!==id) throw Error('Identidad incorrecta.')

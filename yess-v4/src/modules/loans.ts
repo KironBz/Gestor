@@ -1,5 +1,6 @@
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,enabled,find,own,today,type Book,type Entry} from '../core/ledger'
+import {forgive,weightFor} from '../core/thirdParty'
 import {createLoan,exceeds,feeFor,financed,monthly,owed,policy,progress,schedule,settle,types,undo,type Loan,type Policy} from '../core/loans'
 import {options} from './directory'
 import './loans.css'
@@ -16,9 +17,9 @@ const tag=(title:string,value:string)=>'<div><em>'+title+'</em><strong>'+value+'
 const starts=(b:Book)=>b.entries.filter(e=>e.loan?.opening)
 const name=(b:Book,e:Entry)=>find(b,e.person!).name
 function meter(b:Book,m:string){
-  const {limit}=policy(b),{total}=monthly(b,m)
+  const {limit}=policy(b),{total,actual}=monthly(b,m)
   return '<div class="loanLine"><span>Compromisos</span><strong>'+pesos(total)+' / '+pesos(limit)+'</strong></div>'+
-    '<progress max="'+limit+'" value="'+total+'"></progress><em>'+(total>limit?'Exceso de ':'Margen de ')+pesos(Math.abs(limit-total))+'</em>'
+    '<progress max="'+limit+'" value="'+total+'"></progress><em>'+(total>limit?'Exceso de ':'Margen de ')+pesos(Math.abs(limit-total))+'</em>'+(actual!==total?'<em>Compromisos sin ponderar · '+pesos(actual)+'</em>':'')
 }
 export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,notify:(msg:string)=>void){
   const panel=$<HTMLDialogElement>('loans'),dialog=$<HTMLDialogElement>('loanDialog')
@@ -64,7 +65,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     if(!panel.open)return
     const m=period(),s=monthly(b,m)
     $('metrics').innerHTML='<div class="loanBox">'+meter(b,m)+
-      '<details><summary>Desglose del mes</summary>'+line('Abonos pagados',pesos(s.paid))+line('Cuotas por cubrir',pesos(s.due))+line('Fijos y suscripciones',pesos(s.recurring))+
+      '<details><summary>Desglose del mes</summary>'+line('Abonos pagados',pesos(s.paid))+line('Cuotas por cubrir',pesos(s.due))+line('Fijos y suscripciones',pesos(s.recurring))+line('Sin ponderar',pesos(s.actual))+line('Ajuste por terceros','−'+pesos(s.discount))+
       '<hr>'+line('Ingresos',pesos(s.income))+line('Gastos',pesos(s.expense))+line('Financiamiento recibido',pesos(s.received))+line('Capital devuelto',pesos(s.returned))+line('Capital prestado',pesos(s.lent))+line('Capital recuperado',pesos(s.recovered))+line('Flujo neto',pesos(s.flow))+
       line('Por pagar al cierre',pesos(s.debt))+line('Por cobrar al cierre',pesos(s.credit))+
       '<em>Incluye pagos y cuotas de tarjetas. Los fijos son previsiones. Los pagos reales se registran aparte. Las deudas libres cuentan cuando pagas.</em></details></div>'
@@ -83,25 +84,37 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       const n=net.get(e.person!)!,pct=100*s.paid/s.loan.final
       const can=all.some(x=>x.person===e.person&&owed(x.loan!.opening!)!==out&&progress(b,x).remaining)
       const date=next?.date||s.loan.deadline
-      const status=s.dues.length?s.dues.filter(d=>!d.remaining).length+' de '+s.dues.length+' cuotas'+(next?' · '+pesos(next.applied)+' de '+pesos(next.cents):''):Math.floor(pct)+' % pagado'
-      const log=[...s.payments,e].map((x,i)=>line(shortDate(x.date)+' · '+(x.loan!.pair?'Compensación':x.loan!.opening?'Origen':out?'Pago':'Cobro'),pesos(x.cents))+
+      const purchase=s.loan.purchase?b.entries.find(x=>x.id===s.loan.purchase):undefined
+      const link=purchase?'<em>💳 '+safe(find(b,purchase.account).name)+' · '+purchase.claim!.weight+' % sobre lo pendiente</em>':''
+      const status=s.dues.length?s.dues.filter(d=>!d.remaining).length+' de '+s.dues.length+' cuotas'+(s.waived?' resueltas':'')+(next?' · '+pesos(next.applied)+' de '+pesos(next.cents-next.forgiven):''):Math.floor(pct)+(s.waived?' % resuelto':' % pagado')
+      const log=[...s.payments,e].map((x,i)=>line(shortDate(x.date)+' · '+(x.loan!.waived?'Condonación':x.loan!.pair?'Compensación':x.loan!.opening?'Origen':out?'Pago':'Cobro'),pesos(x.cents))+
         '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em>'+
-        (i===0?'<button data-do="undo">'+(x===e?'Eliminar préstamo':'Deshacer último abono')+'</button>':'')).join('')
+        (i===0?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')).join('')
       return '<article class="loanBox"><em>'+safe(s.loan.type)+' · '+safe(name(b,e))+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
-        '<progress max="'+s.loan.final+'" value="'+s.paid+'"></progress><em>'+status+'</em>'+
+        '<progress max="'+s.loan.final+'" value="'+s.paid+'"></progress><em>'+status+'</em>'+link+(s.waived?line('Condonado',pesos(s.waived)):'')+
         (date&&s.remaining?'<em>'+(date<today()?'Venció':'Siguiente pago')+' · '+shortDate(date)+' · '+pesos(next?.remaining??s.remaining)+'</em>':'')+
-        '<details><summary>Detalle e historial</summary>'+line('Original',pesos(e.cents))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
-        s.dues.map(d=>line(shortDate(d.date),d.remaining?pesos(d.remaining)+' pendiente':'Cubierta ✓')).join('')+'<hr>'+log+'</details>'+
+        '<details><summary>Detalle e historial</summary>'+(purchase?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
+        s.dues.map(d=>line(shortDate(d.date),(d.remaining?pesos(d.remaining)+' pendiente':d.forgiven?'Resuelta':'Cubierta ✓')+(d.forgiven?' · '+pesos(d.forgiven)+' condonado':''))).join('')+'<hr>'+log+'</details>'+
         (s.remaining?'<em>Neto con '+safe(name(b,e))+' · '+pesos(Math.abs(n))+(n>0?' a favor':n<0?' por pagar':'')+'</em><div class="loanLine">'+
+        (!out?'<button data-do="forgive">Condonar</button>':'')+
         (can?'<button data-do="offset">Compensar</button>':'<span></span>')+'<button class="primary" data-do="pay">'+(out?'Abonar':'Cobrar')+'</button></div>':'')+'</article>'
     }).join('')||'<p class="help">Sin préstamos en esta vista. Crea uno para registrar su primer movimiento.</p>'
     $('loanList').querySelectorAll('article').forEach((el,i)=>{
       const e=list[i]!
+      const s=progress(b,e),purchase=s.loan.purchase
       el.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+        if(btn.dataset.do==='forgive'){
+          form('Condonar deuda',line(name(b,e),pesos(s.remaining))+field('waive','Importe a condonar',num(s.remaining))+field('waiveDate','Fecha',today(),'date')+
+            '<p class="help">El importe propuesto condona todo el saldo. Cámbialo para cubrir solo las últimas cuotas. Quedará en el historial sin generar un gasto ni mover efectivo.'+(purchase?' La deuda con el banco se conserva completa.':'')+'</p>',()=>{
+              const n=cash('waive')
+              store(forgive(b,e,val('waiveDate'),n),false,n===s.remaining?'Liquidados':undefined)
+            })
+          return
+        }
         if(btn.dataset.do!=='undo')return pay(e,btn.dataset.do==='offset')
         const last=progress(b,e).payments[0]||e
-        if(confirm(last.loan!.pair?'¿Deshacer ambos lados de la compensación?':'¿Eliminar este registro y revertir su movimiento?')){
-          try{commit(undo(b,last))}catch(err){alert((err as Error).message)}
+        if(confirm(last===e&&purchase?'¿Eliminar también la compra de la tarjeta y revertir su saldo?':last.loan!.pair?'¿Deshacer ambos lados de la compensación?':'¿Eliminar este registro y revertir su movimiento?')){
+          try{const reverted=undo(b,last);input('statusLoan').value='Activos';commit(reverted)}catch(err){alert((err as Error).message)}
         }
       })
     })
@@ -116,7 +129,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     if(e){
       const index=all.filter(x=>!!progress(get(),x).remaining===!!progress(get(),e).remaining).indexOf(e)
       const card=panel.querySelectorAll('article')[index]!
-      card.querySelector('details')!.open=true
+      card.querySelector('details')!.open=!e.loan?.opening?.purchase
       card.scrollIntoView({block:'start'})
     }
   }
@@ -210,14 +223,14 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
   }
   $('configure').onclick=()=>{
     const b=get(),p=policy(b)
-    form('Límite y compromisos',field('limit','Límite mensual',num(p.limit))+pick('modeLoan','Al adquirir compromisos',['Informativo','Preventivo','Restrictivo'])+
+    form('Límite y compromisos',field('limit','Límite mensual',num(p.limit))+field('generalWeight','Compras para terceros (%)',String(weightFor(b)),'number')+'<em>Aplica a compras nuevas. Puedes cambiarlo por persona o por compra.</em>'+pick('modeLoan','Al adquirir compromisos',['Informativo','Preventivo','Restrictivo'])+
       '<p class="help">Informativo muestra el margen. Preventivo pide confirmación al superar el límite. Restrictivo bloquea nuevos compromisos fechados que lo excedan. Siempre puedes registrar pagos.</p>'+
       '<h3>Fijos y suscripciones</h3><em>Reservan margen mensual. No descuentan dinero de la cuenta.</em><div id="rules"></div><button type="button" id="addRule">+ Compromiso mensual</button>',()=>{
         const rules=Array.from($('rules').children,row=>{
           const [name,cents,start,end]=row.querySelectorAll('input')
           return {name:name!.value.trim(),cents:amount(cents!.value),start:start!.value,end:end!.value}
         })
-        const next={...b,revision:b.revision+1,policy:{limit:cash('limit'),mode:val('modeLoan') as Policy['mode'],rules}}
+        const next={...b,revision:b.revision+1,policy:{weight:val('generalWeight')===''?75:Number(val('generalWeight')),limit:cash('limit'),mode:val('modeLoan') as Policy['mode'],rules}}
         store(next,true)
       })
     input('modeLoan').value=p.mode

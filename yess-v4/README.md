@@ -1,8 +1,19 @@
-# YESS 4.0 · Alpha 5.0
+# YESS 4.0 · Alpha 5.1
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 Libro local ficticio con la misma clave de Alpha 3. Los libros existentes conservan su catálogo. La prueba no importa datos de versiones anteriores. YESS v2 se puede analizar en modo de lectura. La versión actual no sincroniza ni reemplaza el sistema de producción.
+
+## Recorrido de Alpha 5.1
+
+1. En Personas elige un contacto o usa Mamá en la demo. En Tarjetas de crédito crea una tarjeta con línea de $10,000 y días de corte y pago 22.
+2. Pulsa Comprar, captura $1,200 a 12 meses sin intereses y marca **Compré para otra persona**. Elige Mamá y deja 75 %. La primera cuota bancaria es $100. Para el límite cuenta $75 mientras siga pendiente de cobro.
+3. Guarda y toca la compra. La tarjeta tiene $1,200 de deuda y el préstamo muestra $1,200 por cobrar. No se registra como consumo personal.
+4. Pulsa Cobrar y captura $300. Las primeras tres cuotas pasan al 100 %. Abre Mensualidades futuras y despliega una fecha para ver qué importe cuenta. En Préstamos y deudas cambia el mes para comparar la suma ponderada y la completa.
+5. Pulsa Condonar y escribe $200. Se cubren las últimas dos cuotas. Quedan $700 por cobrar y la deuda bancaria sigue en $1,200 mientras no pagues al banco. El detalle separa condonaciones y cobros. Para revertir usa Deshacer condonación.
+6. En Límite y fijos cambia el porcentaje general o define el de una persona desde Personas → Editar. Cada compra conserva el porcentaje confirmado al guardarla. El ajuste modifica tu margen de planificación y deja intacto el pago bancario.
+
+[Reglas de vinculación y ponderación](../docs/DATA_MODEL.md#alpha-51). Usa datos de prueba. Si abres cada HTML en una ruta diferente, el navegador puede crear libros locales independientes.
 
 ## Recorrido de Alpha 5.0
 
@@ -13,7 +24,7 @@ Libro local ficticio con la misma clave de Alpha 3. Los libros existentes conser
 5. Registra el mínimo del corte conforme al estado de cuenta. Usa Cashback cuando el abono ya esté acreditado. Comprueba las cifras en el desglose mensual de Préstamos y deudas.
 6. Para editar la tarjeta, usa Cuentas. Cambiar los días de corte o pago recalcula todo el calendario de la tarjeta, incluso meses anteriores.
 
-La versión trabaja con movimientos registrados localmente. El cálculo del pago para no generar intereses es una estimación. No modela excepciones del emisor, ajustes de días inhábiles ni intereses automáticos. Los cargos para terceros y las compras divididas quedan para entregas posteriores. [Reglas de tarjetas](../docs/DATA_MODEL.md#alpha-50).
+La versión trabaja con movimientos registrados localmente. El cálculo del pago para no generar intereses es una estimación. No modela excepciones del emisor, ajustes de días inhábiles ni intereses automáticos. Las compras divididas quedan para entregas posteriores. [Reglas de tarjetas](../docs/DATA_MODEL.md#alpha-50).
 
 ## Recorrido
 
@@ -35,7 +46,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha5.0.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha5.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

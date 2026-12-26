@@ -6,7 +6,7 @@ const dateFormat=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',ye
 export function movement(book:Book,e:Entry){
   if(e.loan){
     const l=e.loan
-    const action=l.pair?'Compensación':l.opening?l.opening.type:e.kind==='Ingreso'?'Cobro':'Abono'
+    const action=l.waived?'Condonación':l.pair?'Compensación':l.opening?l.opening.type:e.kind==='Ingreso'?'Cobro':'Abono'
     const who=find(book,e.person!).name
     const target=e.account?path(book,find(book,e.account)):'Sin flujo de efectivo'
     const title=action+' · '+who+(action===e.title?'':' · '+e.title)
@@ -18,9 +18,10 @@ export function movement(book:Book,e:Entry){
   const account=path(book,find(book,e.account))+(e.to?' → '+path(book,find(book,e.to)):'')
   const date=dateFormat.format(new Date(e.date+'T12:00:00'))
   const sign=e.kind==='Ingreso'?'+':e.kind==='Gasto'?'−':''
+  const link=e.claim?'<em>Para '+safe(find(book,e.person!).name)+' · '+e.claim.weight+' % inicial</em>':''
   const plan=e.terms?'<em>'+e.terms.count+(e.terms.fee?' meses · total '+pesos(e.cents+e.terms.fee):' MSI')+(e.terms.from!==e.date?' · Diferida':'')+'</em>':''
   const context=e.title && e.title!==label?'<em>'+safe(label)+'</em>':''
   return '<button class="row movement"><b aria-hidden="true">'+safe(category?.emoji||'⇄')+'</b>'+
-    '<span>'+safe(e.title||label)+context+plan+'<em>'+safe(account)+' · '+date+'</em></span>'+
-    '<strong data-kind="'+e.kind+'">'+sign+pesos(e.cents)+'</strong><i aria-hidden="true">›</i></button>'
+    '<span>'+safe(e.title||label)+context+link+plan+'<em>'+safe(account)+' · '+date+'</em></span>'+
+    '<strong data-kind="'+(e.claim?'Financiamiento':e.kind)+'">'+sign+pesos(e.cents)+'</strong><i aria-hidden="true">›</i></button>'
 }

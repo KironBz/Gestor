@@ -56,3 +56,7 @@ La captura emplea el selector jerárquico de cuentas propias y comparte la prefe
 ## Alpha 5.0 · Tarjetas
 
 Mi día mantiene separadas las tarjetas y los préstamos. La ficha muestra crédito disponible, línea utilizada y deuda. Comprar abre el editor de gasto. Pagar abre la transferencia con destino precargado. Cashback abre un ingreso en la tarjeta. El detalle del corte y los meses siguientes se puede desplegar por compra. El teclado integrado permite alternar entre precio original y total financiado. Editar en Cuentas conserva la identidad de la tarjeta.
+
+## Alpha 5.1 · Compras para terceros
+
+La opción de compra para terceros aparece en un gasto nuevo con tarjeta configurada. Se muestra un ejemplo con la primera cuota bancaria y la parte que cuenta para el límite. Actividad muestra una sola compra, con persona y porcentaje inicial. Al tocarla se abre la cuenta por cobrar con sus acciones de cobro y condonación. El desglose del límite distingue el importe ponderado de la obligación completa. Las tarjetas conservan el importe bancario y desglosan la parte ponderada en cada cuota.

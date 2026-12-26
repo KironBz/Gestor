@@ -1,5 +1,5 @@
 import {amount,enabled,find,today,type Book,type Entry,type Kind} from '../core/ledger'
-import {cards,installments,related,statement,type Card} from '../core/cards'
+import {exposure,reduction,cards,installments,related,statement,type Card} from '../core/cards'
 import {exceeds,policy} from '../core/loans'
 import {$,input,pesos,safe} from '../components/ui'
 import {movement} from '../components/movement'
@@ -49,8 +49,14 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
     for(const x of future)upcoming.set(x.due,(upcoming.get(x.due)||0)+x.left)
     const cutMin=c.minimums[s.cut]
     const labels=new Map(events.map(e=>[e.id,e.title||(!e.to?find(b,e.category).name:'')]))
-    const rows=(due?:string)=>s.slices.filter(x=>x.left&&(due?x.due===due:x.cut<=s.cut)).map(x=>
-      line((labels.get(x.id)||'Saldo inicial')+(x.count>1?' · '+x.index+' de '+x.count:''),pesos(x.left))).join('')
+    const ranges=exposure(b,s.slices,today())
+    const rows=(due?:string)=>s.slices.map((x,i)=>{
+      if(!x.left||!(due?x.due===due:x.cut<=s.cut))return ''
+      const purchase=events.find(e=>e.id===x.id)
+      const counted=x.left-reduction(ranges[i]!,x.amount-x.left,x.amount)
+      return line((labels.get(x.id)||'Saldo inicial')+(x.count>1?' · '+x.index+' de '+x.count:''),pesos(x.left))+
+        (purchase?.claim?'<em>'+safe(find(b,purchase.person!).name)+' · Para tu límite '+pesos(counted)+'</em>':'')
+    }).join('')
     body.innerHTML='<div class="plastic" style="--accent:'+a.color+'"><div class="loanLine"><strong>'+safe(a.emoji+' '+a.name)+'</strong><span>'+safe(c.status)+'</span></div>'+
       '<small>Crédito disponible</small><div class="creditNumber">'+pesos(s.available)+'</div>'+
       '<progress value="'+s.debt+'" max="'+c.limit+'"></progress>'+line('Utilizado',pesos(s.debt)+' / '+pesos(c.limit))+
@@ -66,7 +72,7 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
       line('Compras después del corte',pesos(s.after))+line('Próximo corte',date(s.next))+
       '<details class="loanBox"><summary>Mensualidades futuras · '+upcoming.size+'</summary>'+
       ([...upcoming].map(([d,n])=>'<details><summary>'+date(d)+' · '+pesos(n)+'</summary>'+rows(d)+'</details>').join('')||'<em>Sin pagos futuros.</em>')+'</details>'+
-      '<h3>Movimientos</h3><em>Toca una compra de contado pendiente para diferirla.</em><div id="cardEvents">'+
+      '<h3>Movimientos</h3><em>Toca una compra para otra persona para ver su préstamo. Puedes diferir compras personales de contado pendientes.</em><div id="cardEvents">'+
       (events.map(e=>movement(b,e)).join('')||'<p>Sin movimientos.</p>')+'</div>'
     $('buyCard').onclick=()=>open('Gasto',undefined,'',a.id)
     $('payCard').onclick=()=>open('Transferencia',undefined,s.billed?fmt(s.billed):'',a.id)

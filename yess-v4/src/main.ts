@@ -1,3 +1,4 @@
+import {mountAgreement} from './modules/thirdParty'
 import {mountCards} from './modules/cards'
 import {mountLoans} from './modules/loans'
 import {economicKind,spending} from './core/loans'
@@ -33,9 +34,9 @@ function render(){
   credit.draw()
   $('today').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
-  const fees=book.entries.reduce((n,e)=>n+(e.terms?.from===today()?e.terms.fee:0),0)
+  const fees=book.entries.reduce((n,e)=>n+(!e.claim&&e.terms?.from===today()?e.terms.fee:0),0)
   $('stats').innerHTML='<span>Ingresos hoy<strong>'+pesos(net('Ingreso'))+'</strong></span><span>Gastos hoy<strong>'+pesos(net('Gasto')+fees)+'</strong></span>'
-  const list=book.entries.filter(e=>!e.account||!find(book,e.account).owner).filter(e=>!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
+  const list=book.entries.filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
   const transport=find(book,'Transporte')
   for(const id of ['income','expense']){
     $(id).querySelector('b')!.textContent=transport.emoji
@@ -50,6 +51,7 @@ function targets(to?:string){
   options(book,book.items.filter(a=>a.type==='account' && enabled(book,a) && a.id!==origin.id && a.owner===origin.owner),'to',to)
   $('who').hidden=kind==='Transferencia'||!!origin.owner
   credit.sync(kind)
+  agreement.sync(kind,editing)
   $('from').firstChild!.textContent=kind==='Transferencia'?'Origen':'Cuenta'
 }
 $('account').onchange=()=>targets()
@@ -65,7 +67,9 @@ function setKind(k:Kind){
   $('types').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.textContent===k)))
 }
 function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
+  if(e?.claim)return loans.show(e.claim.id)
   if(e?.loan)return loans.show(e.loan.id)
+  agreement.reset()
   credit.prepare(e)
   $('entryLoans').hidden=!!e||!!cardId
   editing=e?.id
@@ -109,7 +113,7 @@ $('entry').onsubmit=ev=>{
     if(!row.category)throw Error('Agrega una categoría compatible.')
     if(kind==='Transferencia'&&!row.to)throw Error('Crea otra subcuenta del mismo propietario.')
     credit.apply(row)
-    const next=update(book,id,row)
+    const next=agreement.save(row)
     if(!credit.accept(next,row))return
     commit(next)
     editor.close()
@@ -131,6 +135,7 @@ $('new').onclick=()=>openEntry('Gasto')
 $('filter').onchange=render
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
 const syncPicker=mountPicker(()=>book)
+const agreement=mountAgreement(()=>book)
 const credit=mountCards(()=>book,commit,openEntry)
 for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$(id).addEventListener('input',()=>credit.sync(kind))
 $('to').onchange=()=>credit.sync(kind)

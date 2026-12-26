@@ -79,6 +79,8 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     $('personFields').hidden=type!=='person'
     $('scopeField').hidden=type!=='category'
     $<HTMLDetailsElement>('aliasDetails').open=!!a?.alias
+    input('personWeight').value=a?.weight===undefined?'':String(a.weight)
+    input('personWeight').disabled=type!=='person'
     input('alias').value=a?.alias??''
     input('role').value=a?.role??'Ambos'
     input('scope').value=a?.scope??parent?.scope??'Ambos'
@@ -120,6 +122,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
           if(item.reserved)item.envelope=input('envelope').value.trim()
         }else if(type==='person'){
           item.role=input('role').value
+          if(input('personWeight').value!=='')item.weight=Number(input('personWeight').value)
           item.alias=input('alias').value.trim()
         }else item.scope=input('scope').value
       }
@@ -136,13 +139,13 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
   $('archive').onclick=()=>save(true)
   function matches(a:Item,b:Book){
     return b.entries.filter(e=>a.type==='account'?e.account===a.id||e.to===a.id:a.type==='category'?e.category===a.id:
-      e.person===a.id || (!!e.account&&find(b,e.account).owner===a.id) || (e.to&&find(b,e.to).owner===a.id))
+      !e.loan?.opening?.purchase&&e.person===a.id || (!!e.account&&find(b,e.account).owner===a.id) || (e.to&&find(b,e.to).owner===a.id))
   }
   function history(a:Item){
     const b=get()
     $('historyName').textContent=path(b,a)
     const entries=matches(a,b).sort((x,y)=>y.date.localeCompare(x.date))
-    const count=entries.reduce((v,e)=>v+(e.kind==='Ingreso'?e.cents:e.kind==='Gasto'?-e.cents:0),0)
+    const count=entries.reduce((v,e)=>v+(e.claim?0:e.kind==='Ingreso'?e.cents:e.kind==='Gasto'?-e.cents:0),0)
     $('historyBody').innerHTML=(a.type==='category'?'<p>Neto de la categoría · '+pesos(count)+'</p>':'')+(a.type==='account'?'<p>Saldo inicial · '+pesos(a.initial!)+'</p>':'')+
       (entries.map(e=>movement(b,e)).join('')||'<p>Sin movimientos vinculados.</p>')
     $('historyBody').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{

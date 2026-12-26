@@ -78,18 +78,68 @@ export function statement(b:Book,a:Item,date:string){
   return {slices,cut,next,due:dueDate(c,cut),debt,billed,after,credits,overdue,
     available:Math.max(0,c.limit-debt),minimum:min===undefined?undefined:Math.min(billed,Math.max(0,min-paid))}
 }
+// Una cuota bancaria pesa menos solo en la parte que la persona aún debe.
+// Los cobros cubren el inicio del plan y las condonaciones el final.
+export function exposure(b:Book,slices:Slice[],until:string){
+  const byId=new Map(b.entries.filter(e=>e.claim).map(e=>[e.id,e]))
+  const offsets=new Map<string,number>()
+  return slices.map(s=>{
+    const purchase=byId.get(s.id)
+    if(!purchase?.claim)return {start:0,end:0,weight:100}
+    const {id,weight}=purchase.claim
+    let collected=0,waived=0
+    for(const e of b.entries){
+      if(e.loan?.id!==id||e.loan.opening||e.date>until)continue
+      if(e.loan.waived)waived+=e.cents
+      else collected+=e.cents-(e.loan.extra||0)
+    }
+    const offset=offsets.get(s.id)||0
+    offsets.set(s.id,offset+s.amount)
+    return {start:Math.max(0,collected-offset),end:Math.min(s.amount,purchase.cents+(purchase.terms?.fee||0)-waived-offset),weight}
+  })
+}
+export function reduction(range:ReturnType<typeof exposure>[number],from:number,to:number){
+  const eligible=Math.max(0,Math.min(to,range.end)-Math.max(from,range.start))
+  return eligible-Math.round(eligible*range.weight/100)
+}
+function monthlyReduction(b:Book,a:Item,slices:Slice[],m:string){
+  if(!slices.length||!b.entries.some(e=>e.account===a.id&&e.claim))return 0
+  const ranges=exposure(b,slices,onDay(m,31))
+  // Reconstruye el orden de aplicación de los créditos igual que statement.
+  const payments=b.entries.filter(e=>(e.to===a.id||e.account===a.id&&e.kind==='Ingreso')&&month(e.date)<=m)
+    .reverse().sort((x,y)=>x.date.localeCompare(y.date))
+  let cursor=Math.max(0,a.initial!),discount=0,base=0
+  const spans=payments.map(e=>{
+    const from=cursor
+    cursor+=e.cents
+    return {from,to:cursor,include:!!e.to&&month(e.date)===m}
+  }).filter(x=>x.include)
+  slices.forEach((s,i)=>{
+    const r=ranges[i]!
+    let eligible=0
+    function add(lo:number,hi:number){
+      eligible+=Math.max(0,Math.min(hi,r.end)-Math.max(lo,r.start))
+    }
+    for(const span of spans)add(span.from-base,span.to-base)
+    if(month(s.due)===m)add(s.amount-s.left,s.amount)
+    discount+=eligible-Math.round(eligible*r.weight/100)
+    base+=s.amount
+  })
+  return discount
+}
 export function cardMonth(b:Book,m:string){
-  let paid=0,due=0,debt=0,fees=0
+  let paid=0,due=0,debt=0,fees=0,discount=0
   for(const a of cards(b)){
     const s=statement(b,a,onDay(m,31))
     debt+=s.debt
+    discount+=monthlyReduction(b,a,s.slices,m)
     for(const x of s.slices)if(month(x.due)===m)due+=x.left
     for(const e of b.entries){
       if(e.to===a.id&&month(e.date)===m)paid+=e.cents
-      if(e.account===a.id&&e.terms&&month(e.terms.from)===m)fees+=e.terms.fee
+      if(!e.claim&&e.account===a.id&&e.terms&&month(e.terms.from)===m)fees+=e.terms.fee
     }
   }
-  return {paid,due,debt,fees}
+  return {paid,due,debt,fees,discount}
 }
 export function cardMonths(b:Book){
   const months=new Set<string>()

@@ -1,17 +1,17 @@
+import {movement} from './components/movement'
 import {mountPicker} from './components/picker'
 import {directory,options} from './modules/directory'
-import {$,input,pesos,safe} from './components/ui'
+import {$,input,pesos} from './components/ui'
 import './styles/base.css'
 import './styles/preferences.css'
 import {initPreferences} from './components/preferences'
-import {createIcons, Layers,FileSearch,Plus,ArrowDownLeft,ArrowUpRight,ArrowRightLeft,TrainFront,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
+import {createIcons, Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
 import {validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
 import {read,write} from './services/local'
 import {mountReader} from './modules/reader'
 
 const editor=$<HTMLDialogElement>('editor')
-const icons=()=>createIcons({icons:{Layers,FileSearch,Plus,ArrowDownLeft,ArrowUpRight,ArrowRightLeft,TrainFront,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
-const day=(date:string)=>new Date(date+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+const icons=()=>createIcons({icons:{Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
 let book:Book, editing:string|undefined, kind:Kind, timer:number
 function message(text:string){
   clearTimeout(timer)
@@ -30,10 +30,12 @@ function render(){
   const net=(k:Kind)=>book.entries.filter(e=>e.kind===k && e.date===today() && !find(book,e.account).owner).reduce((sum,e)=>sum+e.cents,0)
   $('stats').innerHTML='<span>Entradas hoy<strong>'+pesos(net('Ingreso'))+'</strong></span><span>Gastos hoy<strong>'+pesos(net('Gasto'))+'</strong></span>'
   const list=book.entries.filter(e=>!find(book,e.account).owner).filter(e=>!input('filter').value||e.kind===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
-  $('activity').innerHTML=list.map(e=>{
-    const [icon,sign]=e.kind==='Ingreso'?['arrow-down-left','+']:e.to?['arrow-right-left','']:['arrow-up-right','−']
-    return '<button class="row"><b><i data-lucide="'+icon+'"></i></b><span>'+safe(e.title||(e.to?'Transferencia':find(book,e.category).name))+'<em>'+safe(path(book,find(book,e.account))+(e.to?' → '+path(book,find(book,e.to)):''))+' · '+day(e.date)+'</em></span><strong class="'+(sign==='+'?'green':'')+'">'+sign+pesos(e.cents)+'</strong><i data-lucide="chevron-right"></i></button>'
-  }).join('')||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
+  const transport=find(book,'Transporte')
+  for(const id of ['income','expense']){
+    $(id).querySelector('b')!.textContent=transport.emoji
+    $(id).querySelector('span')!.firstChild!.textContent=transport.name
+  }
+  $('activity').innerHTML=list.map(e=>movement(book,e)).join('')||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
   $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>openEntry(list[i]!.kind,list[i]))
   icons()
 }

@@ -1,3 +1,4 @@
+import {movement} from '../components/movement'
 import {$,input,pesos,safe} from '../components/ui'
 import {splitOpening,balances,find,own,enabled,path,nature,amount,type Item,type Entity,type Book,type Entry} from '../core/ledger'
 import './directory.css'
@@ -132,7 +133,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     const entries=matches(a,b).sort((x,y)=>y.date.localeCompare(x.date))
     const count=entries.reduce((v,e)=>v+(e.kind==='Ingreso'?e.cents:e.kind==='Gasto'?-e.cents:0),0)
     $('historyBody').innerHTML=(a.type==='category'?'<p>Neto de la categoría · '+pesos(count)+'</p>':'')+(a.type==='account'?'<p>Saldo inicial · '+pesos(a.initial!)+'</p>':'')+
-      (entries.map(e=>'<button class="record"><strong>'+safe(e.title||e.kind)+' · '+pesos(e.cents)+'</strong><em>'+e.date+' · '+safe(path(b,find(b,e.account))+(e.to?' → '+path(b,find(b,e.to)):''))+'</em></button>').join('')||'<p>Sin movimientos vinculados.</p>')
+      (entries.map(e=>movement(b,e)).join('')||'<p>Sin movimientos vinculados.</p>')
     $('historyBody').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{
       $<HTMLDialogElement>('history').close()
       openEntry(entries[i]!)

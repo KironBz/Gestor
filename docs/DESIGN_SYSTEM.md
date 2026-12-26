@@ -40,3 +40,9 @@ En movimientos, mostrar una sola fila por cuenta o categoría principal. Si tien
 La búsqueda inicial alcanza ambos niveles e ignora acentos y mayúsculas. Dentro de un grupo se limita a sus hijos. Volver permite cambiar de grupo. Cancelar conserva la elección anterior. En un libro de ejemplo nuevo, probar Gasto → Categoría → Teléfono → Mamá y repetir buscando «mama» desde el primer nivel.
 
 En Personas, el nombre basta. El apodo sirve para localizar a la misma persona por otro nombre en el directorio. Se despliega al editar si ya tiene valor.
+
+## Alpha 3.2 · Tarjetas de movimiento
+
+Actividad e historiales comparten la misma tarjeta. El emoji corresponde al nivel elegido. La ruta completa distingue nombres repetidos, por ejemplo «Teléfono › Mío». Si hay un título personalizado, la ruta aparece debajo. La última línea conserva la cuenta y la fecha.
+
+Mostrar importes de ingreso en verde con + y gastos en rojo con −. Las transferencias usan ⇄ y un importe neutro. El resumen diario y los accesos rápidos mantienen la misma distinción de color. El tipo del movimiento determina el color y el signo.

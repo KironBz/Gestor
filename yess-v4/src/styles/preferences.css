@@ -43,3 +43,15 @@ body:has(dialog[open]){overflow:hidden}
   #amount{font-size:26px}
 }
 @media(max-width:410px){.tag{display:none}}
+
+/* El resumen conserva su fondo azul en ambos temas. */
+:root{--expense:#b42337}
+[data-theme=dark]{--expense:#ff929b}
+#stats span:last-child strong{color:#ffabb1}
+#expense strong,.movement [data-kind="Gasto"]{color:var(--expense)}
+.movement [data-kind="Ingreso"]{color:var(--green)}
+.movement b,.quick b{font-size:19px}
+.movement strong{max-width:42%;font-variant-numeric:tabular-nums}
+.movement i{font:22px/1 sans-serif;color:var(--muted)}
+.quick span{min-width:0;overflow-wrap:anywhere}
+#historyBody .movement{padding-inline:0}

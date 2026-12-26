@@ -1,4 +1,4 @@
-# YESS 4.0 · Alpha 3.1
+# YESS 4.0 · Alpha 3.2
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
@@ -24,6 +24,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha3.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha3.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
-Alpha 3.1 pasó siete pruebas de dominio y doce casos de navegador en Chromium. Verificar con teclado virtual real antes de publicar. No hay facturación de tarjetas, cuotas, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
+Alpha 3.2 pasó siete pruebas de dominio y trece casos de navegador en Chromium. Verificar con teclado virtual real antes de publicar. No hay facturación de tarjetas, cuotas, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.

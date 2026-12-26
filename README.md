@@ -1,5 +1,9 @@
 # YESS · Gestor de finanzas personales
 
+**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). Esta rama contiene el diseño y la auditoría. Las instrucciones siguientes corresponden a la aplicación heredada.
+
+## Versión actual
+
 Aplicación Blazor WebAssembly para registrar movimientos, administrar préstamos y metas, y consultar saldos y tendencias. El navegador guarda el documento financiero en localStorage. La copia en GitHub Gist es opcional.
 
 **Estado al 25 de diciembre de 2026** · Se auditó [main en adeb787](https://github.com/KironBz/Gestor/tree/adeb7870fd7372537f833ac67fa38455425caad5). Hay firmas duplicadas y llamadas incompatibles con la nueva API de eventos. La compilación sigue pendiente de verificación. Evita publicar esta revisión sobre una instalación con datos reales hasta resolver los bloqueos y validar la restauración.

@@ -16,9 +16,12 @@ Registro de producto del 25 de diciembre de 2026. Estas son prioridades de dise�
 | D08 · Mantener metas y calendario secundarios | La prioridad de una meta es flexible. | Conservar objetivos registrados y permitir cambiar el orden sin bloquear otras aportaciones. |
 | D09 · Mantener respaldo y portabilidad | El historial debe sobrevivir a cambios de plataforma. | Vista previa de importación, copia previa, detección de conflictos, Gist opcional y JSON versionado sin credenciales. |
 
+## Tecnología elegida
+
+**D10.** YESS 4.0 se desarrollará en TypeScript modular para integrarse con HBL Suite. [Arquitectura y transición](arquitectura-v4.md).
+
 ## Decisiones pendientes
 
-- Elegir entre continuar con Blazor y migrar a JavaScript modular una vez estabilizado el núcleo. Comparar una misma captura móvil, conservación de datos, pruebas, publicación y mantenibilidad.
 - Definir patrimonio total frente a disponible, reglas de sobrantes, excedentes y conciliación de pares antiguos. Mantener separados compromisos mensuales y ciclos de cuatro semanas.
 - Probar el formulario de transferencia y los pagos rápidos con usuarios antes de adoptar una interfaz concreta. Las ideas de prototipos requieren validar sus cálculos por separado.
 

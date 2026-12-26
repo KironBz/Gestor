@@ -12,7 +12,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 02 Movimientos | Ingresos y gastos de transporte precargados, captura libre, anotaciones, historial, filtro por tipo, edición, eliminación y transferencias. | Disponible con teclado integrado. Favoritos personalizables pendientes |
 | 03 Cuentas | Seleccionar cuenta principal, comparar saldos y distinguir recursos propios, reservados y ajenos. | Grupos, saldos directos, principal, archivo, resguardos y crédito separado |
 | 04 Préstamos | Diferenciar recibir y prestar. Admitir plazo, total pactado, abonos parciales y resumen por persona. Conservar vínculo al editar. | Alpha 4 · Alta, pagos, compensación y reversión. Edición de condiciones pendiente |
-| 05 Tarjetas | Ficha visual, límite, corte, vencimiento, compra, MSI y liquidación. Cargar el gasto una sola vez. | Pendiente |
+| 05 Tarjetas | Ficha visual, límite, corte, vencimiento, compra, MSI y liquidación. Cargar el gasto una sola vez. | Alpha 5.0 · Tarjetas, ciclos estimados, compras, diferimiento, pagos y cashback manual |
 | 06 Suscripciones | Vigencia, importe, renovación, beneficios incluidos y responsable por periodo. Una recuperación de tercero debe conservar su vínculo. | Fijos mensuales para el límite. Gestión de renovaciones pendiente |
 | 07 Presupuestos | Unificar sobres físicos y digitales por finalidad. Desglosar asignado, reservado, utilizado y faltante por semana y ciclo. | Consolidación por nombre de sobre. Ciclos y topes pendientes |
 | 08 Metas | Prioridad flexible, progreso por etapas, aportaciones y archivo reversible. | Pendiente |

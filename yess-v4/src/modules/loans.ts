@@ -67,7 +67,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       '<details><summary>Desglose del mes</summary>'+line('Abonos pagados',pesos(s.paid))+line('Cuotas por cubrir',pesos(s.due))+line('Fijos y suscripciones',pesos(s.recurring))+
       '<hr>'+line('Ingresos',pesos(s.income))+line('Gastos',pesos(s.expense))+line('Financiamiento recibido',pesos(s.received))+line('Capital devuelto',pesos(s.returned))+line('Capital prestado',pesos(s.lent))+line('Capital recuperado',pesos(s.recovered))+line('Flujo neto',pesos(s.flow))+
       line('Por pagar al cierre',pesos(s.debt))+line('Por cobrar al cierre',pesos(s.credit))+
-      '<em>Los fijos son previsiones. Los pagos reales se registran aparte. Las deudas libres cuentan cuando pagas.</em></details></div>'
+      '<em>Incluye pagos y cuotas de tarjetas. Los fijos son previsiones. Los pagos reales se registran aparte. Las deudas libres cuentan cuando pagas.</em></details></div>'
     const all=starts(b),net=new Map<string,number>()
     let debit=0,credit=0
     const list=all.filter(e=>{

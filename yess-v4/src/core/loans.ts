@@ -1,5 +1,6 @@
 import {enabled,find,own,validate,type Book,type Entry} from './ledger'
 
+import {cardMonth,cardMonths,related} from './cards'
 export const types=['Yo presté','Me prestaron','Pagué por alguien','Pagaron por mí','Compra financiada'] as const
 export type LoanType=typeof types[number]
 export type Due={date:string,cents:number}
@@ -112,6 +113,12 @@ export function spending(e:Entry){
 export const economicKind=(e:Entry)=>e.loan?.opening&&financed(e.loan.opening)?'Gasto':e.kind
 export function monthly(b:Book,m:string){
   let income=0,expense=0,flow=0,paid=0,due=0,received=0,returned=0,debt=0,credit=0,lent=0,recovered=0
+  const card=cardMonth(b,m)
+  paid+=card.paid
+  due+=card.due
+  expense+=card.fees
+  debt+=card.debt
+  flow-=card.paid
   const rules=policy(b).rules.filter(r=>r.start<=m&&(!r.end||r.end>=m))
   const recurring=rules.reduce((n,r)=>n+r.cents,0)
   for(const e of b.entries){
@@ -127,7 +134,7 @@ export function monthly(b:Book,m:string){
     if(month(e.date)!==m||e.to)continue
     if(economicKind(e)==='Ingreso')income+=spending(e)
     else expense+=spending(e)
-    if(!e.account)continue
+    if(!e.account||related(b,e))continue
     flow+=e.kind==='Ingreso'?e.cents:-e.cents
     if(e.loan&&e.kind==='Gasto'&&e.loan.opening)lent+=e.cents
     if(e.loan&&e.kind==='Ingreso'&&!e.loan.opening)recovered+=e.cents-e.loan.fee
@@ -138,7 +145,7 @@ export function monthly(b:Book,m:string){
 }
 // Solo se evalúan meses en los que aumenta el compromiso.
 export function exceeds(before:Book,after:Book){
-  const months=new Set<string>()
+  const months=cardMonths(after)
   for(const e of after.entries){
     const l=e.loan?.opening
     if(l&&owed(l)){

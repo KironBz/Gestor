@@ -23,13 +23,16 @@ export function initPreferences(){
   }
 
   mountLoanPad()
-  const field=input('amount')
+  const primary=input('amount'),cost=input('termTotal')
+  let field=primary
   const pad=$('pad')
   const compact=matchMedia('(max-width:640px), (pointer:coarse)')
   let replace=true
   function display(integrated:boolean){
-    field.readOnly=integrated
-    field.inputMode=integrated?'none':'decimal'
+    for(const el of [primary,cost]){
+      el.readOnly=integrated
+      el.inputMode=integrated?'none':'decimal'
+    }
     pad.hidden=!integrated
     $('modeText').textContent=integrated?'Teclado del sistema':'Teclado integrado'
   }
@@ -44,11 +47,19 @@ export function initPreferences(){
   function press(key:string){
     field.value=nextAmount(field,key,replace)
     replace=false
+    field.dispatchEvent(new Event('input',{bubbles:true}))
     field.scrollLeft=field.scrollWidth
     $('error').textContent=''
   }
   keys(pad,press)
-  field.onkeydown=event=>{
+  function activate(el:HTMLInputElement){
+    if(field!==el)replace=true
+    field=el
+    if(el===primary)$('entry').querySelector('.moneyBox')!.after(pad)
+    else $('purchase').append(pad)
+  }
+  for(const el of [primary,cost])el.onfocus=()=>activate(el)
+  primary.onkeydown=cost.onkeydown=event=>{
     const key=event.key===','?'.':event.key
     if(!field.readOnly||event.ctrlKey||event.metaKey||event.altKey)return
     if(/^[0-9.]$/.test(key)||key==='Backspace'||key==='Delete'){
@@ -56,9 +67,10 @@ export function initPreferences(){
       press(key)
     }
   }
-  $('clear').onclick=()=>{press('Delete');field.focus()}
+  $('clear').onclick=()=>{activate(primary);press('Delete');field.focus()}
   field.oninput=()=>{$('error').textContent=''}
   return ()=>{
+    activate(primary)
     const mode=preference(compact.matches?'touch':'desktop')
     display(mode?mode==='pad':compact.matches)
     replace=true

@@ -18,8 +18,9 @@ export function movement(book:Book,e:Entry){
   const account=path(book,find(book,e.account))+(e.to?' → '+path(book,find(book,e.to)):'')
   const date=dateFormat.format(new Date(e.date+'T12:00:00'))
   const sign=e.kind==='Ingreso'?'+':e.kind==='Gasto'?'−':''
+  const plan=e.terms?'<em>'+e.terms.count+(e.terms.fee?' meses · total '+pesos(e.cents+e.terms.fee):' MSI')+(e.terms.from!==e.date?' · Diferida':'')+'</em>':''
   const context=e.title && e.title!==label?'<em>'+safe(label)+'</em>':''
   return '<button class="row movement"><b aria-hidden="true">'+safe(category?.emoji||'⇄')+'</b>'+
-    '<span>'+safe(e.title||label)+context+'<em>'+safe(account)+' · '+date+'</em></span>'+
+    '<span>'+safe(e.title||label)+context+plan+'<em>'+safe(account)+' · '+date+'</em></span>'+
     '<strong data-kind="'+e.kind+'">'+sign+pesos(e.cents)+'</strong><i aria-hidden="true">›</i></button>'
 }

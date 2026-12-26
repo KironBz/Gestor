@@ -52,3 +52,7 @@ Mostrar importes de ingreso en verde con + y gastos en rojo con −. Las transfe
 Una tarjeta en Mi día indica el margen mensual. El mismo panel se abre desde Movimiento y desde el historial de cada préstamo. La selección de mes modifica el desglose. Los saldos actuales se mantienen identificados por separado. Cada tarjeta muestra dirección, contraparte, pendiente, avance, siguiente pago y neto por persona. El historial y el calendario se despliegan a petición.
 
 La captura emplea el selector jerárquico de cuentas propias y comparte la preferencia de teclado del formulario diario. Los campos de cuotas dependen del plan. El registro de financiamiento se distingue con 🤝 en Actividad. El signo refleja el flujo efectivo. Las operaciones sin cuenta llevan la indicación «Sin flujo de efectivo».
+
+## Alpha 5.0 · Tarjetas
+
+Mi día mantiene separadas las tarjetas y los préstamos. La ficha muestra crédito disponible, línea utilizada y deuda. Comprar abre el editor de gasto. Pagar abre la transferencia con destino precargado. Cashback abre un ingreso en la tarjeta. El detalle del corte y los meses siguientes se puede desplegar por compra. El teclado integrado permite alternar entre precio original y total financiado. Editar en Cuentas conserva la identidad de la tarjeta.

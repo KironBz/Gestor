@@ -1,3 +1,4 @@
+import {fillCard,readCard} from './cards'
 import {movement} from '../components/movement'
 import {$,input,pesos,safe} from '../components/ui'
 import {splitOpening,balances,find,own,enabled,path,nature,amount,type Item,type Entity,type Book,type Entry} from '../core/ledger'
@@ -14,7 +15,7 @@ const badge=(a:Item)=>'<span class="badge" style="--tint:'+a.color+'">'+safe(a.e
 const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 const modal=$<HTMLDialogElement>('itemModal')
 const blank=(id:string,name:string)=>$<HTMLSelectElement>(id).add(new Option(name,''),0)
-export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,notify:(s:string)=>void,openEntry:(e:Entry)=>void){
+export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,notify:(s:string)=>void,openEntry:(e:Entry)=>void,showCard:(id:string)=>void){
   let tab=0, full=false, current:Item|undefined, parent:Item|undefined
   let type:Entity='account'
   const actions:(()=>void)[]=[]
@@ -45,8 +46,13 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
   $('search').oninput=refresh
   $('showState').onchange=refresh
   $('addItem').onclick=()=>edit()
+  modal.addEventListener('close',()=>{type=tab===2?'category':tab===3?'person':'account';refresh()})
   $('nature').replaceChildren(...nature.map(s=>new Option(s,s)))
   function depend(){
+    const credit=type==='account'&&input('nature').value==='Crédito'
+    $('cardFields').hidden=!credit
+    $('cardFields').querySelectorAll('input,select').forEach(x=>{(x as HTMLInputElement).disabled=!credit})
+    input('owner').closest('label')!.hidden=credit
     $('personalFields').hidden=!!input('owner').value || input('nature').value==='Crédito'
     $('hideRow').hidden=!!parent
     $('splitRow').hidden=!parent||!!current||input('nature').value==='Crédito'||!parent.initial||parent.initial<=0
@@ -56,7 +62,9 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       $('openingHint').textContent='Se resta del saldo directo de '+parent!.name+'. El total de la cuenta se conserva.'
   }
   for(const k of ['reserved','owner','nature','split'])$(k).onchange=depend
-  function edit(a?:Item,p?:Item){
+  $('addCard').onclick=()=>edit(undefined,undefined,true)
+  function edit(a?:Item,p?:Item,newCard=false){
+    if(newCard)type='account'
     const b=get()
     current=a
     parent=p??(a?.parent?find(b,a.parent):undefined)
@@ -74,7 +82,8 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     input('alias').value=a?.alias??''
     input('role').value=a?.role??'Ambos'
     input('scope').value=a?.scope??parent?.scope??'Ambos'
-    input('nature').value=a?.nature??parent?.nature??'Débito'
+    input('nature').value=newCard?'Crédito':a?.nature??parent?.nature??'Débito'
+    fillCard(a?.card)
     input('opening').value=String((a?.initial??0)/100)
     const linked=!!a && (b.entries.some(e=>e.account===a.id||e.to===a.id)||b.items.some(i=>i.parent===a.id))
     input('opening').disabled=type!=='account'||linked
@@ -82,7 +91,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     blank('owner','Yo')
     input('owner').value=a?.owner??''
     input('owner').disabled=linked
-    input('nature').disabled=linked
+    input('nature').disabled=linked||!!a?.card||newCard
     input('primary').checked=a?.id===b.primary
     input('primary').disabled=a?.id===b.primary
     input('split').checked=true
@@ -105,7 +114,8 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
           item.hidden=!parent&&input('hide').checked
           item.nature=input('nature').value
           item.initial=amount(input('opening').value,true)
-          item.owner=input('owner').value||undefined
+          item.owner=item.nature==='Crédito'?undefined:input('owner').value||undefined
+          if(item.nature==='Crédito')item.card=readCard(current?.card)
           item.reserved=own(item)&&input('reserved').checked
           if(item.reserved)item.envelope=input('envelope').value.trim()
         }else if(type==='person'){
@@ -118,6 +128,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       const primary=!archive&&type==='account'&&own(item)&&input('primary').checked?item.id:b.primary
       commit({...b,items,primary,revision:b.revision+1})
       modal.close()
+      if(item.card&&!archive&&$<HTMLDialogElement>('cards').open)showCard(item.id)
       notify(archive?(item.archived?'Archivado':'Restaurado'):'Cambios guardados')
     }catch(e){$('itemError').textContent=e instanceof Error?e.message:'No se pudo guardar.'}
   }
@@ -180,6 +191,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       const value=type==='account'?cash(balance[a.id]!):''
       const index=peers.indexOf(a)
       return '<details class="item '+(child?'child':'')+'"><summary class="ledgerRow">'+line(a,title,info,value||String(count)+' mov.')+'</summary><div class="ops">'+
+        (a.card&&!archive?button('Ver tarjeta',()=>showCard(a.id)):'')+
         button(archive?'Gestionar':'Editar',()=>edit(a))+button('Historial ('+count+')',()=>history(a))+
         (!archive&&index>0?button('↑ Subir',()=>reorder(a,peers,-1)):'')+(!archive&&index+1<peers.length?button('↓ Bajar',()=>reorder(a,peers,1)):'')+'</div></details>'
     }

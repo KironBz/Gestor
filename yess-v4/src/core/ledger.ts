@@ -1,8 +1,10 @@
 import {validateLoans,type Link,type Policy} from './loans'
+import {validateCards,type Card,type Terms} from './cards'
 export type Account=string
 export type Entity='account'|'category'|'person'
 export const nature=['Efectivo','Débito','Monedero','Ahorro','Inversión','Crédito','Otra']
 export interface Item {
+  card?:Card
   id:string
   type:Entity
   name:string
@@ -23,6 +25,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  terms?:Terms
   loan?:Link
   id: string
   kind: Kind
@@ -102,7 +105,7 @@ export function balances(book:Book){
   for(const a of accounts)balance[a.id]=a.initial!
   for(const e of book.entries){
     if(!e.account&&e.loan)continue
-    balance[e.account]=add(balance[e.account]!,e.kind==='Ingreso'?e.cents:-e.cents)
+    balance[e.account]=add(balance[e.account]!,e.kind==='Ingreso'?e.cents:-e.cents-(e.terms?.fee||0))
     if(e.to)balance[e.to]=add(balance[e.to]!,e.cents)
   }
   const sum=(list:Item[])=>list.reduce((n,a)=>add(n,balance[a.id]!),0)
@@ -154,6 +157,7 @@ export function validate(book:Book){
     ids.add(e.id)
   }
   validateLoans(book)
+  validateCards(book)
   const {balance}=balances(book)
   for(const a of book.items)if(a.type==='account'){
     if(a.archived)check(balance[a.id]===0,'Antes de archivar, deja el saldo en cero.')
@@ -165,6 +169,11 @@ export function update(book:Book, id:string, entry?:Entry) {
   if(entry?.loan||book.entries.find(x=>x.id===id)?.loan)throw Error('Abre el préstamo para modificar sus movimientos.')
   if (entry && [entry.account,entry.to,entry.person,entry.kind!=='Transferencia'?entry.category:undefined].some(id=>id && !enabled(book,find(book,id))))throw Error('Reactiva el registro archivado para editar.')
   if (entry && entry.id!==id) throw Error('Identidad incorrecta.')
+  if(entry){
+    const c=find(book,entry.account).card
+    if(c&&entry.kind==='Gasto'&&c.status!=='Activa')throw Error('Activa la tarjeta para registrar compras.')
+    if((c||entry.to&&find(book,entry.to).card)&&entry.date>today())throw Error('La operación de tarjeta no puede ser futura.')
+  }
   const exists = book.entries.some(e=>e.id===id)
   const entries = !entry ? book.entries.filter(e=>e.id!==id) : exists ?
     book.entries.map(e=>e.id===id ? entry : e) : [entry,...book.entries]

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α4</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α5.0</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> Revisar respaldo</button></div></header>
 <main class="wrap"><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -23,7 +23,7 @@
 <h3>Registro rápido</h3><div class="quick">
 <button id="income"><b>🚇</b><span>Transporte<em>Ingreso</em></span><strong>+$50</strong></button>
 <button id="expense"><b>🚇</b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
-<button id="loanHome"></button>
+<button id="loanHome"></button><button id="cardHome"></button>
 <div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option></select></div>
 <div class="panel" id="activity"></div></div>
 <aside><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
@@ -34,7 +34,7 @@
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 4 · Libro de prueba local con saldos ficticios. No se sincroniza con YESS original.</footer>
+<footer>Alpha 5.0 · Libro de prueba local con saldos ficticios. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -43,6 +43,16 @@
 <div class="grid"><label>Emoji<input id="emoji" maxlength="12" required></label><label>Color<input id="color" type="color"></label></div>
 <div id="bankFields">
 <div class="grid"><label>Tipo<select id="nature"></select></label><label>Saldo inicial<input id="opening" inputmode="decimal" required></label></div>
+<div id="cardFields" hidden>
+<label>Línea de crédito · MXN<input id="creditLine" inputmode="decimal" placeholder="10000"></label>
+<div class="cardPair"><label>Día de corte<input id="cutDay" type="number" min="1" max="31" placeholder="1–31"></label><label>Día de pago<input id="payDay" type="number" min="1" max="31" placeholder="1–31"></label></div>
+<label>Estado<select id="cardState"><option>Activa</option><option>Bloqueada</option><option>Cancelada</option></select></label>
+<details id="cardExtras"><summary>Datos opcionales</summary>
+<label>Institución<input id="issuer" maxlength="48"></label>
+<div class="cardPair"><label>Red<input id="network" maxlength="18" placeholder="Visa"></label><label>Últimos 4 dígitos<input id="digits" maxlength="4" inputmode="numeric"></label></div>
+<div class="cardPair"><label>Tasa anual · %<input id="rate" inputmode="decimal"></label><label>Anualidad · MXN<input id="annual" inputmode="decimal"></label></div>
+<p class="help">Datos de referencia. Registra la anualidad cuando se cobre y el total financiado que indique tu banco.</p></details>
+</div>
 <label class="tick" id="splitRow"><input id="split" type="checkbox"> Separar del saldo inicial de la cuenta</label>
 <p class="help" id="openingHint">Solo el saldo de esta parte. Para separar dinero ya registrado, inicia en cero y usa Transferir.</p>
 <label>Dueño del dinero<select id="owner"></select></label>
@@ -57,6 +67,9 @@
 <p role="alert" id="itemError"></p>
 <div class="actions"><button type="button" id="archive">Archivar</button><button class="primary" id="saveItem">Guardar</button></div>
 </form></dialog>
+<dialog id="cards" aria-labelledby="cardHeader">
+<div class="top"><h3 id="cardHeader">Tarjetas de crédito</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><div class="loanLine"><select aria-label="Tarjeta" id="cardSelect"></select><button id="addCard">+ Tarjeta</button></div><div id="cardBody"></div></div></dialog>
 <dialog id="history"><div class="top"><h3 id="historyName"></h3><button data-close aria-label="Cerrar">✕</button></div><div id="historyBody" class="fields"></div></dialog>
 <dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
@@ -67,6 +80,10 @@
 <div class="grid"><div class="pickField" id="from">Cuenta<select id="account" hidden></select><button type="button" id="pick-account" aria-haspopup="dialog"></button></div>
 <div class="pickField" id="target">Destino<select id="to" hidden></select><button type="button" id="pick-to" aria-haspopup="dialog"></button></div>
 <div class="pickField" id="cat">Categoría<select id="category" hidden></select><button type="button" id="pick-category" aria-haspopup="dialog"></button></div></div>
+<div id="purchase" hidden>
+<label>Modalidad<select id="purchaseMode"><option>Contado</option><option>Meses sin intereses</option><option>Meses con intereses</option></select></label>
+<div class="cardPair"><label id="monthsLabel">Meses<input id="termMonths" type="number" min="2" max="120" value="3"></label><label id="costLabel">Total con intereses<input id="termTotal" inputmode="decimal" placeholder="MXN"></label></div>
+</div><p class="help" id="cardHint" hidden></p>
 <label>Fecha<input type="date" id="date" required></label>
 <label id="who">Persona (opcional)<select id="person"></select></label><details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
 </div><p id="error" role="alert"></p>

@@ -93,10 +93,13 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
       })
     input('savingDate').value=input('savingDate').max=today()
   }
-  $('savingHome').onclick=()=>{
+  $('savingHome').onclick=()=>show()
+  function show(focus?:string){
     tab=get().goals?.some(active)?0:1
     panel.showModal()
     draw()
+    panel.querySelector('.fields')!.scrollTop=0
+    if(focus)Array.from($('savingList').children).find(el=>(el as HTMLElement).dataset.goal===focus)?.scrollIntoView({block:'start'})
   }
   $('newWish').onclick=()=>edit()
   $('savingTabs').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{tab=i;draw()})
@@ -152,8 +155,9 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
           '<em>Estimación según el avance neto de los últimos 28 días con al menos dos fechas. Las rondas se ubican en los días 1, 8, 15 y 22.</em>'
         box.append(details)
       }
+      box.dataset.goal=g.id
       list.append(box)
     }
   }
-  return {draw}
+  return {draw,show}
 }

@@ -92,3 +92,7 @@ Mi día muestra la cantidad de metas activas. Las pestañas Activas, Deseos y Ar
 ## Alpha 9 · Balance patrimonial
 
 El acceso se ubica bajo la tarjeta principal. El disponible se presenta primero. Las secciones se despliegan por concepto y permiten consultar obligaciones. El dinero ajeno aparece al final con una etiqueta explícita de exclusión. La comparación utiliza el teclado compartido, permite elegir alcance y signo y presenta la diferencia antes de guardar. El historial está contraído al abrir el balance.
+
+## Alpha 10 · Agenda y mes
+
+El acceso de Mi día resume el próximo evento y señala pendientes anteriores. La agenda es la vista inicial. Mes organiza los días de lunes a domingo con puntos por tipo y etiquetas accesibles. Los eventos incluyen tipo, fecha, concepto y, cuando aplica, importe. Al abrir el módulo de origen se mantiene la selección del calendario para volver a la misma consulta.

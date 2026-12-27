@@ -1,8 +1,17 @@
-# YESS 4.0 · Alpha 9
+# YESS 4.0 · Alpha 10
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 10 · Calendario financiero
+
+1. En Mi día abre Calendario financiero, debajo del balance. La agenda cubre hoy y los 29 días siguientes. Despliega Fechas anteriores para revisar pendientes previos.
+2. Selecciona Mes para explorar una fecha. Los puntos indican pagos, cobros y otros eventos. Elige un día para limitar la lista y los importes, o vuelve al mes completo. El filtro permite ver solo pagos, cobros, cortes, renovaciones o metas.
+3. Toca un evento para ir a su módulo. Al confirmar una renovación, hacer un abono o cobrar una cuota, la agenda se actualiza. Consulta Actividad para revisar operaciones ya registradas.
+4. Prueba con una suscripción de $99. Su próxima renovación aparece como previsión independiente. Al registrarla con tarjeta, el cargo queda incluido en la deuda bancaria que corresponda al corte. Una nueva renovación puede coincidir con ese vencimiento.
+
+Los recordatorios son internos. El calendario no genera pagos, edita fechas ni envía notificaciones. Los préstamos sin plazo permanecen en Préstamos y deudas.
 
 ## Alpha 9 · Balance patrimonial
 
@@ -97,7 +106,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha9.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha10.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

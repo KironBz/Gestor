@@ -23,11 +23,12 @@ function totals(b:Book,m:string){
 export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,loan:(id:string)=>void){
   const panel=$<HTMLDialogElement>('services'),dialog=$<HTMLDialogElement>('serviceDialog')
   const period=()=>val('serviceMonth')||current()
-  function show(m=current()){
+  function show(m=current(),focus?:string){
     input('serviceMonth').value=m
     if(!panel.open)panel.showModal()
     draw()
     panel.querySelector('.fields')!.scrollTop=0
+    if(focus)Array.from($('serviceList').children).find(el=>(el as HTMLElement).dataset.service===focus)?.scrollIntoView({block:'start'})
   }
   $('serviceHome').onclick=()=>show()
   $('servicePrev').onclick=()=>show(moveMonth(period(),-1))
@@ -88,6 +89,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       const action=box('<div class="loanLine"><strong>'+safe(c.emoji+' '+s.name)+'</strong><strong>'+pesos(e?.cents??s.cents)+'</strong></div>'+
         '<div class="serviceState">'+status+' · '+frequency[s.every]+'</div><em>'+safe(path(b,c)+' · '+path(b,a)+(who?' · A cargo de '+find(b,who).name:''))+'</em>'+
         (s.benefits.length?'<em>Incluye '+safe(s.benefits.join(', '))+'</em>':''))
+      $<HTMLElement>('serviceList').lastElementChild!.setAttribute('data-service',s.id)
       if(e){
         const claim=e.claim
         if(!s.end||s.end>m)action('Mes siguiente',()=>show(moveMonth(m,1)))

@@ -2,6 +2,7 @@ import {mountSplit} from './modules/split'
 import {myFee} from './core/split'
 import {mountAgreement} from './modules/thirdParty'
 import {mountCards} from './modules/cards'
+import {mountCalendar} from './modules/calendar'
 import {mountWorth} from './modules/netWorth'
 import {mountSavings} from './modules/goals'
 import {mountBudgets} from './modules/budgets'
@@ -44,6 +45,7 @@ function render(){
   budgets.draw()
   savings.draw()
   worth.draw()
+  agenda.draw()
   credit.draw()
   $('today').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
@@ -172,6 +174,12 @@ function pocketEntry(from:string,to?:string,preset?:string){
 const budgets=mountBudgets(()=>book,commit,pocketEntry)
 const worth=mountWorth(()=>book,commit,loans.show)
 const savings=mountSavings(()=>book,commit,pocketEntry)
+const agenda=mountCalendar(()=>book,e=>{
+  if(e.source==='card')credit.show(e.id)
+  else if(e.source==='loan')loans.show(e.id)
+  else if(e.source==='service')services.show(e.date.slice(0,7),e.id)
+  else savings.show(e.id)
+})
 const split=mountSplit(()=>book,commit,loans.show,syncPicker,credit.accept)
 $('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}
 const prepareInput=initPreferences()

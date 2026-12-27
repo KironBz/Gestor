@@ -144,3 +144,9 @@ El balance se calcula a partir del libro completo, sin duplicar importes derivad
 Una compra por encargo mantiene dos vínculos independientes. El cobro extingue el derecho frente a la persona y aumenta el efectivo. La deuda bancaria permanece hasta registrar el pago. Una condonación reduce lo recuperable. Los resguardos se muestran fuera del patrimonio. Una marca de reparto o una meta manual carecen de efecto contable.
 
 El campo opcional checks conserva revisiones en orden de registro. Cada una guarda account, label, date, group, expected y observed. Los importes son centavos con signo. La diferencia se calcula como observed menos expected. Cuando group es verdadero se incluyen los saldos directos de la ubicación y sus apartados, incluso resguardos. Cada registro conserva las cifras originales aunque se corrijan movimientos después. La revisión nunca crea un asiento ni modifica la base de apertura.
+
+## Alpha 10 · Calendario financiero
+
+El calendario es una consulta derivada. Conserva el JSON v4 sin añadir colecciones. Las cuotas pendientes se calculan con los abonos y condonaciones registrados hasta hoy. Las deudas sin fecha quedan fuera. Cada tarjeta agrupa importes pendientes por vencimiento de acuerdo con su calendario de cortes. Se usa la obligación íntegra ante el emisor. El total por cobrar conserva el vínculo independiente con el tercero.
+
+Los importes de renovaciones pendientes se muestran aparte. Las omisiones y los periodos registrados se excluyen. Los cortes y las fechas deseadas de metas activas tienen importe cero para el cálculo. La agenda muestra los pagos, cobros y renovaciones pendientes anteriores en una sección separada. Las fechas de corte pasadas y las metas antiguas solo se consultan en su mes. Los saldos son los pendientes actuales, incluso al navegar por otro mes.

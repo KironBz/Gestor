@@ -1,0 +1,29 @@
+#calendarHome{display:flex;justify-content:space-between;width:100%;padding:12px 16px;text-align:left;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--blue) 6%,transparent)}
+#calendarHome span{min-width:0;overflow-wrap:anywhere}
+#calendarHome span:last-child,#calRange button,#calAll{color:var(--blue)}
+#calendar{width:min(520px,100%)}
+#calendar .fields{min-height:0;overflow-x:hidden}
+#calTabs [aria-pressed=true]{background:var(--blue);color:#0d2239;border-radius:10px}
+#calRange strong:first-letter,#calEvents h4:first-letter{text-transform:uppercase}
+#calRange button{min-width:44px;font-size:22px}
+.calTools{flex-wrap:wrap;padding:6px 0}
+.calTools select{font-size:14px;width:auto;padding:8px}
+#calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin:0 0 15px}
+#calGrid>span{font-size:12px;color:var(--muted)}
+#calGrid button{display:flex;flex-direction:column;min-height:41px;font-size:14px;border-radius:10px;gap:4px}
+#calGrid button[aria-current]{box-shadow:inset 0 0 0 1px var(--blue)}
+#calGrid button[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 28%,transparent)}
+#calGrid button span{display:flex;gap:3px;height:5px}
+#calGrid i{width:5px;height:5px;border-radius:50%;background:currentColor}
+#calendar .pay{color:var(--expense,#dc5560)}
+#calendar .collect{color:var(--green)}
+#calendar .other{color:var(--blue)}
+#calTotals{display:flex;gap:10px;flex-wrap:wrap;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--blue) 6%,transparent);border:1px solid var(--line)}
+#calTotals div{flex:1 1 70px;min-width:0;overflow-wrap:anywhere;font-size:12px}
+#calTotals strong{display:block;font-size:15px;margin-top:4px}
+#calEvents h4{margin:15px 0 5px;font-size:14px}
+.calEvent{display:flex;width:100%;justify-content:space-between;text-align:left;border-bottom:1px solid var(--line);padding:9px 0}
+.calEvent>*{min-width:0;overflow-wrap:anywhere}
+.calEvent>strong{text-align:right}
+.calEvent small{display:block;font-size:12px;margin-bottom:2px}
+#calEvents .calEvent em{margin:2px 0}

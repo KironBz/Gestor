@@ -1,4 +1,4 @@
-import {find,enabled,update,validate,type Book,type Entry} from './ledger'
+import {find,enabled,own,update,validate,type Book,type Entry} from './ledger'
 import {installments} from './cards'
 import {feeFor,owed,progress,schedule,type Loan} from './loans'
 
@@ -11,13 +11,13 @@ export function weightFor(b:Book,person?:string){
 // El cargo y la cuenta por cobrar se confirman en una sola revisión del libro.
 export function purchaseFor(b:Book,row:Entry,agreement:Agreement){
   const person=row.person,card=find(b,row.account).card
-  if(!person||find(b,person).type!=='person'||!enabled(b,find(b,person))||!card||row.kind!=='Gasto')
+  if(!person||find(b,person).type!=='person'||!enabled(b,find(b,person))||(!card&&!(row.renewal&&own(find(b,row.account))))||row.kind!=='Gasto')
     throw Error('Selecciona la persona y la tarjeta de la compra.')
   if(b.entries.some(x=>x.id===row.id))throw Error('Crea una compra nueva para vincularla a otra persona.')
   const base=update(b,row.id,row)
   const final=row.cents+(row.terms?.fee||0)
   const loan:Loan={type:'Pagué por alguien',final,plan:[],purchase:row.id}
-  if(agreement.mode==='inherit'){
+  if(agreement.mode==='inherit'&&card){
     loan.plan=installments(card,row.id,row.terms?.from||row.date,final,row.terms?.count||1)
       .map(x=>({date:x.due,cents:x.amount}))
   }else if(agreement.mode==='monthly'){
@@ -29,7 +29,7 @@ export function purchaseFor(b:Book,row:Entry,agreement:Agreement){
   const id=crypto.randomUUID()
   const receivable:Entry={id,person,date:row.date,account:'',kind:'Gasto',cents:final,category:'Financiamiento',
     title:row.title||find(b,row.category).name,note:'',loan:{id,opening:loan,fee:0}}
-  const claim={id,weight:agreement.weight??weightFor(b,person)}
+  const claim={id,weight:card?(agreement.weight??weightFor(b,person)):100}
   return validate({...base,entries:[receivable,...base.entries.map(e=>e.id===row.id?{...e,claim}:e)]})
 }
 
@@ -49,7 +49,7 @@ export function validateClaims(b:Book){
   for(const e of b.entries){
     if(e.claim){
       const origin=entries.get(e.claim.id)
-      if(!percent(e.claim.weight)||!find(b,e.account).card||e.kind!=='Gasto'||e.loan||
+      if(!percent(e.claim.weight)||(!find(b,e.account).card&&!(e.renewal&&own(find(b,e.account))))||e.kind!=='Gasto'||e.loan||
         origin?.loan?.opening?.purchase!==e.id||origin.person!==e.person||origin.date!==e.date||
         origin.cents!==e.cents+(e.terms?.fee||0))throw Error('Revisa la compra vinculada y su ponderación.')
     }

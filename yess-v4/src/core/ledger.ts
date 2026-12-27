@@ -2,6 +2,7 @@ import {validateLoans,type Link,type Policy} from './loans'
 import {validateCards,type Card,type Terms} from './cards'
 import {validateParts} from './split'
 import {validateClaims} from './thirdParty'
+import {validateServices,type Service,type Renewal} from './subscriptions'
 export type Account=string
 export type Entity='account'|'category'|'person'
 export const nature=['Efectivo','Débito','Monedero','Ahorro','Inversión','Crédito','Otra']
@@ -28,6 +29,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  renewal?:Renewal
   review?:string
   parts?:import("./split").Part[]
   claim?:{id:string,weight:number}
@@ -45,6 +47,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  subscriptions?:Service[]
   goals?:{id:string,name:string,target:number,priority:number,completed:boolean,archived:boolean}[]
   policy?:Policy
   items:Item[]
@@ -165,6 +168,7 @@ export function validate(book:Book){
   }
   validateLoans(book)
   validateCards(book)
+  validateServices(book)
   validateParts(book)
   validateClaims(book)
   const {balance}=balances(book)

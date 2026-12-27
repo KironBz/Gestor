@@ -65,10 +65,10 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     if(!panel.open)return
     const m=period(),s=monthly(b,m)
     $('metrics').innerHTML='<div class="loanBox">'+meter(b,m)+
-      '<details><summary>Desglose del mes</summary>'+line('Abonos pagados',pesos(s.paid))+line('Cuotas por cubrir',pesos(s.due))+line('Fijos y suscripciones',pesos(s.recurring))+line('Sin ponderar',pesos(s.actual))+line('Ajuste por terceros','−'+pesos(s.discount))+
+      '<details><summary>Desglose del mes</summary>'+line('Abonos pagados',pesos(s.paid))+line('Cuotas por cubrir',pesos(s.due))+line('Fijos y renovaciones',pesos(s.recurring))+line('Sin ponderar',pesos(s.actual))+line('Ajuste por terceros','−'+pesos(s.discount))+
       '<hr>'+line('Ingresos',pesos(s.income))+line('Gastos',pesos(s.expense))+line('Financiamiento recibido',pesos(s.received))+line('Capital devuelto',pesos(s.returned))+line('Capital prestado',pesos(s.lent))+line('Capital recuperado',pesos(s.recovered))+line('Flujo neto',pesos(s.flow))+
       line('Por pagar al cierre',pesos(s.debt))+line('Por cobrar al cierre',pesos(s.credit))+
-      '<em>Incluye pagos y cuotas de tarjetas. Los fijos son previsiones. Los pagos reales se registran aparte. Las deudas libres cuentan cuando pagas.</em></details></div>'
+      '<em>Incluye pagos y cuotas de tarjetas. Los fijos son previsiones. Las renovaciones con tarjeta cuentan al vencer el pago. Las deudas libres cuentan cuando pagas.</em></details></div>'
     const all=starts(b),net=new Map<string,number>()
     let debit=0,credit=0
     const list=all.filter(e=>{
@@ -226,11 +226,12 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     const b=get(),p=policy(b)
     form('Límite y compromisos',field('limit','Límite mensual',num(p.limit))+field('generalWeight','Compras para terceros (%)',String(weightFor(b)),'number')+'<em>Aplica a compras nuevas. Puedes cambiarlo por persona o por compra.</em>'+pick('modeLoan','Al adquirir compromisos',['Informativo','Preventivo','Restrictivo'])+
       '<p class="help">Informativo muestra el margen. Preventivo pide confirmación al superar el límite. Restrictivo bloquea nuevos compromisos fechados que lo excedan. Siempre puedes registrar pagos.</p>'+
-      '<h3>Fijos y suscripciones</h3><em>Reservan margen mensual. No descuentan dinero de la cuenta.</em><div id="rules"></div><button type="button" id="addRule">+ Compromiso mensual</button>',()=>{
+      '<h3>Otros fijos</h3><em>Solo reservan margen. Para registrar renovaciones usa Suscripciones en Mi día.</em><div id="rules"></div><button type="button" id="addRule">+ Compromiso mensual</button>',()=>{
         const rules=Array.from($('rules').children,row=>{
           const [name,cents,start,end]=row.querySelectorAll('input')
           return {name:name!.value.trim(),cents:amount(cents!.value),start:start!.value,end:end!.value}
         })
+        if(rules.some(r=>b.subscriptions?.some(s=>s.name.toLowerCase()===r.name.toLowerCase()&&(!r.end||r.end>=s.start.slice(0,7))&&(!s.end||s.end>=r.start))))throw Error('Ya hay una suscripción con ese nombre en el periodo.')
         const next={...b,revision:b.revision+1,policy:{weight:val('generalWeight')===''?75:Number(val('generalWeight')),limit:cash('limit'),mode:val('modeLoan') as Policy['mode'],rules}}
         store(next,true)
       })

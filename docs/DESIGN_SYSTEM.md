@@ -68,3 +68,7 @@ El botón JSON abre vista previa, conversión y exportación. Una franja identif
 ## Alpha 5.3 · Editar reparto
 
 El detalle de una compra dividida permite corregir el reparto. La cabecera recuerda los datos fijos del cargo y el pie indica cuánto falta o sobra. Usar restante completa la fila seleccionada tras descontar las demás. Si hubo movimientos vinculados, el selector de responsable queda bloqueado y aparece el importe cubierto.
+
+## Alpha 6 · Renovaciones
+
+El acceso de Mi día indica lo pendiente en el mes actual. El panel muestra pendiente y registrado por separado. Cada ficha identifica categoría, servicio, cuenta, fecha, frecuencia y beneficios. Las acciones siguen el estado del periodo. El formulario utiliza los selectores jerárquicos y el teclado numérico compartido. Los cambios al confirmar un gasto solo afectan a esa renovación.

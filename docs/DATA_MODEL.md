@@ -100,3 +100,11 @@ El cargo raíz de una compra dividida contiene parts y su categoría de referenc
 Se conserva el esquema 4. Al editar, el borrador identifica cada préstamo mediante su ID original, independiente de la posición de la fila. Este dato de edición no se escribe en el JSON. El guardado conserva la identidad del cargo, su posición, cuenta, fecha, precio y condiciones financieras. Recalcula el reparto de cargos financieros y cuotas y valida el conjunto en una revisión.
 
 Si una parte tiene cobros, compensaciones o condonaciones, se conserva la persona y el total revisado debe cubrir al menos el importe resuelto, descontando excedentes ajenos al capital pactado. Quitar la parte o reasignarla requiere deshacer antes los movimientos vinculados. Las partes nuevas crean sus propios préstamos cuando corresponde. Se puede corregir el historial de gasto y de compromisos porque el cambio se aplica a la compra original.
+
+## Alpha 6
+
+El libro v4 admite `subscriptions` opcional. Cada vigencia contiene `id`, `name`, `cents`, `account`, `category`, `start` (fecha local), `every` (1, 2, 3, 6 o 12 meses), `benefits` (textos sin coste) y `skips` (meses omitidos). Son opcionales `person` y `end` (mes inclusivo). El día se ajusta al último disponible en cada mes. Una edición desde un mes posterior cierra la vigencia anterior y crea otro identificador. Se rechazan cambios que eliminen cargos registrados.
+
+Cada gasto confirmado lleva `renewal` con `service` y `period` (AAAA-MM). La pareja es única. La fecha real, importe, persona y cuenta pertenecen al movimiento. Cuando se adelanta el importe completo por otra persona, `claim` enlaza la cuenta por cobrar, libre para efectivo o débito y con el vencimiento de la tarjeta para crédito. Se mantiene el importe completo del adelanto en efectivo o débito para el límite. La tarjeta usa la ponderación de la persona o la general.
+
+La previsión de débito se sustituye por el gasto real en el mes del movimiento. En crédito se prevé al vencimiento y, al confirmar, el calendario bancario toma el relevo. El resumen de Suscripciones agrupa por periodo del servicio. La comprobación preventiva o restrictiva al crear y editar contempla el primer año de cada vigencia y los meses conocidos de compromisos. Los cargos efectivos se pueden registrar aunque excedan el límite. El historial se conserva dentro del libro local.

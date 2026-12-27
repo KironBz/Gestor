@@ -2,6 +2,7 @@ import {mountSplit} from './modules/split'
 import {myFee} from './core/split'
 import {mountAgreement} from './modules/thirdParty'
 import {mountCards} from './modules/cards'
+import {mountServices} from './modules/subscriptions'
 import {mountLoans} from './modules/loans'
 import {economicKind,spending} from './core/loans'
 import {movement} from './components/movement'
@@ -36,6 +37,7 @@ function commit(next:Book){
 function render(){
   draw()
   loans.draw()
+  services.draw()
   credit.draw()
   $('today').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
@@ -76,6 +78,7 @@ function setKind(k:Kind){
 function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   if(e?.parts)return split.show(e)
   if(e?.review&&!confirm('Este apunte requiere conciliación. Al guardar se clasificará como movimiento ordinario. ¿Continuar?'))return
+  if(e?.renewal)return services.show(e.renewal.period)
   if(e?.claim)return loans.show(e.claim.id)
   if(e?.loan)return loans.show(e.loan.id)
   split.reset()
@@ -151,6 +154,7 @@ const credit=mountCards(()=>book,commit,openEntry)
 for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$(id).addEventListener('input',()=>credit.sync(kind))
 $('to').onchange=()=>credit.sync(kind)
 const loans=mountLoans(()=>book,commit,syncPicker,message)
+const services=mountServices(()=>book,commit,syncPicker,loans.show)
 const split=mountSplit(()=>book,commit,loans.show,syncPicker,credit.accept)
 $('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}
 const prepareInput=initPreferences()
@@ -159,7 +163,7 @@ const reader=mountReader(()=>book,next=>{
   try{
     book=next??read(localStorage)
     pageSize=100
-    for(const id of ['account','to','category','person','loanAccount'])$(id).replaceChildren()
+    for(const id of ['account','to','category','person','loanAccount','serviceAccount','serviceCategory'])$(id).replaceChildren()
     input('filter').value=''
     $('nav').querySelector('button')!.click()
   }catch(err){book=previous;render();throw err}

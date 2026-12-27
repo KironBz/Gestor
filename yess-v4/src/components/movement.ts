@@ -22,6 +22,6 @@ export function movement(book:Book,e:Entry){
   const plan=e.terms?'<em>'+e.terms.count+(e.terms.fee?' meses · total '+pesos(e.cents+e.terms.fee):' MSI')+(e.terms.from!==e.date?' · Diferida':'')+'</em>':''
   const context=e.title && e.title!==label?'<em>'+safe(label)+'</em>':''
   return '<button class="row movement"><b aria-hidden="true">'+safe(category?.emoji||'⇄')+'</b>'+
-    '<span>'+safe(e.title||label)+context+link+plan+'<em>'+safe(account)+' · '+date+'</em></span>'+
+    '<span>'+safe(e.title||label)+context+link+plan+(e.renewal?'<em>Suscripción · '+safe(e.renewal.period)+'</em>':'')+'<em>'+safe(account)+' · '+date+'</em></span>'+
     '<strong data-kind="'+(e.claim?'Financiamiento':e.kind)+'">'+sign+pesos(e.cents)+'</strong><i aria-hidden="true">›</i></button>'
 }

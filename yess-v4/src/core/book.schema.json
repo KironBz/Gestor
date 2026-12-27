@@ -410,6 +410,22 @@
               ],
               "additionalProperties": false
             }
+          },
+          "renewal": {
+            "type": "object",
+            "required": [
+              "service",
+              "period"
+            ],
+            "properties": {
+              "service": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": [
@@ -521,6 +537,74 @@
           "archived"
         ],
         "additionalProperties": false
+      }
+    },
+    "subscriptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "cents",
+          "start",
+          "every",
+          "account",
+          "category",
+          "benefits",
+          "skips"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999999999
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "every": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              6,
+              12
+            ]
+          },
+          "account": {
+            "type": "string"
+          },
+          "person": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       }
     }
   },

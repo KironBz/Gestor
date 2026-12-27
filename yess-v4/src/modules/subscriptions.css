@@ -1,0 +1,13 @@
+#serviceHome{margin-top:12px;flex-wrap:wrap;gap:6px}
+#services{width:min(520px,100%)}
+#services .fields,#serviceDialog .fields{min-height:0;overflow-x:hidden}
+#serviceSummary{padding:12px 0 18px}
+#serviceSummary .loanLine,#serviceList .loanLine,.serviceOps{display:flex;gap:6px;flex-wrap:wrap}
+#serviceNew{width:100%}
+#serviceMonth,#serviceDialog input{min-width:0;max-width:100%}
+.serviceOps{margin-top:8px}
+.serviceOps button{font-size:14px;padding:6px 10px}
+.serviceState,#serviceNext,#servicePrev,#serviceFields .serviceOps button{color:var(--blue)}
+.serviceState{font-size:14px;margin:8px 0}
+#serviceNotice,#serviceError{color:var(--red);padding:0 16px}
+#serviceError:empty,#serviceNotice:empty{display:none}

@@ -2,7 +2,7 @@ import { $, input } from './ui'
 import { find, type Book, type Item } from '../core/ledger'
 import './picker.css'
 
-const fields = ['account','to','category','loanAccount'] as const
+const fields = ['account','to','category','loanAccount','serviceAccount','serviceCategory'] as const
 type Field = typeof fields[number]
 const norm = (value:string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 const select = (id:Field) => $<HTMLSelectElement>(id)
@@ -14,7 +14,7 @@ export function mountPicker(get:()=>Book){
   const list=$('pickList')
   let field:Field='account'
   let group:Item|undefined
-  const title=(id:Field)=>id==='category'?'Categoría':id==='to'?'Destino':id==='loanAccount'?'Cuenta':$('from').firstChild!.textContent!.trim()
+  const title=(id:Field)=>(id==='category'||id==='serviceCategory')?'Categoría':id==='to'?'Destino':(id==='loanAccount'||id==='serviceAccount')?'Cuenta':$('from').firstChild!.textContent!.trim()
   function name(a:Item){
     return a.name+(a.owner?' · '+find(get(),a.owner).name:'')
   }
@@ -79,18 +79,18 @@ export function mountPicker(get:()=>Book){
     const q=norm(search.value)
     $('pickHeading').textContent=group?group.name:title(field)
     $('pickBack').hidden=!group
-    search.placeholder=group?'Buscar aquí…':field==='category'?'Buscar categoría o subcategoría…':'Buscar cuenta o apartado…'
+    search.placeholder=group?'Buscar aquí…':(field==='category'||field==='serviceCategory')?'Buscar categoría o subcategoría…':'Buscar cuenta o apartado…'
     list.replaceChildren()
     if(group){
       if(!q && valid.some(a=>a.id===group!.id))
-        row(group,field==='category'?'Usar sin subcategoría':'Saldo directo','',false)
+        row(group,(field==='category'||field==='serviceCategory')?'Usar sin subcategoría':'Saldo directo','',false)
       for(const a of valid)if(a.parent===group.id && norm(name(a)).includes(q))row(a,name(a),'',false)
     }else{
       for(const root of book.items.filter(a=>keys.has(a.id))){
         const children=valid.filter(a=>a.parent===root.id)
         if(!q||norm(name(root)).includes(q)){
           const n=children.length
-          row(root,name(root),n?n+' '+(field==='category'?'subcategoría':'subcuenta')+(n===1?'':'s'):'',n>0)
+          row(root,name(root),n?n+' '+((field==='category'||field==='serviceCategory')?'subcategoría':'subcuenta')+(n===1?'':'s'):'',n>0)
         }else{
           for(const a of children)if(norm(name(a)).includes(q))row(a,name(a),root.name,false)
         }

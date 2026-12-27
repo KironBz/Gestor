@@ -22,7 +22,8 @@ export function initPreferences(){
     remember('theme',dark?'dark':'light')
   }
 
-  mountLoanPad()
+  mountLoanPad("loan")
+  mountLoanPad("service")
   const primary=input('amount'),cost=input('termTotal')
   let field=primary
   const pad=$('pad')
@@ -103,8 +104,8 @@ function keys(pad:HTMLElement,press:(k:string)=>void){
 }
 
 // Comparte el teclado y la preferencia con el formulario de movimientos.
-function mountLoanPad(){
-  const dialog=$('loanDialog'),tray=$('loanKeyboard')
+function mountLoanPad(prefix:string){
+  const dialog=$(prefix+'Dialog'),tray=$(prefix+'Keyboard')
   const compact=matchMedia('(max-width:640px), (pointer:coarse)')
   let target:HTMLInputElement|undefined,replace=true
   const hide=()=>{tray.hidden=true;target=undefined}
@@ -114,8 +115,8 @@ function mountLoanPad(){
     replace=false
     target.dispatchEvent(new Event('input',{bubbles:true}))
   }
-  keys($('loanPad'),press)
-  $('hideLoanPad').onclick=()=>{target?.blur();hide()}
+  keys($(prefix+'Pad'),press)
+  $(prefix==='loan'?'hideLoanPad':'hideServicePad').onclick=()=>{target?.blur();hide()}
   tray.onpointerdown=ev=>ev.preventDefault()
   dialog.addEventListener('focusin',ev=>{
     const el=ev.target
@@ -139,5 +140,5 @@ function mountLoanPad(){
       el.inputMode='none'
     })
   })
-  observer.observe($('loanFields'),{childList:true,subtree:true})
+  observer.observe($(prefix+'Fields'),{childList:true,subtree:true})
 }

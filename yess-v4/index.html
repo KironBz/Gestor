@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α5.3</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α6</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> JSON</button></div></header>
 <main class="wrap"><button id="trial" class="outline" hidden></button><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -23,7 +23,7 @@
 <h3>Registro rápido</h3><div class="quick">
 <button id="income"><b>🚇</b><span>Transporte<em>Ingreso</em></span><strong>+$50</strong></button>
 <button id="expense"><b>🚇</b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
-<button id="loanHome"></button><button id="cardHome"></button>
+<button id="loanHome"></button><button id="cardHome"></button><button id="serviceHome"></button>
 <div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option></select></div>
 <div class="panel" id="activity"></div><button id="moreActivity" class="outline" hidden>Mostrar 100 más</button></div>
 <aside><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
@@ -34,7 +34,7 @@
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 5.3 · Libro local de prueba. No se sincroniza con YESS original.</footer>
+<footer>Alpha 6 · Libro local de prueba. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -97,6 +97,19 @@
 <details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
 </div><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
+<dialog id="services" aria-labelledby="servicesHeading">
+<div class="top"><h3 id="servicesHeading">Suscripciones</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><div class="loanLine"><button id="servicePrev" aria-label="Mes anterior">‹</button><input type="month" id="serviceMonth" aria-label="Mes de renovaciones"><button id="serviceNext" aria-label="Mes siguiente">›</button></div>
+<div id="serviceSummary"></div><button class="primary" id="serviceNew">+ Servicio</button>
+<div role="alert" id="serviceNotice"></div><div id="serviceList"></div></div></dialog>
+<dialog id="serviceDialog" aria-labelledby="serviceHeading"><form id="serviceForm" novalidate>
+<div class="top"><h3 id="serviceHeading"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><div id="serviceFields"></div>
+<div class="pickField" id="serviceSource">Cuenta<select hidden id="serviceAccount"></select><button type="button" id="pick-serviceAccount" aria-haspopup="dialog"></button></div>
+<div class="pickField" id="serviceGroup">Categoría<select hidden id="serviceCategory"></select><button type="button" id="pick-serviceCategory" aria-haspopup="dialog"></button></div><p class="help" id="serviceHint"></p></div>
+<div id="serviceKeyboard" hidden><button type="button" id="hideServicePad">Listo ↓</button><div id="servicePad"></div></div><div role="alert" id="serviceError"></div>
+<div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="saveService">Guardar</button></div>
+</form></dialog>
 <dialog id="picker" aria-labelledby="pickHeading">
 <div class="top"><button id="pickBack" aria-label="Volver" hidden>←</button><h3 id="pickHeading"></h3><button data-close autofocus aria-label="Cerrar selector">✕</button></div>
 <div class="searchArea"><input type="search" autocomplete="off" id="pickSearch" aria-label="Buscar opción"></div>

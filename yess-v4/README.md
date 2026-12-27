@@ -1,8 +1,16 @@
-# YESS 4.0 · Alpha 5.3
+# YESS 4.0 · Alpha 6
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 6 · Suscripciones
+
+1. En Mi día abre Suscripciones → + Servicio. Meli+ propone Ocio con Disney+ incluido. Google IA Pro propone Educación. Captura el precio y primer cobro. Ninguna plantilla trae precios o pagos reales.
+2. Revisa el mes con las flechas. El importe previsto se incorpora al límite mensual. Confirma el cargo cuando ocurra. Si ya existe un gasto personal simple con igual fecha, cuenta e importe, puedes vincularlo sin mover dinero otra vez.
+3. Elige quién lo cubre en cada renovación. Si adelantas el dinero, abre Ver cobro para registrar una devolución en Préstamos. Volver a elegir Yo el mes siguiente conserva el cobro previo.
+4. Omite un periodo, reactívalo o finaliza el seguimiento. Edita desde una renovación pendiente para cambiar las condiciones futuras. Para corregir un cargo confirmado, deshaz primero sus abonos y luego revierte el cargo. Desvincular conserva el gasto personal.
+5. Convierte un fijo desde el mes elegido para evitar dos previsiones. Los servicios nunca realizan pagos externos ni cancelan contratos. El resumen muestra el mes seleccionado. Los meses anteriores se consultan con las flechas.
 
 ## Alpha 5.3 · Edición de repartos
 
@@ -56,7 +64,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha5.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha6.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

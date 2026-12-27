@@ -1,5 +1,6 @@
 import {enabled,find,own,validate,type Book,type Entry} from './ledger'
 
+import {forecast,scheduleDate,moveMonth,plannedMonth} from './subscriptions'
 import {cardMonth,cardMonths,related} from './cards'
 export const types=['Yo presté','Me prestaron','Pagué por alguien','Pagaron por mí','Compra financiada'] as const
 export type LoanType=typeof types[number]
@@ -129,7 +130,8 @@ export function monthly(b:Book,m:string){
   debt+=card.debt
   flow-=card.paid
   const rules=policy(b).rules.filter(r=>r.start<=m&&(!r.end||r.end>=m))
-  const recurring=rules.reduce((n,r)=>n+r.cents,0)
+  const services=forecast(b,m)
+  const recurring=rules.reduce((n,r)=>n+r.cents,services.total)
   for(const e of b.entries){
     if(e.account&&find(b,e.account).owner)continue
     if(e.loan?.opening&&month(e.date)<=m){
@@ -151,7 +153,8 @@ export function monthly(b:Book,m:string){
     if(e.loan&&e.kind==='Gasto'&&!e.loan.opening){paid+=e.cents;returned+=e.cents-e.loan.fee}
   }
   const actual=paid+due+recurring
-  return {income,expense,flow,paid,due,received,returned,debt,credit,lent,recovered,recurring,actual,discount:card.discount,total:actual-card.discount}
+  const discount=card.discount+services.discount
+  return {income,expense,flow,paid,due,received,returned,debt,credit,lent,recovered,recurring,actual,discount,total:actual-discount}
 }
 // Solo se evalúan meses en los que aumenta el compromiso.
 export function exceeds(before:Book,after:Book){
@@ -164,6 +167,12 @@ export function exceeds(before:Book,after:Book){
     }
   }
   for(const e of after.entries)if(e.loan&&!e.loan.opening&&e.kind==='Gasto')months.add(month(e.date))
+  for(const s of after.subscriptions||[]){
+    for(let i=0;i<12;i+=s.every){
+      const d=scheduleDate(s,moveMonth(s.start,i))
+      if(d)months.add(plannedMonth(after,s,d))
+    }
+  }
   policy(after).rules.forEach(r=>months.add(r.start))
   return [...months].sort().find(m=>{
     const n=monthly(after,m).total

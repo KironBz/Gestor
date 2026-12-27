@@ -25,6 +25,7 @@ export function initPreferences(){
   mountLoanPad("loan")
   mountLoanPad("service")
   mountLoanPad("budget")
+  mountLoanPad("saving")
   const primary=input('amount'),cost=input('termTotal')
   let field=primary
   const pad=$('pad')
@@ -122,6 +123,11 @@ function mountLoanPad(prefix:string){
   dialog.addEventListener('focusin',ev=>{
     const el=ev.target
     if(el instanceof Node&&tray.contains(el))return
+    // El cambio de altura antes del clic puede desplazar la casilla bajo el dedo.
+    if(prefix==='saving'&&el instanceof HTMLInputElement&&el.type==='checkbox'&&!tray.hidden){
+      el.addEventListener('click',hide,{once:true})
+      return
+    }
     hide()
     if(!(el instanceof HTMLInputElement)||el.dataset.money!=='yes')return
     target=el

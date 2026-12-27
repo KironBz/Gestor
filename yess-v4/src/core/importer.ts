@@ -141,7 +141,7 @@ export function parseBook(text:string){
       left-=e.cents;fees-=fee
     }
   }
-  if(d.metas.length)warnings.push(d.metas.length+' metas conservadas como referencia, sin activar el módulo.')
+  if(d.metas.length)warnings.push(d.metas.length+' metas conservadas. Las pendientes se muestran en Deseos.')
   const goals=rows('metas').map(g=>({id:str(g.id),name:str(g.nombre),target:money(g.montoObjetivo??0),priority:Number(g.prioridad||0),completed:g.completada===true,archived:g.archivada===true}))
   entries.reverse().sort((a,b)=>b.date.localeCompare(a.date))
   const book=native(JSON.parse(JSON.stringify({version:4,revision:0,items,entries,primary:first.id,goals})))

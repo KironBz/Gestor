@@ -1,8 +1,16 @@
-# YESS 4.0 · Alpha 7.2
+# YESS 4.0 · Alpha 8
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 8 · Metas y deseos
+
+1. En Mi día → Metas y deseos → + Deseo escribe un nombre y elige Compra, Ahorro o Fondo de emergencia. Puedes añadir precio u objetivo, fecha deseada y notas. La prioridad 1 aparece primero.
+2. Al decidir ahorrar, captura el objetivo y pulsa Activar. Se admiten hasta cinco metas activas. Pausar la devuelve a Deseos. El archivo permite recuperar metas cumplidas o archivadas.
+3. Manual permite registrar aportes o retiros sin mover saldos. Si eliges un destino de Mi reparto, sus avances desde el mes indicado se suman a tus aportes manuales. Registra cada aporte por una sola vía. Para corregir una marca usa Mi reparto.
+4. Si seleccionas una subcuenta propia, su saldo completo es el avance. Transferir abre el formulario habitual. Si además elegiste un destino del reparto, sus marcas quedan como referencia. Usa una subcuenta dedicada por meta.
+5. Al alcanzar el objetivo, Cumplir guarda el resultado en Archivo. No se registra una compra automática. Los deseos importados se conservan sin activación automática.
 
 ## Alpha 7.1 · Mi reparto
 
@@ -80,7 +88,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha7.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha8.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

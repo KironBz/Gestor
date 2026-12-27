@@ -1,0 +1,11 @@
+#savingHome{margin-top:12px;flex-wrap:wrap;gap:6px}
+#savings{width:min(520px,100%)}
+#savings .fields{min-height:0;overflow-x:hidden}
+#savings .loanLine{flex-wrap:wrap}
+#savings .roundTabs [aria-pressed=true]{background:var(--blue);color:#0d2239;border-radius:10px}
+#savingList .budgetOps{margin:10px 0}
+#savingList .help{white-space:pre-wrap}
+#savingList .loanLine>span:last-child{color:var(--blue)}
+#savingList progress{margin:14px 0}
+#savingAlert{color:var(--expense)}
+#savingFields select{max-width:100%}

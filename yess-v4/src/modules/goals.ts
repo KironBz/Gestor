@@ -1,0 +1,159 @@
+import {$,input,pesos,safe} from '../components/ui'
+import {amount,enabled,find,own,path,today,type Book} from '../core/ledger'
+import {active,contribute,report,saveGoal,types,type SavingGoal} from '../core/goals'
+import './goals.css'
+
+const val=(id:string)=>input(id).value.trim()
+const fmt=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+const raw=(n:number)=>(n/100).toFixed(2)
+const icon=(g:SavingGoal)=>g.type==='Ahorro'?'🐷':g.type==='Fondo de emergencia'?'🛟':'🛍️'
+const tabFor=(g:SavingGoal)=>g.completed||g.archived?2:active(g)?0:1
+
+export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:string,to:string)=>void){
+  const panel=$<HTMLDialogElement>('savings'),dialog=$<HTMLDialogElement>('savingDialog')
+  let tab=0
+  function form(title:string,html:string,save:()=>void){
+    $('savingTitle').textContent=title
+    $('savingFields').innerHTML=html
+    $('savingError').textContent=''
+    $('savingForm').onsubmit=ev=>{
+      ev.preventDefault()
+      try{save();dialog.close()}catch(e){$('savingError').textContent=(e as Error).message}
+    }
+    dialog.showModal()
+    $('savingFields').scrollTop=0
+  }
+  function store(g:SavingGoal){
+    const next=saveGoal(get(),g)
+    const prev=tab
+    tab=tabFor(g)
+    try{commit(next)}catch(e){tab=prev;throw e}
+  }
+  function edit(g?:SavingGoal){
+    const b=get(),goals=b.goals??[]
+    const accounts=b.items.filter(a=>a.type==='account'&&a.parent&&own(a)&&(enabled(b,a)||a.id===g?.account))
+    const destinations=new Set<string>()
+    if(g?.destination)destinations.add(g.destination)
+    for(const c of b.cycles??[])for(const r of c.rounds)for(const x of r)destinations.add(x.name)
+    form(g?'Editar '+(active(g)?'meta':'deseo'):'Nuevo deseo',
+      '<label>Nombre<input id="wishName" maxlength="90" placeholder="Laptop"></label>'+
+      '<label>Tipo<select id="wishType">'+types.map(t=>'<option>'+t+'</option>').join('')+'</select></label>'+
+      '<label><span id="wishLabel">Precio estimado · MXN</span><input id="wishPrice" inputmode="decimal" placeholder="Opcional hasta activar"></label>'+
+      '<label>Prioridad · 1 es la primera<input type="number" id="wishPriority" min="1" step="1"></label>'+
+      '<label>Fecha deseada (opcional)<input type="date" id="wishDue"></label>'+
+      '<label>Notas<textarea id="wishNote" maxlength="800"></textarea></label>'+
+      '<label>Seguimiento<select id="wishAccount"><option value="">Manual</option></select></label>'+
+      '<label>Destino de Mi reparto (opcional)<select id="wishRow"><option value="">Sin vínculo</option></select></label>'+
+      '<label id="sinceLabel">Desde el mes de<input type="month" id="wishSince"></label><p class="help" id="wishHint"></p>'+
+      (!g?'<label class="tick"><input type="checkbox" id="startWish"> Activar como meta ahora</label>':''),
+      ()=>{
+        const name=val('wishName'),priority=Number(val('wishPriority')),account=val('wishAccount')||undefined,destination=val('wishRow')||undefined
+        if(!name||!Number.isSafeInteger(priority)||priority<1)throw Error('Escribe un nombre y una prioridad a partir de 1.')
+        if(g?.history?.length&&account)throw Error('Conserva el seguimiento manual para mantener tus aportaciones.')
+        store({...g,id:g?.id??crypto.randomUUID(),name,priority,account,destination,since:destination?val('wishSince'):undefined,
+          type:val('wishType') as SavingGoal['type'],target:val('wishPrice')?amount(val('wishPrice')):0,due:val('wishDue')||undefined,
+          note:val('wishNote'),active:g?active(g):input('startWish').checked,archived:false,completed:false})
+      })
+    input('wishName').value=g?.name??''
+    input('wishType').value=g?.type??types[0]
+    input('wishPrice').value=g?.target?raw(g.target):''
+    input('wishPriority').value=String(g?.priority||goals.length+1)
+    input('wishDue').value=g?.due??''
+    input('wishNote').value=g?.note??''
+    const acc=$<HTMLSelectElement>('wishAccount'),row=$<HTMLSelectElement>('wishRow')
+    accounts.forEach(a=>acc.add(new Option(path(b,a),a.id)))
+    destinations.forEach(name=>row.add(new Option(name,name)))
+    acc.value=g?.account??''
+    acc.disabled=!!g?.history?.length
+    row.value=g?.destination??''
+    input('wishSince').value=g?.since??today().slice(0,7)
+    function hint(){
+      $('wishLabel').textContent=val('wishType')===types[0]?'Precio estimado · MXN':'Objetivo · MXN'
+      $('sinceLabel').hidden=!row.value
+      $('wishHint').textContent=acc.value?'El avance usa todo el saldo de la subcuenta. Las marcas de reparto se muestran por separado.':
+        row.value?'Las marcas de ese destino se suman al avance manual desde el mes elegido. Evita registrar la misma aportación dos veces.':
+        'El avance manual no modifica tus cuentas. Puedes crear destinos en Mi reparto.'
+    }
+    acc.onchange=row.onchange=$('wishType').onchange=hint
+    hint()
+  }
+  function add(g:SavingGoal){
+    if(g.account){
+      const b=get(),a=find(b,g.account)
+      if(!enabled(b,a))throw Error('Reactiva la subcuenta para aportar.')
+      const source=b.items.find(x=>x.id===a.parent&&own(x)&&enabled(b,x))
+      if(!source)throw Error('Revisa la cuenta de origen.')
+      transfer(source.id,a.id)
+      return
+    }
+    form(g.name,'<label>Operación<select id="savingKind"><option>Aportar</option><option>Retirar</option></select></label>'+
+      '<label>Importe en pesos<input id="savingAmount" inputmode="decimal"></label><label>Fecha<input id="savingDate" type="date"></label>'+
+      '<label>Nota<input id="savingNote" maxlength="160"></label><p class="help">Solo modifica el progreso manual de esta meta.</p>',()=>{
+        commit(contribute(get(),g,{date:val('savingDate'),cents:amount(val('savingAmount'))*(val('savingKind')==='Retirar'?-1:1),note:val('savingNote')}))
+      })
+    input('savingDate').value=input('savingDate').max=today()
+  }
+  $('savingHome').onclick=()=>{
+    tab=get().goals?.some(active)?0:1
+    panel.showModal()
+    draw()
+  }
+  $('newWish').onclick=()=>edit()
+  $('savingTabs').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{tab=i;draw()})
+  function draw(){
+    const b=get(),goals=b.goals??[],count=goals.filter(active).length
+    $('savingHome').innerHTML='<span>Metas y deseos</span><span>'+count+' de 5 activas ›</span>'
+    if(!panel.open)return
+    $('savingTabs').querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(tab===i)))
+    $('savingCount').textContent=count+' de 5 activas'
+    $('savingAlert').textContent=''
+    const list=$('savingList')
+    list.replaceChildren()
+    const rows=goals.filter(g=>tabFor(g)===tab).sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name))
+    if(!rows.length)list.innerHTML='<div class="loanBox">'+['Activa un deseo para empezar a ahorrar.','Anota algo que quieras comprar o una cantidad que quieras ahorrar.','Aquí aparecerán tus metas cumplidas y los deseos archivados.'][tab]+'</div>'
+    for(const g of rows){
+      const box=document.createElement('section'),r=report(b,g)
+      box.className='loanBox'
+      const name=g.account?path(b,find(b,g.account)):'Manual'
+      const timing=r.estimate?'Estimación · '+fmt(r.estimate):'Estimación pendiente de más aportaciones'
+      box.innerHTML='<div class="loanLine"><strong>'+icon(g)+' '+safe(g.name)+'</strong><span>#'+g.priority+'</span></div>'+
+        '<em>'+safe(g.type??types[0])+' · '+safe(name)+'</em>'+
+        (tab===0?'<progress max="'+g.target+'" value="'+Math.max(0,r.saved)+'"></progress><div class="loanLine"><strong>'+pesos(r.saved)+' de '+pesos(g.target)+'</strong></div>'+
+        (r.missing?'<em>Faltan '+pesos(r.missing)+'</em><em>'+timing+'</em>':'<strong>Objetivo alcanzado</strong>'):
+        '<strong>'+(g.target?pesos(g.target):'Importe por definir')+'</strong>'+(tab===2?'<em>'+(g.completed?'Cumplida':'Archivada')+'</em>':''))+
+        (g.due?'<em>Fecha deseada · '+fmt(g.due)+'</em>':'')+
+        (g.destination?'<em>Mi reparto · '+safe(g.destination)+' · '+pesos(r.marked)+(g.account?' (referencia)':' (incluido)')+'</em>':'')+
+        (g.note?'<p class="help">'+safe(g.note)+'</p>':'')
+      const ops=document.createElement('div')
+      ops.className='budgetOps'
+      box.append(ops)
+      const button=(label:string,fn:()=>void,primary=false)=>{
+        const btn=document.createElement('button')
+        btn.textContent=label
+        if(primary)btn.className='primary'
+        btn.onclick=()=>{try{fn()}catch(e){$('savingAlert').textContent=(e as Error).message;$('savingAlert').scrollIntoView()}}
+        ops.append(btn)
+      }
+      if(tab===2)button('Volver a Deseos',()=>store({...g,archived:false,completed:false,active:false,final:undefined}))
+      else{
+        if(active(g)){
+          button(g.account?'Transferir':'Aportar',()=>add(g),true)
+          if(!r.missing)button('Cumplir',()=>store({...g,active:false,completed:true,final:r.saved}))
+          button('Pausar',()=>store({...g,active:false}))
+        }else button('Activar',()=>store({...g,active:true}),true)
+        button('Editar',()=>edit(g))
+        button('Archivar',()=>store({...g,archived:true,active:false}))
+      }
+      if(tab===0||r.events.length){
+        const details=document.createElement('details')
+        details.innerHTML='<summary>Historial · '+r.events.length+'</summary>'+
+          (g.account?'<em>Saldo inicial · '+pesos(r.opening)+'</em>':'')+
+          r.events.map(h=>'<div class="loanLine"><span>'+safe(h.note||'Movimiento')+'<em>'+fmt(h.date)+'</em></span><strong>'+pesos(h.cents)+'</strong></div>').join('')+
+          '<em>Estimación según el avance neto de los últimos 28 días con al menos dos fechas. Las rondas se ubican en los días 1, 8, 15 y 22.</em>'
+        box.append(details)
+      }
+      list.append(box)
+    }
+  }
+  return {draw}
+}

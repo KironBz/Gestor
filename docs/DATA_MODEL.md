@@ -126,3 +126,13 @@ Al consultar un mes sin registrar se propone la R4 del último mes anterior guar
 ## Alpha 7.2 · Agrupación de saldos
 
 El nombre en Item.envelope identifica el grupo actual. El saldo es la suma de los saldos directos de los apartados propios reservados activos de ese grupo. Renombrar o desagrupar modifica la etiqueta. Se conservan movimientos, reservas y avances de cycles. Se conserva el campo budget de libros anteriores en las exportaciones sin usar sus planes ni su tope en la interfaz. Los planes históricos pueden mantener el nombre anterior después de reagrupar.
+
+## Alpha 8 · Metas
+
+El arreglo opcional goals conserva id, name, target en centavos, priority, completed y archived. Los campos nuevos son opcionales. active permite hasta cinco activas con importe positivo. type clasifica compra, ahorro o fondo de emergencia. due y note registran fecha deseada y notas. final congela la cifra alcanzada. Los deseos pendientes de versiones anteriores quedan inactivos.
+
+Una meta manual suma history (fecha, centavos con signo y nota) y, si se selecciona destination, los avances de ese nombre en cycles desde el mes since. La coincidencia es por nombre. Si se cambia el nombre del destino futuro hay que revisar el vínculo. Sincronizar las casillas es reversible. Un retiro manual solo puede reducir aportaciones manuales.
+
+Si existe account, el saldo inicial y los movimientos de esa subcuenta son la fuente del progreso. Las casillas se muestran por separado. Se evita que dos metas activas compartan cuenta o destino. Las metas vinculadas muestran la historia de la subcuenta, incluso anterior a la activación.
+
+La fecha orientativa divide el faltante por el avance diario neto de los últimos 28 días. Se requieren dos fechas distintas y avance neto positivo. Las rondas carecen de fecha de depósito y se aproximan con los días 1, 8, 15 y 22. El cálculo omite horizontes superiores a 36 500 días.

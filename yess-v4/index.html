@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α7.2</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α8</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> JSON</button></div></header>
 <main class="wrap"><button id="trial" class="outline" hidden></button><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -23,7 +23,7 @@
 <h3>Registro rápido</h3><div class="quick">
 <button id="income"><b>🚇</b><span>Transporte<em>Ingreso</em></span><strong>+$50</strong></button>
 <button id="expense"><b>🚇</b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
-<button id="loanHome"></button><button id="cardHome"></button><button id="serviceHome"></button><button id="budgetHome"></button>
+<button id="loanHome"></button><button id="cardHome"></button><button id="serviceHome"></button><button id="budgetHome"></button><button id="savingHome"></button>
 <div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option></select></div>
 <div class="panel" id="activity"></div><button id="moreActivity" class="outline" hidden>Mostrar 100 más</button></div>
 <aside><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
@@ -34,7 +34,7 @@
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 7.2 · Libro local de prueba. No se sincroniza con YESS original.</footer>
+<footer>Alpha 8 · Libro local de prueba. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -97,6 +97,18 @@
 <details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
 </div><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
+<dialog id="savings" aria-labelledby="savingHeading">
+<div class="top"><h3 id="savingHeading">Metas y deseos</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><div class="roundTabs" id="savingTabs"><button>Activas</button><button>Deseos</button><button>Archivo</button></div>
+<div class="loanLine"><strong id="savingCount"></strong><button class="primary" id="newWish">+ Deseo</button></div>
+<div id="savingAlert" role="alert"></div><div id="savingList"></div></div></dialog>
+<dialog id="savingDialog" aria-labelledby="savingTitle"><form id="savingForm" novalidate>
+<div class="top"><h3 id="savingTitle"></h3><button data-close type="button" aria-label="Cerrar">✕</button></div>
+<div class="fields" id="savingFields"></div>
+<div id="savingKeyboard" hidden><button type="button" id="hideSavingPad">Listo ↓</button><div id="savingPad"></div></div>
+<div role="alert" id="savingError"></div>
+<div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="saveSaving">Guardar</button></div>
+</form></dialog>
 <dialog id="budgets" aria-labelledby="budgetHeading">
 <div class="top"><h3 id="budgetHeading">Presupuestos y sobres</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">

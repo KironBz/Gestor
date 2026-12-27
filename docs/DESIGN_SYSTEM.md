@@ -84,3 +84,7 @@ El panel de presupuestos abre la lista de reparto. La segunda pestaña conserva 
 ## Alpha 7.2 · Sobres y saldos
 
 La ficha muestra el nombre, total y ubicaciones. Al desplegar una ubicación se ofrecen Apartar, Liberar y Gastar. El usuario elige la subcuenta antes de abrir el movimiento. La planificación queda en Mi reparto.
+
+## Alpha 8 · Metas y deseos
+
+Mi día muestra la cantidad de metas activas. Las pestañas Activas, Deseos y Archivo ordenan por número de prioridad, con desempate alfabético. La tarjeta de meta muestra progreso, faltante, fecha orientativa y fecha deseada cuando existe. Historial despliega el detalle. La captura de importes utiliza el teclado integrado en móvil.

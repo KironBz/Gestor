@@ -526,6 +526,60 @@
           },
           "archived": {
             "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Compra",
+              "Ahorro",
+              "Fondo de emergencia"
+            ]
+          },
+          "due": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "account": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string"
+          },
+          "final": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "cents",
+                "note"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "cents": {
+                  "type": "integer"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "required": [

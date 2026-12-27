@@ -2,6 +2,7 @@ import {mountSplit} from './modules/split'
 import {myFee} from './core/split'
 import {mountAgreement} from './modules/thirdParty'
 import {mountCards} from './modules/cards'
+import {mountSavings} from './modules/goals'
 import {mountBudgets} from './modules/budgets'
 import {mountServices} from './modules/subscriptions'
 import {mountLoans} from './modules/loans'
@@ -40,6 +41,7 @@ function render(){
   loans.draw()
   services.draw()
   budgets.draw()
+  savings.draw()
   credit.draw()
   $('today').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
@@ -159,12 +161,14 @@ for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$
 $('to').onchange=()=>credit.sync(kind)
 const loans=mountLoans(()=>book,commit,syncPicker,message)
 const services=mountServices(()=>book,commit,syncPicker,loans.show)
-const budgets=mountBudgets(()=>book,commit,(from,to,preset)=>{
+function pocketEntry(from:string,to?:string,preset?:string){
   openEntry(to?'Transferencia':'Gasto',undefined,preset)
   input('account').value=from
   targets(to)
   syncPicker()
-})
+}
+const budgets=mountBudgets(()=>book,commit,pocketEntry)
+const savings=mountSavings(()=>book,commit,pocketEntry)
 const split=mountSplit(()=>book,commit,loans.show,syncPicker,credit.accept)
 $('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}
 const prepareInput=initPreferences()

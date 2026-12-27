@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α13.2</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α13.3</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> JSON</button></div></header>
 <main class="wrap"><button id="trial" class="outline" hidden></button><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -38,7 +38,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 13.2 · Libro local de prueba. No se sincroniza con YESS original.</footer>
+<footer>Alpha 13.3 · Libro local de prueba. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -89,6 +89,8 @@
 <dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div id="types"></div><button type="button" id="entryLoans">🤝 Préstamos y abonos →</button>
+<div id="smartTitle"><input maxlength="70" id="title" aria-label="Título opcional" autocomplete="off" placeholder="Título opcional"><button type="button" id="autoToggle" aria-label="Autocompletado local"></button></div>
+<div id="advice" role="status" hidden></div>
 <div class="moneyHead"><label for="amount">Importe · MXN</label><button type="button" id="mode"><i data-lucide="keyboard"></i><span id="modeText"></span></button></div>
 <div class="moneyBox"><span>$</span><input id="amount" inputmode="decimal" placeholder="0.00" required maxlength="13" autocomplete="off"><button id="clear" type="button" aria-label="Borrar importe">Limpiar</button></div>
 <div id="pad" hidden role="group" aria-label="Teclado numérico"></div>
@@ -103,13 +105,13 @@
 <label class="tick" id="splitToggle" hidden><input type="checkbox" id="divide"> Dividir compra</label>
 <div id="splitArea" hidden><div id="divisions"></div><button id="addPart" type="button">+ Añadir parte</button><p id="difference" role="status"></p></div>
 <div id="forArea" hidden><label class="tick"><input type="checkbox" id="forSomeone"> Compré para otra persona</label></div>
-<label id="who"><span id="whoCaption">Persona (opcional)</span><select id="person"></select></label><section id="agreement" hidden>
+<label id="who"><span id="whoCaption">Persona (opcional)</span><button type="button" class="addPerson" data-people="person">Buscar o crear ＋</button><select id="person"></select></label><section id="agreement" hidden>
 <label>Porcentaje para mi límite<input id="opWeight" type="number" min="0" max="100"></label>
 <label>¿Cómo me pagará?<select id="repayMode"><option value="inherit">Igual que la tarjeta</option><option value="free">Sin plazo</option><option value="deadline">Una fecha límite</option><option value="monthly">Otras mensualidades</option></select></label>
 <label id="repayN" hidden>Mensualidades<input type="number" id="repayCount" min="1" max="600"></label>
 <label id="repayWhen" hidden><span id="repayLabel"></span><input type="date" id="repayDate"></label>
 <p class="help" id="weightPreview"></p></section>
-<details id="details"><summary>Título, notas y etiquetas</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label>
+<details id="details"><summary>Notas y etiquetas</summary><label>Notas<textarea maxlength="350" id="note"></textarea></label>
 <button type="button" class="outline" id="entryTags">🏷️ Añadir etiquetas</button></details>
 </div><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
@@ -213,7 +215,16 @@
 <dialog id="picker" aria-labelledby="pickHeading">
 <div class="top"><button id="pickBack" aria-label="Volver" hidden>←</button><h3 id="pickHeading"></h3><button data-close autofocus aria-label="Cerrar selector">✕</button></div>
 <div class="searchArea"><input type="search" autocomplete="off" id="pickSearch" aria-label="Buscar opción"></div>
-<div id="pickList"></div></dialog>
+<div id="pickList"></div><button id="quickAdd" type="button"></button></dialog>
+<dialog id="quickModal"><form id="quickForm">
+<div class="top"><h3 id="quickHeading"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><label>Nombre<input id="quickName" maxlength="45" required></label>
+<label id="quickGroup">Grupo<select id="quickParent"></select></label>
+<label id="quickNatureRow">Tipo<select id="quickNature"><option>Débito</option><option>Efectivo</option><option>Monedero</option><option>Ahorro</option><option>Inversión</option><option>Otra</option></select></label>
+<label id="quickScopeRow">Permitir en<select id="quickScope"></select></label>
+<div class="grid"><label>Emoji<input id="quickEmoji" maxlength="12" required></label><label>Color<input type="color" id="quickColor"></label></div>
+<p class="help" id="quickNote"></p><p id="quickError" role="alert"></p></div>
+<div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="quickSave">Crear y elegir</button></div></form></dialog>
 <dialog id="loans" aria-labelledby="loansHeading">
 <div class="top"><h3 id="loansHeading">Préstamos y deudas</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">

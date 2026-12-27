@@ -118,3 +118,9 @@ La ficha personal muestra seis importes en dos columnas, con resguardos separado
 Actividad reúne el catálogo, el filtro y el modo de asignación. En captura las etiquetas se muestran junto al título y las notas para mantener el registro rápido. Cada distintivo combina emoji, nombre y una franja de color. El selector señala las opciones elegidas y muestra el contador sobre dos. Al llegar al máximo se desactivan las demás opciones hasta retirar una selección.
 
 El catálogo muestra las cifras históricas de cada etiqueta. Las gráficas conservan el mes, la cuenta y la categoría al cambiar el filtro de etiqueta. El selector de intersección aparece al elegir la primera etiqueta si hay otras disponibles.
+
+## Alpha 13.3 · Captura
+
+El título opcional y el interruptor Auto se sitúan antes del importe. Las sugerencias se presentan como botones. Los valores aplicados llevan contorno de color, un resumen de campos y la acción Deshacer. El teclado integrado conserva el foco inicial en el importe. Las notas y etiquetas permanecen plegadas.
+
+Los selectores conservan la navegación por dos niveles. El botón inferior refleja la búsqueda. Cuando no hay coincidencias, Enter abre la creación con el nombre propuesto. El diálogo reducido permite confirmar o cancelar sin descartar la captura. Para las tarjetas se conserva el alta completa.

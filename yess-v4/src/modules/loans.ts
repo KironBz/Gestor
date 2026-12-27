@@ -138,15 +138,15 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
   $('period').onchange=$('statusLoan').onchange=draw
   $('addLoan').onclick=()=>{
     const b=get()
-    form('Nuevo préstamo',pick('loanType','Operación',[...types])+pick('party','Persona o institución',[])+
+    form('Nuevo préstamo',pick('loanType','Operación',[...types])+pick('party','Persona o institución<button type="button" class="addPerson" data-people="party">Buscar o crear ＋</button>',[])+
       '<label id="newParty" hidden>Nombre<input id="partyName" maxlength="50"></label><label>Concepto opcional<input id="concept" maxlength="60" placeholder="Ej. Laptop"></label>'+
       '<div class="loanGrid amounts">'+field('principal','Monto original')+field('final','Total opcional')+'</div>'+
       field('origin','Fecha de origen',today(),'date')+pick('plan','Pagos',['Libres','Fecha límite','Cuotas fijas','Personalizados'])+
       '<div id="schedule"></div>',()=>{
-        let next=b,person=val('party')
+        let next=get(),person=val('party')
         if(!person){
           person=crypto.randomUUID()
-          next={...b,items:[...b.items,{id:person,name:val('partyName'),type:'person',role:'Ambos',emoji:'👤',color:'#629af7'}]}
+          next={...next,items:[...next.items,{id:person,name:val('partyName'),type:'person',role:'Ambos',emoji:'👤',color:'#629af7'}]}
         }
         const date=val('origin'),cents=cash('principal'),final=val('final')?cash('final'):cents
         const l:Loan={type:val('loanType') as Loan['type'],final,plan:[]}
@@ -200,7 +200,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
         const n=cash('paid'),extra=Math.max(0,n-s.remaining)
         if(extra&&(offset||out||val('extraChoice')!=='Ingreso por intereses'))throw Error('Revisa el excedente antes de guardar.')
         const other=offset?others[$<HTMLSelectElement>('against').selectedIndex]:undefined
-        const after=settle(b,e,val('payDate'),n,val('loanAccount'),amount(val('charge'),true),other,extra)
+        const after=settle(get(),e,val('payDate'),n,val('loanAccount'),amount(val('charge'),true),other,extra)
         store(after,false,n>=s.remaining?'Liquidados':undefined)
       },!offset)
     $('feeArea').hidden=!s.fees

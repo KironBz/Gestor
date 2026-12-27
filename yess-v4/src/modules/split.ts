@@ -38,7 +38,7 @@ export function mountSplit(get:()=>Book,commit:(b:Book)=>void,showLoan:(id:strin
     person.value=''
     const weight=row.querySelector<HTMLInputElement>('.partWeight')!
     person.onchange=()=>{
-      weight.value=String(weightFor(b,person.value))
+      weight.value=String(weightFor(get(),person.value))
       weight.parentElement!.hidden=!card||!person.value
     }
     const cash=row.querySelector<HTMLInputElement>('.partCash')!
@@ -77,9 +77,17 @@ export function mountSplit(get:()=>Book,commit:(b:Book)=>void,showLoan:(id:strin
       }
     }
     const button=row.querySelector<HTMLButtonElement>('.partCat')!
+    if(!person.disabled){
+      const addPerson=document.createElement('button')
+      addPerson.type='button'
+      addPerson.className='addPerson'
+      addPerson.dataset.people=id
+      addPerson.textContent='Buscar o crear persona ＋'
+      button.after(addPerson)
+    }
     function category(key:string){
       button.value=key
-      if(key){const a=find(b,key);button.textContent=a.emoji+' '+path(b,a)+' ›'}
+      if(key){const a=find(get(),key);button.textContent=a.emoji+' '+path(get(),a)+' ›'}
     }
     category(part?.category??input('category').value)
     button.onclick=()=>{

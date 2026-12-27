@@ -1,3 +1,4 @@
+import {mountHabits} from './modules/habits'
 import {mountTags} from './modules/tags'
 import {matchesTags} from './core/tags'
 import {hiddenMovements} from './core/catalog'
@@ -96,6 +97,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   if(e?.renewal)return services.show(e.renewal.period)
   if(e?.claim)return loans.show(e.claim.id)
   if(e?.loan)return loans.show(e.loan.id)
+  smart.reset(!e&&!preset&&!cardId)
   split.reset()
   agreement.reset()
   credit.prepare(e)
@@ -118,7 +120,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   if(k!=='Transferencia' && Array.from($<HTMLSelectElement>('category').options).some(o=>o.value===desired))input('category').value=desired
   input('title').value=e?.title??''
   input('note').value=e?.note??''
-  $<HTMLDetailsElement>('details').open=!!(e?.note||e?.title||e?.tagIds?.length)
+  $<HTMLDetailsElement>('details').open=!!(e?.note||e?.tagIds?.length)
   input('amount').value=e?(e.cents/100).toFixed(2):preset
   syncPicker()
   credit.sync(kind)
@@ -158,7 +160,7 @@ $('remove').onclick=()=>{
   }
 }
 $('types').innerHTML=kinds.map(k=>'<button type="button">'+k+'</button>').join('')
-$('types').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>setKind(kinds[i]!))
+$('types').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{smart.undo();setKind(kinds[i]!);smart.draw()})
 
 $('income').onclick=()=>openEntry('Ingreso',undefined,'50')
 $('expense').onclick=()=>openEntry('Gasto',undefined,'10')
@@ -167,7 +169,8 @@ $('new').onclick=()=>openEntry('Gasto')
 $('filter').onchange=()=>{pageSize=100;render()}
 $('moreActivity').onclick=()=>{pageSize+=100;render()}
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
-const syncPicker=mountPicker(()=>book)
+const syncPicker=mountPicker(()=>book,commit)
+const smart=mountHabits(()=>book,()=>kind,syncPicker)
 const agreement=mountAgreement(()=>book)
 const credit=mountCards(()=>book,commit,openEntry)
 for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$(id).addEventListener('input',()=>credit.sync(kind))
@@ -176,6 +179,7 @@ const loans=mountLoans(()=>book,commit,syncPicker,message)
 const services=mountServices(()=>book,commit,syncPicker,loans.show)
 function pocketEntry(from:string,to?:string,preset?:string){
   openEntry(to?'Transferencia':'Gasto',undefined,preset)
+  smart.reset(false)
   input('account').value=from
   targets(to)
   syncPicker()
@@ -191,6 +195,7 @@ const agenda=mountCalendar(()=>book,e=>{
 })
 const split=mountSplit(()=>book,commit,loans.show,syncPicker,credit.accept)
 $('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}
+for(const id of ['divide','forSomeone'])$(id).addEventListener('change',()=>{if(input(id).checked)smart.reset(false)})
 const prepareInput=initPreferences()
 const reader=mountReader(()=>book,next=>{
   const previous=book

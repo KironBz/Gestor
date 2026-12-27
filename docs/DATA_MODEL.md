@@ -182,3 +182,9 @@ La fusión trabaja sobre una copia y la valida antes de confirmar una única rev
 Los campos son opcionales en el libro v4. tags es una lista ordenada de objetos con id estable, name, emoji, color hexadecimal y archived opcional. Cada movimiento admite tagIds con cero a dos identificadores distintos que deben existir en tags. El validador del libro aplica el límite y las referencias también al importar. Archivar conserva las asignaciones. Cambiar la posición solo reordena tags.
 
 La etiqueta cubre el movimiento completo. Cada concepto económico hereda las referencias de su movimiento y se filtra una sola vez. El cruce exige ambas etiquetas. Las transferencias y el capital devuelto no se contabilizan como gastos. En compras divididas únicamente contribuyen la parte propia y sus cargos aplicables. Las estadísticas incluyen el historial oculto según la política de Alpha 13.1. Las tarjetas de distintas etiquetas pueden compartir movimientos y no son sumables.
+
+## Alpha 13.3 · Registro inteligente
+
+La captura consulta el libro activo sin generar un perfil adicional. El interruptor local yess.v4.ui.auto se guarda por navegador y queda fuera del JSON. Se normalizan espacios, mayúsculas y acentos. Las entradas de Transporte sin título se reconocen por categoría. Se separan ingresos y gastos y se excluyen transferencias, préstamos, compras divididas, resguardos, crédito, renovaciones, planes, cuentas por cobrar, registros en revisión y elementos archivados.
+
+Las propuestas usan hasta diez registros en orden descendente de fecha. Para aplicar un valor hacen falta al menos tres coincidencias exactas de título y tipo. Se exige una frecuencia mínima del 80 % para cuenta y categoría y del 100 % para persona e importe. El usuario conserva el control de los campos que modifica. Las sugerencias no cambian el libro. El alta rápida se valida y guarda en una revisión independiente, con el mismo formato v4 de los catálogos.

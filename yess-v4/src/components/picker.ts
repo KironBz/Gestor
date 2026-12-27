@@ -1,21 +1,50 @@
+import {mountQuick} from './quick'
 import {ordered} from '../core/catalog'
 import { $, input } from './ui'
-import { find, type Book, type Item } from '../core/ledger'
+import { find,path, type Book, type Item } from '../core/ledger'
 import './picker.css'
 
 const fields = ['account','to','category','loanAccount','serviceAccount','serviceCategory'] as const
-type Field = typeof fields[number]
+type Field = string
 const norm = (value:string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 const select = (id:Field) => $<HTMLSelectElement>(id)
 
 // Las opciones válidas siguen dependiendo de la operación y del dueño del saldo.
-export function mountPicker(get:()=>Book){
+export function mountPicker(get:()=>Book,commit:(b:Book)=>void){
+  const create=mountQuick(get,commit)
+  const person=(id:string)=>id==='person'||id==='party'||id==='svcWho'||id.startsWith('party-')
+  const category=(id:string)=>id==='category'||id==='serviceCategory'
+  const launch=(id:Field)=>{
+    field=id
+    group=undefined
+    search.value=''
+    draw()
+    modal.showModal()
+  }
+  document.addEventListener('click',ev=>{
+    const id=(ev.target as Element).closest<HTMLElement>('[data-people]')?.dataset.people
+    if(id&&!select(id).disabled){ev.preventDefault();launch(id)}
+  })
+  $('quickAdd').onclick=()=>{
+    create(person(field)?'person':category(field)?'category':'account',field,group,search.value,item=>{
+      const b=get()
+      const append=(el:HTMLSelectElement)=>{
+        const prev=el.value
+        if(!Array.from(el.options).some(o=>o.value===item.id))el.add(new Option(item.emoji+' '+path(b,item),item.id))
+        el.value=prev
+      }
+      append(select(field))
+      if(item.type==='person')document.querySelectorAll<HTMLSelectElement>('#person,#svcWho,#party,select[id^="party-"]').forEach(append)
+      if(item.type==='account'&&!item.owner)append(select('account'))
+      choose(item)
+    })
+  }
   const modal=$<HTMLDialogElement>('picker')
   const search=input('pickSearch')
   const list=$('pickList')
   let field:Field='account'
   let group:Item|undefined
-  const title=(id:Field)=>(id==='category'||id==='serviceCategory')?'Categoría':id==='to'?'Destino':(id==='loanAccount'||id==='serviceAccount')?'Cuenta':$('from').firstChild!.textContent!.trim()
+  const title=(id:Field)=>person(id)?'Persona o institución':(id==='category'||id==='serviceCategory')?'Categoría':id==='to'?'Destino':(id==='loanAccount'||id==='serviceAccount')?'Cuenta':$('from').firstChild!.textContent!.trim()
   function name(a:Item){
     return a.name+(a.owner?' · '+find(get(),a.owner).name:'')
   }
@@ -40,6 +69,7 @@ export function mountPicker(get:()=>Book){
   }
   function choose(item:Item){
     select(field).value=item.id
+    select(field).dispatchEvent(new Event('input',{bubbles:true}))
     select(field).dispatchEvent(new Event('change',{bubbles:true}))
     $('error').textContent=''
     sync()
@@ -75,12 +105,12 @@ export function mountPicker(get:()=>Book){
   }
   function draw(){
     const book=get()
-    const valid=Array.from(select(field).options,o=>find(book,o.value))
+    const valid=Array.from(select(field).options).filter(o=>o.value).map(o=>find(book,o.value))
     const keys=new Set(valid.map(a=>a.parent??a.id))
     const q=norm(search.value)
     $('pickHeading').textContent=group?group.name:title(field)
     $('pickBack').hidden=!group
-    search.placeholder=group?'Buscar aquí…':(field==='category'||field==='serviceCategory')?'Buscar categoría o subcategoría…':'Buscar cuenta o apartado…'
+    search.placeholder=person(field)?'Buscar persona o institución…':group?'Buscar aquí…':(field==='category'||field==='serviceCategory')?'Buscar categoría o subcategoría…':'Buscar cuenta o apartado…'
     list.replaceChildren()
     if(group){
       if(!q && valid.some(a=>a.id===group!.id))
@@ -97,20 +127,16 @@ export function mountPicker(get:()=>Book){
         }
       }
     }
+    const label=person(field)?'persona':category(field)?(group?'subcategoría':'categoría'):(group?'subcuenta':'cuenta')
+    $('quickAdd').textContent='+ Crear '+(q?'«'+search.value.trim().slice(0,45)+'»':label)
     if(!list.childElementCount){
       const hint=document.createElement('p')
-      hint.textContent=q?'Sin resultados. Prueba con otro nombre.':field==='to'?'Falta otra cuenta activa del mismo dueño.':'No hay opciones compatibles.'
+      hint.textContent=q?'Sin coincidencias. Puedes crear este registro.':field==='to'?'Falta otra cuenta activa del mismo dueño.':'No hay opciones compatibles.'
       list.append(hint)
     }
     list.scrollTop=0
   }
-  for(const id of fields)$('pick-'+id).onclick=()=>{
-    field=id
-    group=undefined
-    search.value=''
-    draw()
-    modal.showModal()
-  }
+  for(const id of fields)$('pick-'+id).onclick=()=>launch(id)
   $('pickBack').onclick=()=>{
     group=undefined
     search.value=''
@@ -120,7 +146,12 @@ export function mountPicker(get:()=>Book){
   search.oninput=draw
   search.onkeydown=ev=>{
     if(ev.key==='Escape'){ev.preventDefault();modal.close()}
-    if(ev.key==='Enter' && list.childElementCount===1)list.querySelector('button')?.click()
+    if(ev.key==='Enter'){
+      ev.preventDefault()
+      const buttons=list.querySelectorAll('button')
+      if(buttons.length===1)buttons[0]!.click()
+      if(!buttons.length&&search.value.trim())$('quickAdd').click()
+    }
   }
   return sync
 }

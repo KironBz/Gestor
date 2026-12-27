@@ -1,0 +1,15 @@
+#smartTitle{display:flex;align-items:center;gap:6px;margin:8px 0}
+#smartTitle input{margin:0;min-width:0;flex:1;font-size:15px}
+#autoToggle{padding:6px 10px;font-size:13px;max-width:105px;border-radius:12px;color:var(--muted)}
+#autoToggle[aria-pressed=true]{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
+#advice{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:12px}
+#advice span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#advice button{color:var(--blue);font-size:13px;min-height:34px;border:1px solid var(--line);border-radius:10px;padding:5px 10px;overflow-wrap:anywhere}
+.predicted{box-shadow:inset 0 0 0 2px var(--blue);border-radius:10px}
+.addPerson{font-size:13px;padding:0 5px;min-height:32px;color:var(--blue);margin-left:6px}
+#quickAdd{color:var(--blue);min-height:48px;flex:none;padding:10px 16px;overflow-wrap:anywhere;border-top:1px solid var(--line);margin-top:auto}
+#quickSave{flex:1}
+#quickError{color:var(--expense)}
+#pickList{min-height:0}
+#quickModal .grid{grid-template-columns:1fr 1fr}
+#picker .searchArea{flex:none}

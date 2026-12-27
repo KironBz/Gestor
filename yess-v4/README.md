@@ -1,8 +1,18 @@
-# YESS 4.0 · Alpha 13.2
+# YESS 4.0 · Alpha 13.3
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 13.3 · Registro inteligente
+
+En **Mi día → + Movimiento** el título opcional está sobre el importe. Escribe dos o más caracteres para buscar títulos anteriores. Al elegir o completar un título, YESS consulta hasta diez coincidencias recientes del mismo tipo. Con uno o dos ejemplos ofrece botones para elegir los datos. Desde tres, completa cuentas y categorías con al menos 80 % de coincidencia, e importe y persona únicamente con unanimidad. Si el importe varía, queda para captura manual.
+
+**Deshacer** revierte lo que YESS rellenó y conserva los cambios manuales. **✦ Auto** activa o desactiva la función en este navegador. Revisa la propuesta y pulsa Guardar. Los accesos de importe fijo, la edición de registros, transferencias y flujos especializados conservan su captura propia.
+
+Para probarlo en la demo registra tres ingresos de transporte con el acceso rápido de $50. Abre un nuevo ingreso normal y escribe Transporte. Los gastos de pasaje de $10 se consultan por separado.
+
+En los selectores de cuenta y categoría pulsa **+ Crear**, o busca un nombre y usa el botón que incluye tu búsqueda. Al crear dentro de un grupo se propone ese padre. Para personas elige **Buscar o crear ＋**. El elemento se guarda al pulsar **Crear y elegir**, incluso si luego cancelas el movimiento. Las cuentas rápidas empiezan en cero. Los límites y condiciones de tarjetas se configuran en el formulario completo.
 
 ## Alpha 13.2 · Etiquetas
 
@@ -21,8 +31,6 @@ Usa **Cuentas**, **Categorías** o **Personas**. Abre el grupo y luego el regist
 - **Personas → Ficha · Historial** reúne préstamos y deudas con su saldo, resguardos, importes prestados, recuperados y condonados e historial cronológico. La ponderación se aplica a compras bancarias, sin reducir lo que la persona debe.
 - **Editar → Archivar** permite ocultar los movimientos en Mi día. Para verlos elige **Actividad → Ocultos**. El historial, las gráficas y los saldos conservan sus importes. Vuelve a **Archivados → Gestionar → Restaurar** para reactivar. Una cuenta debe estar en cero y otra debe ser la principal. Una persona con resguardos vinculados debe mantenerse activa.
 - **Fusionar** combina dos elementos activos del mismo grupo. Conserva el segundo o escribe un nuevo nombre para heredar la configuración del primero. Revisa el destino, las referencias y el saldo antes de confirmar. Es permanente. Exporta una copia si quieres conservar la organización anterior. Las tarjetas, las transferencias entre los dos orígenes, las cuentas conciliadas o ligadas a metas o planes y los resguardos incompatibles tienen protecciones.
-
-La creación desde selectores y el registro adaptativo corresponden a 13.3.
 
 ## Alpha 12 · Balance y gráficas
 
@@ -145,7 +153,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha13.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha13.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

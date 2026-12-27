@@ -131,7 +131,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       '<label>Importe en MXN<input id="svcAmount" inputmode="decimal" placeholder="0.00" required></label>'+
       '<label>'+(pay?'Fecha real del cargo':'Primer cobro')+'<input type="date" id="svcDate" required></label>'+
       (pay?'':'<label>Frecuencia<select id="svcEvery">'+frequency.map((x,i)=>x?'<option value="'+i+'">'+x+'</option>':'').join('')+'</select></label><label>Incluye sin costo adicional<input id="svcBenefits" placeholder="Separa los beneficios con comas"></label><label>Último mes (opcional)<input id="svcEnd" type="month"></label>')+
-      '<label>¿Quién cubre el gasto?<select id="svcWho"></select></label>'+(pay?'<label id="svcMatch" hidden>Gasto coincidente<select id="svcExisting"></select></label>':'')
+      '<label>¿Quién cubre el gasto?<button type="button" class="addPerson" data-people="svcWho">Buscar o crear ＋</button><select id="svcWho"></select></label>'+(pay?'<label id="svcMatch" hidden>Gasto coincidente<select id="svcExisting"></select></label>':'')
     options(b,b.items.filter(x=>x.type==='account'&&(own(x)||x.card)&&enabled(b,x)),'serviceAccount',s?.account||b.primary)
     options(b,categories,'serviceCategory',s?.category||categories.find(c=>c.name==='Otro')?.id||'')
     options(b,b.items.filter(x=>x.type==='person'&&enabled(b,x)),'svcWho',s?.person)
@@ -185,10 +185,10 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
         if(pay){
           const match=val('svcExisting')
           if(!$('svcMatch').hidden&&!match)throw Error('Elige si quieres vincular el gasto existente.')
-          commit(register(b,s!,m,start,val('svcAmount'),account,person,match==='new'?undefined:match))
+          commit(register(get(),s!,m,start,val('svcAmount'),account,person,match==='new'?undefined:match))
         }else{
           const draft:Service={id:crypto.randomUUID(),name:val('svcName'),start,end:val('svcEnd')||undefined,account,person,category:val('serviceCategory'),every:Number(val('svcEvery')),cents:amount(val('svcAmount')),benefits:val('svcBenefits').split(',').map(x=>x.trim()).filter(Boolean),skips:[]}
-          if(!apply(saveService(b,draft,s,fixed)))return
+          if(!apply(saveService(get(),draft,s,fixed)))return
           show(month(start))
         }
         dialog.close()

@@ -53,16 +53,17 @@ export function mountHabits(get:()=>Book,kind:()=>Kind,sync:()=>void){
     for(const text of result.titles)action(text,()=>{title.value=text;draw()})
     const appliedNames:string[]=[]
     for(const {field,value,auto} of result.advice){
-      if(locked.has(field))continue
+      const cleared=field==='amount'&&locked.has(field)&&!input(field).value
+      if(locked.has(field)&&!cleared)continue
       const el=input(field)
       if(field!=='amount'&&!Array.from($<HTMLSelectElement>(field).options).some(o=>o.value===value))continue
       if(el.value===value)continue
       const label=field==='amount'?pesos(Math.round(Number(value)*100)):path(b,find(b,value))
-      if(auto){
+      if(auto&&!cleared){
         applied.set(field,el.value)
         write(field,value)
         mark(field,true)
-        appliedNames.push(names[field]+' · '+label)
+        appliedNames.push(names[field]+' · '+label+(field==='amount'?' (últimos 3)':''))
       }else action(names[field]+' · '+label,()=>{locked.add(field);write(field,value);draw()})
     }
     if(appliedNames.length){

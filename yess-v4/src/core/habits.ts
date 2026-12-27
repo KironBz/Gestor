@@ -24,13 +24,25 @@ export function habits(b:Book,kind:Kind,raw:string){
   }).slice(0,10)
   const count=exact.length
   for(const field of fields){
+    // Las tarifas pueden cambiar. Una racha reciente prevalece sobre la tarifa anterior.
+    if(field==='amount'){
+      const recent=exact.slice(0,3)
+      if(recent.length===3&&recent.every(e=>e.cents===recent[0]!.cents)){
+        advice.push({field,value:(recent[0]!.cents/100).toFixed(2),count:3,auto:true})
+      }else{
+        const amounts=[...new Set(recent.map(e=>e.cents))]
+        for(const cents of amounts.slice(0,2)){
+          advice.push({field,value:(cents/100).toFixed(2),count:recent.filter(e=>e.cents===cents).length,auto:false})
+        }
+      }
+      continue
+    }
     const counts=new Map<string,number>()
     for(const e of exact){
-      const value=field==='amount'?(e.cents/100).toFixed(2):e[field]
+      const value=e[field]
       if(value)counts.set(value,(counts.get(value)??0)+1)
     }
     const ranked=[...counts].sort((a,c)=>c[1]-a[1])
-    if(field==='amount'&&ranked.length!==1)continue
     for(const [value,n] of ranked.slice(0,2)){
       const auto=count>=3&&(field==='account'||field==='category'?n/count>=.8:n===count)
       advice.push({field,value,count:n,auto})

@@ -1,12 +1,12 @@
-# YESS 4.0 · Alpha 13.3
+# YESS 4.0 · Alpha 13.3.1
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
 
-## Alpha 13.3 · Registro inteligente
+## Alpha 13.3.1 · Registro inteligente
 
-En **Mi día → + Movimiento** el título opcional está sobre el importe. Escribe dos o más caracteres para buscar títulos anteriores. Al elegir o completar un título, YESS consulta hasta diez coincidencias recientes del mismo tipo. Con uno o dos ejemplos ofrece botones para elegir los datos. Desde tres, completa cuentas y categorías con al menos 80 % de coincidencia, e importe y persona únicamente con unanimidad. Si el importe varía, queda para captura manual.
+En **Mi día → + Movimiento** el título opcional está sobre el importe. Escribe dos o más caracteres para buscar títulos anteriores. Al elegir o completar un título, YESS consulta hasta diez coincidencias recientes del mismo tipo. Con uno o dos ejemplos ofrece botones para elegir los datos. Desde tres registros, completa cuentas y categorías con al menos 80 % de coincidencia y persona con unanimidad. El importe se rellena si los tres últimos importes coinciden. Cuando varían, aparecen hasta dos importes recientes para elegir. Si borras el importe a mano, queda vacío hasta que escribas o elijas una sugerencia.
 
 **Deshacer** revierte lo que YESS rellenó y conserva los cambios manuales. **✦ Auto** activa o desactiva la función en este navegador. Revisa la propuesta y pulsa Guardar. Los accesos de importe fijo, la edición de registros, transferencias y flujos especializados conservan su captura propia.
 
@@ -153,7 +153,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha13.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha13.3.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

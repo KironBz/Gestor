@@ -1,8 +1,18 @@
-# YESS 4.0 · Alpha 6
+# YESS 4.0 · Alpha 7
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 7 · Presupuestos y sobres
+
+1. En Mi día → Presupuestos y sobres define el tope de lunes a domingo. La propuesta inicial de $250 admite cambiar a $200. El importe es una guía global editable. El límite mensual de compromisos se configura por separado.
+2. Pulsa + Presupuesto y selecciona Sobre 120. Captura $500 y deja las cuatro semanas sugeridas. Con el sobre vacío corresponde apartar $125 por semana. Puedes elegir otras fechas o crear un sobre en varias cuentas. Los nuevos apartados comienzan en cero.
+3. Elige Efectivo › Sobre físico, toca Apartar y ajusta el importe a $75. Repite con Mercado Pago › Deudas por $50. Quedan $125 por repartir de la semana. El patrimonio se conserva. El saldo disponible disminuye $125.
+4. Gasta $25 desde el sobre. Quedan $100 guardados, $25 utilizados y $375 por cubrir en el ciclo. Liberar dinero lo devuelve a una cuenta disponible. Para pagar un préstamo, tarjeta o suscripción usa su formulario y elige el apartado como origen.
+5. Revisa el plan semanal, cambia de semana y consulta Otros ciclos. Editar o eliminar un plan conserva los movimientos. El siguiente ciclo se crea manualmente. Si sobra dinero, ya cuenta en el nuevo objetivo.
+
+La referencia mensual de compromisos ayuda a elegir el objetivo. El usuario fija el importe y el vencimiento de cada ciclo. No se crean pagos o asignaciones automáticas.
 
 ## Alpha 6 · Suscripciones
 
@@ -64,7 +74,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha6.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha7.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

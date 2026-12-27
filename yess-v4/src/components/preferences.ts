@@ -24,6 +24,7 @@ export function initPreferences(){
 
   mountLoanPad("loan")
   mountLoanPad("service")
+  mountLoanPad("budget")
   const primary=input('amount'),cost=input('termTotal')
   let field=primary
   const pad=$('pad')
@@ -116,7 +117,7 @@ function mountLoanPad(prefix:string){
     target.dispatchEvent(new Event('input',{bubbles:true}))
   }
   keys($(prefix+'Pad'),press)
-  $(prefix==='loan'?'hideLoanPad':'hideServicePad').onclick=()=>{target?.blur();hide()}
+  $('hide'+prefix[0]!.toUpperCase()+prefix.slice(1)+'Pad').onclick=()=>{target?.blur();hide()}
   tray.onpointerdown=ev=>ev.preventDefault()
   dialog.addEventListener('focusin',ev=>{
     const el=ev.target

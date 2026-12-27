@@ -3,6 +3,7 @@ import {validateCards,type Card,type Terms} from './cards'
 import {validateParts} from './split'
 import {validateClaims} from './thirdParty'
 import {validateServices,type Service,type Renewal} from './subscriptions'
+import {validateBudget,type Budget} from './budgets'
 export type Account=string
 export type Entity='account'|'category'|'person'
 export const nature=['Efectivo','Débito','Monedero','Ahorro','Inversión','Crédito','Otra']
@@ -47,6 +48,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  budget?:Budget
   subscriptions?:Service[]
   goals?:{id:string,name:string,target:number,priority:number,completed:boolean,archived:boolean}[]
   policy?:Policy
@@ -169,6 +171,7 @@ export function validate(book:Book){
   validateLoans(book)
   validateCards(book)
   validateServices(book)
+  validateBudget(book)
   validateParts(book)
   validateClaims(book)
   const {balance}=balances(book)

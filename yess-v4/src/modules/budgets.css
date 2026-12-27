@@ -1,0 +1,12 @@
+#budgetHome{margin-top:12px;gap:6px;flex-wrap:wrap}
+#budgets{width:min(520px,100%)}
+#budgets .fields{min-height:0;overflow-x:hidden}
+#budgetTotals .loanLine:first-child{font-size:20px}
+#budgetTotals .loanLine:first-child strong,#budgets button:not(.primary),#removePlan{color:var(--blue)}
+.budgetOps{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.budgetOps button{font-size:14px;padding:6px 10px}
+#budgetList .budgetOps{margin-top:12px}
+#budgetList select{max-width:100%}
+#weekLabel{font-size:15px;text-align:center}
+#weekBack,#weekForward{min-width:40px;font-size:22px}
+#budgetList>details button{display:block;text-align:left;overflow-wrap:anywhere}

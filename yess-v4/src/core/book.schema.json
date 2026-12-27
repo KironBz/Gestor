@@ -606,6 +606,61 @@
           }
         }
       }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weekly",
+        "plans"
+      ],
+      "properties": {
+        "weekly": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999999999
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "bag",
+              "start",
+              "end",
+              "target",
+              "accounts"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "bag": {
+                "type": "string"
+              },
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "target": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999999999
+              },
+              "accounts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "required": [

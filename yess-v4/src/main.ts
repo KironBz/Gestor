@@ -2,6 +2,7 @@ import {mountSplit} from './modules/split'
 import {myFee} from './core/split'
 import {mountAgreement} from './modules/thirdParty'
 import {mountCards} from './modules/cards'
+import {mountBudgets} from './modules/budgets'
 import {mountServices} from './modules/subscriptions'
 import {mountLoans} from './modules/loans'
 import {economicKind,spending} from './core/loans'
@@ -13,7 +14,7 @@ import './styles/base.css'
 import './styles/preferences.css'
 import {initPreferences} from './components/preferences'
 import {createIcons, Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
-import {validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
+import {balances,validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
 import {read,write} from './services/local'
 import {mountReader} from './modules/reader'
 
@@ -38,6 +39,7 @@ function render(){
   draw()
   loans.draw()
   services.draw()
+  budgets.draw()
   credit.draw()
   $('today').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
@@ -125,6 +127,8 @@ $('entry').onsubmit=ev=>{
     if(!row.to && !$('who').hidden && input('person').value)row.person=input('person').value
     if(!row.category)throw Error('Agrega una categoría compatible.')
     if(kind==='Transferencia'&&!row.to)throw Error('Crea otra subcuenta del mismo propietario.')
+    if(!editing&&row.to&&find(book,row.to).envelope&&!find(book,row.account).reserved&&
+      row.cents>balances(book).balance[row.account]!)throw Error('Saldo insuficiente en el origen. Elige otra cuenta o reduce el importe.')
     credit.apply(row)
     const next=split.active()?split.save(row):agreement.save(row)
     if(!credit.accept(next,row))return
@@ -155,6 +159,12 @@ for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$
 $('to').onchange=()=>credit.sync(kind)
 const loans=mountLoans(()=>book,commit,syncPicker,message)
 const services=mountServices(()=>book,commit,syncPicker,loans.show)
+const budgets=mountBudgets(()=>book,commit,(from,to,preset)=>{
+  openEntry(to?'Transferencia':'Gasto',undefined,preset)
+  input('account').value=from
+  targets(to)
+  syncPicker()
+})
 const split=mountSplit(()=>book,commit,loans.show,syncPicker,credit.accept)
 $('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}
 const prepareInput=initPreferences()

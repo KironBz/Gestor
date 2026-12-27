@@ -72,3 +72,7 @@ El detalle de una compra dividida permite corregir el reparto. La cabecera recue
 ## Alpha 6 · Renovaciones
 
 El acceso de Mi día indica lo pendiente en el mes actual. El panel muestra pendiente y registrado por separado. Cada ficha identifica categoría, servicio, cuenta, fecha, frecuencia y beneficios. Las acciones siguen el estado del periodo. El formulario utiliza los selectores jerárquicos y el teclado numérico compartido. Los cambios al confirmar un gasto solo afectan a esa renovación.
+
+## Alpha 7 · Presupuestos y sobres
+
+Mi día muestra el saldo conjunto guardado. El panel separa el margen semanal de la cobertura de cada ciclo. Las flechas recorren semanas de lunes a domingo. La ficha agrupa por finalidad, muestra el saldo por ubicación y permite desplegar las aportaciones. Apartar, Liberar y Gastar reutilizan el formulario diario con la ubicación seleccionada. Los objetivos y el tope comparten el teclado integrado. Los movimientos se confirman individualmente.

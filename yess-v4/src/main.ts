@@ -1,3 +1,4 @@
+import {hiddenMovements} from './core/catalog'
 import {mountSplit} from './modules/split'
 import {myFee} from './core/split'
 import {mountAgreement} from './modules/thirdParty'
@@ -53,7 +54,8 @@ function render(){
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
   const fees=book.entries.reduce((n,e)=>n+(e.terms?.from===today()?myFee(e):0),0)
   $('stats').innerHTML='<span>Ingresos hoy<strong>'+pesos(net('Ingreso'))+'</strong></span><span>Gastos hoy<strong>'+pesos(net('Gasto')+fees)+'</strong></span>'
-  const list=book.entries.filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
+  const hidden=hiddenMovements(book),onlyHidden=input('filter').value==='Ocultos'
+  const list=book.entries.filter(e=>hidden(e)===onlyHidden).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
   const transport=book.items.find(x=>x.type==='category'&&x.name==='Transporte'&&enabled(book,x))
   for(const id of ['income','expense']){
     $(id).querySelector('b')!.textContent=transport?.emoji||'🏷️'

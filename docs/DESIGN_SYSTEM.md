@@ -106,3 +106,9 @@ El informe inicia con el saldo estimado al cierre y su variación frente a la pr
 Balance general abre el informe con patrimonio y totales propios. Las cuentas muestran el saldo directo y cada subcuenta aparece una vez. Transporte permite cambiar la selección. El importe fijo para los ratios se edita por separado.
 
 Gráficas conserva el código verde de ingresos y rojo de gastos. Las barras tienen etiquetas accesibles y la línea tiene una tabla de cifras. La leyenda del pastel muestra nombre, importe y porcentaje. Las observaciones se mantienen plegadas.
+
+## Alpha 13.1 · Directorio
+
+Las tres vistas comparten buscador, estado y orden. El favorito usa estrella dorada y la cuenta principal conserva su estrella de texto. El modo personalizado habilita arrastre y botones de desplazamiento. Las operaciones se despliegan en cada fila. Archivo y fusión requieren una segunda acción explícita.
+
+La ficha personal muestra seis importes en dos columnas, con resguardos separados del crédito. Los préstamos se despliegan antes del historial completo. El filtro Ocultos está en Actividad y no afecta las estadísticas.

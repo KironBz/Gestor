@@ -11,6 +11,7 @@
       "minimum": 0,
       "maximum": 999999999999
     },
+    "catalogOrder": {"type":"string","enum":["smart","name","usage","manual"]},
     "primary": {
       "type": "string",
       "pattern": "^\\S(?:.*\\S)?$"
@@ -91,6 +92,11 @@
           "envelope": {
             "type": "string"
           },
+          "favorite": {"type":"boolean"},
+          "description": {"type":"string"},
+          "relation": {"type":"string"},
+          "hideHistory": {"type":"boolean"},
+          "archivedBy": {"type":"string"},
           "alias": {
             "type": "string"
           },

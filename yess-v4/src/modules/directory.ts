@@ -1,3 +1,5 @@
+import {ordered,archiveItem} from '../core/catalog'
+import {personSheet,showMerge} from './catalog'
 import {fillCard,readCard} from './cards'
 import {movement} from '../components/movement'
 import {$,input,pesos,safe} from '../components/ui'
@@ -7,7 +9,7 @@ import './directory.css'
 export function options(book:Book,list:Item[],select:string,id?:string){
   const el=$<HTMLSelectElement>(select)
   const previous=id??el.value
-  el.replaceChildren(...list.map(a=>new Option(a.emoji+' '+path(book,a),a.id)))
+  el.replaceChildren(...ordered(book,list).map(a=>new Option(a.emoji+' '+path(book,a),a.id)))
   if(list.some(a=>a.id===previous))el.value=previous
 }
 const label={account:'Cuenta',category:'Categoría',person:'Persona'}
@@ -45,6 +47,11 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
   $('view').onclick=()=>{full=!full;refresh()}
   $('search').oninput=refresh
   $('showState').onchange=refresh
+  $('catalogOrder').onchange=()=>{
+    const b=get()
+    try{commit({...b,catalogOrder:input('catalogOrder').value as Book['catalogOrder'],revision:b.revision+1})}
+    catch(err){notify((err as Error).message);refresh()}
+  }
   $('addItem').onclick=()=>edit()
   modal.addEventListener('close',()=>{type=tab===2?'category':tab===3?'person':'account';refresh()})
   $('nature').replaceChildren(...nature.map(s=>new Option(s,s)))
@@ -78,10 +85,17 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     $('bankFields').hidden=type!=='account'
     $('personFields').hidden=type!=='person'
     $('scopeField').hidden=type!=='category'
-    $<HTMLDetailsElement>('aliasDetails').open=!!a?.alias
+    input('favorite').checked=!!a?.favorite
+    input('itemDescription').value=a?.description??''
+    $('descriptionLabel').hidden=type==='person'
+    input('relation').value=a?.relation??''
+    input('hideHistory').checked=false
+    $('archiveChoice').hidden=true
+    modal.querySelector<HTMLElement>('.fields')!.hidden=false
+    $('saveItem').hidden=false
     input('personWeight').value=a?.weight===undefined?'':String(a.weight)
     input('personWeight').disabled=type!=='person'
-    input('alias').value=a?.alias??''
+
     input('role').value=a?.role??'Ambos'
     input('scope').value=a?.scope??parent?.scope??'Ambos'
     input('nature').value=newCard?'Crédito':a?.nature??parent?.nature??'Débito'
@@ -105,38 +119,57 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     modal.showModal()
     modal.querySelector('.fields')!.scrollTop=0
   }
-  function save(archive:boolean){
+  function save(){
     const b=get()
     try{
-      const item:Item=archive&&current?{...current,archived:!current.archived}:{
+      const item:Item={
         id:current?.id??crypto.randomUUID(),type,parent:parent?.id,archived:current?.archived,
         name:input('itemName').value.trim(),emoji:input('emoji').value.trim(),color:input('color').value}
-      if(!archive){
-        if(type==='account'){
-          item.hidden=!parent&&input('hide').checked
-          item.nature=input('nature').value
-          item.initial=amount(input('opening').value,true)
-          item.owner=item.nature==='Crédito'?undefined:input('owner').value||undefined
-          if(item.nature==='Crédito')item.card=readCard(current?.card)
-          item.reserved=own(item)&&input('reserved').checked
-          if(item.reserved)item.envelope=input('envelope').value.trim()
-        }else if(type==='person'){
-          item.role=input('role').value
-          if(input('personWeight').value!=='')item.weight=Number(input('personWeight').value)
-          item.alias=input('alias').value.trim()
-        }else item.scope=input('scope').value
-      }
+      item.favorite=input('favorite').checked
+      item.hideHistory=current?.hideHistory
+      item.archivedBy=current?.archivedBy
+      if(type!=='person')item.description=input('itemDescription').value.trim()
+      if(type==='account'){
+        item.hidden=!parent&&input('hide').checked
+        item.nature=input('nature').value
+        item.initial=amount(input('opening').value,true)
+        item.owner=item.nature==='Crédito'?undefined:input('owner').value||undefined
+        if(item.nature==='Crédito')item.card=readCard(current?.card)
+        item.reserved=own(item)&&input('reserved').checked
+        if(item.reserved)item.envelope=input('envelope').value.trim()
+      }else if(type==='person'){
+        item.role=input('role').value
+        if(input('personWeight').value!=='')item.weight=Number(input('personWeight').value)
+        item.alias=current?.alias
+        item.relation=input('relation').value.trim()
+      }else item.scope=input('scope').value
       const base=type==='account' && !current && !$('splitRow').hidden && input('split').checked && item.initial ? splitOpening(b,item) : b.items
       const items=current?b.items.map(x=>x.id===item.id?item:x):[...base,item]
-      const primary=!archive&&type==='account'&&own(item)&&input('primary').checked?item.id:b.primary
+      const primary=type==='account'&&own(item)&&input('primary').checked?item.id:b.primary
       commit({...b,items,primary,revision:b.revision+1})
       modal.close()
-      if(item.card&&!archive&&$<HTMLDialogElement>('cards').open)showCard(item.id)
-      notify(archive?(item.archived?'Archivado':'Restaurado'):'Cambios guardados')
+      if(item.card&&$<HTMLDialogElement>('cards').open)showCard(item.id)
+      notify('Cambios guardados')
     }catch(e){$('itemError').textContent=e instanceof Error?e.message:'No se pudo guardar.'}
   }
-  $('itemForm').onsubmit=e=>{e.preventDefault();save(false)}
-  $('archive').onclick=()=>save(true)
+  $('itemForm').onsubmit=e=>{e.preventDefault();if($('archiveChoice').hidden)save()}
+  $('archive').onclick=()=>{
+    if(!current)return
+    if(!current.archived&&$('archiveChoice').hidden){
+      $('archiveChoice').hidden=false
+      modal.querySelector<HTMLElement>('.fields')!.hidden=true
+      $('saveItem').hidden=true
+      $('archive').textContent='Confirmar archivo'
+      $('itemCaption').textContent='Archivar · '+current.name
+      $('itemError').textContent=''
+      return
+    }
+    try{
+      commit(archiveItem(get(),current,input('hideHistory').checked))
+      modal.close()
+      notify(current.archived?'Restaurado':'Archivado')
+    }catch(err){$('itemError').textContent=(err as Error).message}
+  }
   function matches(a:Item,b:Book){
     return b.entries.filter(e=>a.type==='account'?e.account===a.id||e.to===a.id:a.type==='category'?(e.parts?e.parts.some(p=>p.category===a.id):e.category===a.id):
       e.parts?.some(p=>p.person===a.id)||
@@ -147,13 +180,14 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     $('historyName').textContent=path(b,a)
     const entries=matches(a,b).sort((x,y)=>y.date.localeCompare(x.date))
     const count=entries.reduce((v,e)=>v+(e.parts?-e.parts.reduce((n,p)=>n+(!p.person&&p.category===a.id?p.cents:0),0):e.claim?0:e.kind==='Ingreso'?e.cents:e.kind==='Gasto'?-e.cents:0),0)
-    $('historyBody').innerHTML=(a.type==='category'?'<p>Neto de la categoría · '+pesos(count)+'</p>':'')+(a.type==='account'?'<p>Saldo inicial · '+pesos(a.initial!)+'</p>':'')+
+    $('historyBody').innerHTML=(a.type==='person'?personSheet(b,a):'')+(a.type==='category'?'<p>Neto de la categoría · '+pesos(count)+'</p>':'')+(a.type==='account'?'<p>Saldo inicial · '+pesos(a.initial!)+'</p>':'')+
       (entries.map(e=>movement(b,e)).join('')||'<p>Sin movimientos vinculados.</p>')
     $('historyBody').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{
       $<HTMLDialogElement>('history').close()
       openEntry(entries[i]!)
     })
     $<HTMLDialogElement>('history').showModal()
+    $('historyBody').scrollTop=0
   }
   function reorder(a:Item,peers:Item[],step:number){
     const b=get(),other=peers[peers.indexOf(a)+step]
@@ -173,7 +207,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     const children=(a:Item)=>acc.filter(c=>c.parent===a.id)
     const wallet=(a:Item)=>[a,...children(a)]
     const cash=(n:number)=>'<strong class="'+(n<0?'negative':'')+'">'+pesos(n)+'</strong>'
-    const line=(a:Item,name:string,detail:string,value:string)=>badge(a)+'<span class="identity">'+safe(name)+(a.id===b.primary?' ★':'')+'<em>'+safe(detail)+'</em></span>'+value
+    const line=(a:Item,name:string,detail:string,value:string)=>badge(a)+'<span class="identity">'+safe(name)+(a.favorite?' ⭐':'')+(a.id===b.primary?' ★':'')+'<em>'+safe(detail)+'</em></span>'+value
     const row=(a:Item,name:string,detail:string,value:string)=>'<div class="ledgerRow">'+line(a,name,detail,value)+'</div>'
     $('hiddenInfo').hidden=!acc.some(a=>a.hidden&&own(a))
     const parents=acc.filter(a=>!a.parent&&!a.hidden&&wallet(a).some(own))
@@ -185,19 +219,25 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     }).join('')
     if(!tab)return
     const q=norm(input('search').value), archive=input('showState').value==='Archivados'
-    const all=b.items.filter(x=>x.type===type && !!x.archived===archive)
-    const hit=(a:Item)=>norm(path(b,a)+' '+(a.alias??'')+' '+(a.envelope??'')).includes(q)
+    const manual=b.catalogOrder==='manual'&&!archive
+    input('catalogOrder').value=b.catalogOrder??'smart'
+    $('orderHint').hidden=!manual
+    const all=ordered(b,b.items.filter(x=>x.type===type && !!x.archived===archive))
+    const drags:{item:Item,peers:Item[]}[]=[]
+    const hit=(a:Item)=>norm(path(b,a)+' '+(a.alias??'')+' '+(a.description??a.relation??'')+' '+(a.envelope??'')).includes(q)
+    const drag=(item:Item,peers:Item[])=>manual?'draggable="true" data-drag="'+(drags.push({item,peers})-1)+'"':''
     function card(a:Item,peers:Item[],child=false){
       const title=a.parent&&!child?path(b,a):type==='account'&&!a.parent&&own(a)&&children(a).some(own)?'Saldo directo':a.name
       const count=matches(a,b).length
-      const info=a.type==='person'?[a.alias,a.role].filter(Boolean).join(' · '):a.type==='category'?a.scope!:
+      const info=a.type==='person'?[a.relation,a.role==='Ambos'?'Acreedor y deudor':a.role].filter(Boolean).join(' · '):a.type==='category'?a.scope!:
         [a.nature,a.hidden?'Oculta en inicio':'',a.reserved?'Reservado':'',a.envelope].filter(Boolean).join(' · ')
       const value=type==='account'?cash(balance[a.id]!):''
       const index=peers.indexOf(a)
-      return '<details class="item '+(child?'child':'')+'"><summary class="ledgerRow">'+line(a,title,info,value||String(count)+' mov.')+'</summary><div class="ops">'+
+      return '<details class="item '+(child?'child':'')+'" '+drag(a,peers)+'><summary class="ledgerRow">'+line(a,title,[info,a.description,a.hideHistory?'Actividad oculta':''].filter(Boolean).join(' · '),value||String(count)+' mov.')+'</summary><div class="ops">'+
         (a.card&&!archive?button('Ver tarjeta',()=>showCard(a.id)):'')+
-        button(archive?'Gestionar':'Editar',()=>edit(a))+button('Historial ('+count+')',()=>history(a))+
-        (!archive&&index>0?button('↑ Subir',()=>reorder(a,peers,-1)):'')+(!archive&&index+1<peers.length?button('↓ Bajar',()=>reorder(a,peers,1)):'')+'</div></details>'
+        button(archive?'Gestionar':'Editar',()=>edit(a))+button((a.type==='person'?'Ficha · ':'')+'Historial ('+count+')',()=>history(a))+
+        (!archive&&!a.card&&all.some(x=>x!==a&&x.parent===a.parent&&!x.card)?button('Fusionar',()=>showMerge(b,a,commit,notify)):'')+
+        (manual&&index>0?button('↑ Subir',()=>reorder(a,peers,-1)):'')+(manual&&index+1<peers.length?button('↓ Bajar',()=>reorder(a,peers,1)):'')+'</div></details>'
     }
     const section=(name:string,body:string)=>body?'<h3>'+name+'</h3><div class="panel">'+body+'</div>':''
     let html=''
@@ -209,7 +249,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
         if(!hit(a)&&!subs.some(hit))continue
         const amountText=type==='account'?cash(sum([a,...subs])):''
         const subTitle=type==='account'?'subcuenta':'subcategoría'
-        html+='<details class="group panel" data-group="'+b.items.indexOf(a)+'" '+(q||expanded.has(String(b.items.indexOf(a)))?'open':'')+'><summary>'+line(a,a.name,subs.length+' '+subTitle+(subs.length===1?'':'s'),amountText)+'</summary>'+
+        html+='<details class="group panel" data-group="'+b.items.indexOf(a)+'" '+(q||expanded.has(String(b.items.indexOf(a)))?'open':'')+'><summary '+drag(a,groups)+'>'+line(a,a.name,subs.length+' '+subTitle+(subs.length===1?'':'s'),amountText)+'</summary>'+
           card(a,groups)+subs.map(x=>card(x,subs,true)).join('')+
           button('+ Añadir '+subTitle,()=>edit(undefined,a),'subAction')+
           (type==='account'?'<details class="reconcile"><summary>Conciliar saldo completo</summary><p>Incluye resguardos en esta ubicación · '+pesos(sum(wallet(a).filter(x=>x.nature!=='Crédito')))+'</p></details>':'')+'</details>'
@@ -218,7 +258,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
         const credit=all.filter(a=>!a.owner&&a.nature==='Crédito')
         html+=section('Crédito · separado',credit.filter(hit).map(a=>card(a,credit)).join(''))
         const held=all.filter(a=>a.owner)
-        const persons=b.items.filter(a=>a.type==='person' && held.some(x=>x.owner===a.id&&hit(x)))
+        const persons=ordered(b,b.items.filter(a=>a.type==='person' && held.some(x=>x.owner===a.id&&hit(x))))
         if(persons.length)html+='<details class="group panel" data-group="'+'held'+'" '+(q||expanded.has(String('held'))?'open':'')+'><summary>Resguardos · dinero ajeno</summary>'+persons.map(p=>{
           const list=held.filter(a=>a.owner===p.id)
           return row(p,p.name,'Total en resguardo',cash(sum(list)))+list.map(a=>card(a,list)).join('')
@@ -231,6 +271,23 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       }
     }
     $('directoryBody').innerHTML=(type==='account'&&!archive?'<p class="help">Aquí ves el total propio de cada grupo. Abre una cuenta para editar sus apartados o conciliar el saldo.</p>':'')+(html||'<p class="empty">Sin resultados.</p>')
+    let dragged:typeof drags[number]|undefined
+    $('directoryBody').querySelectorAll<HTMLElement>('[data-drag]').forEach(el=>{
+      const d=drags[Number(el.dataset.drag)]!
+      el.ondragstart=ev=>{dragged=d;ev.dataTransfer?.setData('text/plain',d.item.name)}
+      el.ondragend=()=>{dragged=undefined}
+      el.ondragover=ev=>{if(dragged?.peers===d.peers)ev.preventDefault()}
+      el.ondrop=ev=>{
+        ev.preventDefault()
+        if(!dragged||dragged.peers!==d.peers||dragged===d)return
+        const sorted=[...d.peers]
+        sorted.splice(sorted.indexOf(dragged.item),1)
+        sorted.splice(d.peers.indexOf(d.item),0,dragged.item)
+        let i=0
+        try{commit({...b,items:b.items.map(x=>d.peers.includes(x)?sorted[i++]!:x),revision:b.revision+1})}
+        catch(err){notify((err as Error).message)}
+      }
+    })
   }
   return draw
 }

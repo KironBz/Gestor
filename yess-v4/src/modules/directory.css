@@ -54,3 +54,19 @@
 .record{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
 #directoryBody summary{overflow-wrap:anywhere}
 @media(max-width:380px){.item.child{margin-left:9px}.item .ledgerRow{gap:5px}.ops button{font-size:12px}}
+.sortBar,.personHead{display:flex;gap:12px;align-items:center}
+.sortBar select{margin:0;width:auto;flex:1;min-width:0}
+.item[draggable=true]>summary{cursor:grab}
+.personSheet{padding:6px 0}
+.personHead{font-size:18px;font-weight:650}
+.sheetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.sheetGrid>div{padding:12px;background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:14px;overflow-wrap:anywhere}
+.sheetGrid strong{display:block;font-size:18px;margin-top:5px}
+.sheetGrid>div:first-child strong{color:var(--green)}
+.sheetGrid>div:nth-child(2) strong{color:var(--expense)}
+.personHead em,.sheetGrid em,#archiveChoice em{display:block;color:var(--muted);font-size:13px;font-style:normal;font-weight:400}
+#mergePreview,#mergeFrom,.personHead,#itemCaption{overflow-wrap:anywhere}
+#mergePreview p,#archiveChoice p{font-size:14px;line-height:1.5}
+#mergeConfirm{flex:1}
+#archiveChoice[hidden],#itemForm .fields[hidden]{display:none}
+summary[draggable=true]{cursor:grab}

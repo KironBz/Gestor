@@ -11,6 +11,11 @@ export type Account=string
 export type Entity='account'|'category'|'person'
 export const nature=['Efectivo','Débito','Monedero','Ahorro','Inversión','Crédito','Otra']
 export interface Item {
+  favorite?:boolean
+  description?:string
+  relation?:string
+  hideHistory?:boolean
+  archivedBy?:string
   weight?:number
   card?:Card
   id:string
@@ -51,6 +56,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  catalogOrder?:'smart'|'name'|'usage'|'manual'
   checks?:Checkpoint[]
   cycles?:Cycle[]
   budget?:Budget
@@ -134,11 +140,15 @@ export function validate(book:Book){
     if(!ok)throw Error(text)
   }
   check(book.version===4 && Number.isSafeInteger(book.revision) && book.revision>=0 && Array.isArray(book.items) && Array.isArray(book.entries))
+  check(!book.catalogOrder||['smart','name','usage','manual'].includes(book.catalogOrder))
   const names=new Set<string>(), ids=new Set<string>()
   for(const a of book.items){
     check(typeof a.id==='string' && a.id && !ids.has(a.id) && ['person','category','account'].includes(a.type))
     ids.add(a.id)
     check(typeof a.name==='string' && a.name.trim() && typeof a.emoji==='string' && /^#[a-f0-9]{6}$/i.test(a.color),'Revisa nombre, emoji y color.')
+    check([a.favorite,a.hideHistory].every(v=>v===undefined||typeof v==='boolean'))
+    check([a.description,a.relation].every(v=>v===undefined||typeof v==='string'&&v.length<=180))
+    check(!a.archivedBy||a.archived&&a.parent===a.archivedBy)
     const signature=JSON.stringify([a.type,a.parent,a.owner,a.name.trim().toLowerCase()])
     check(!names.has(signature),'Ya existe ese nombre en este grupo.')
     names.add(signature)

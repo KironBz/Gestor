@@ -168,3 +168,11 @@ Los informes se calculan en centavos al abrir la vista. Cada movimiento aporta e
 Pagos mensuales = deuda y crédito pagados + cuotas pendientes del mes + suscripciones de forecast. Las renovaciones cargadas a tarjeta se contabilizan por las cuotas. Se omiten la ponderación personal del límite y las reglas genéricas de proyección. Normal = pagos / ingresos registrados. Real = pagos / (ingresos registrados − transporte fijo). Sin una base positiva se omite el porcentaje. Un importe vacío deja el real sin calcular.
 
 La clave local yess.transport.v12. seguida del ID de la cuenta principal guarda los IDs de transporte. El sufijo .fixed.AAAA-MM identifica el gasto fijo de cada mes. Estas preferencias se comparten entre libros con la misma clave en el navegador y quedan fuera del JSON. No generan movimientos.
+
+## Alpha 13.1 · Catálogos
+
+El libro v4 admite catalogOrder opcional. smart prioriza favoritos y luego frecuencia, usage toma la frecuencia, name usa orden alfabético en español y manual conserva el orden de items. Cada movimiento cuenta una vez por elemento y grupo, incluso con varias partes. Se excluye la apertura auxiliar de una compra para terceros.
+
+Item añade favorite, description, relation, hideHistory y archivedBy opcionales. Se conserva alias de archivos previos. La relación libre es independiente de role. El archivo de un grupo marca con archivedBy solo las hijas que estaban activas. La restauración respeta archivos anteriores. hideHistory cambia el filtro de Actividad sin modificar el cálculo financiero.
+
+La fusión trabaja sobre una copia y la valida antes de confirmar una única revisión. Actualiza referencias de movimientos, partes, suscripciones, cuentas dependientes, resguardos y cuenta principal. Mantiene IDs de movimientos, vínculos de préstamos y ponderaciones históricas. Suma aperturas de cuentas compatibles y amplía el alcance de categorías a Ambos cuando difieren. Una colisión de nombres o una transferencia interna impide confirmar. La vista previa no escribe en almacenamiento.

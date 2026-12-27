@@ -1,3 +1,4 @@
+import {ordered} from '../core/catalog'
 import { $, input } from './ui'
 import { find, type Book, type Item } from '../core/ledger'
 import './picker.css'
@@ -53,7 +54,7 @@ export function mountPicker(get:()=>Book){
     icon.style.setProperty('--tint',item.color)
     icon.textContent=item.emoji
     const label=document.createElement('span')
-    label.textContent=text
+    label.textContent=text+(item.favorite?' ⭐':'')
     if(detail){
       const secondary=document.createElement('em')
       secondary.textContent=detail
@@ -86,7 +87,7 @@ export function mountPicker(get:()=>Book){
         row(group,(field==='category'||field==='serviceCategory')?'Usar sin subcategoría':'Saldo directo','',false)
       for(const a of valid)if(a.parent===group.id && norm(name(a)).includes(q))row(a,name(a),'',false)
     }else{
-      for(const root of book.items.filter(a=>keys.has(a.id))){
+      for(const root of ordered(book,book.items.filter(a=>keys.has(a.id)))){
         const children=valid.filter(a=>a.parent===root.id)
         if(!q||norm(name(root)).includes(q)){
           const n=children.length

@@ -1,12 +1,18 @@
-# YESS 4.0 · Alpha 5.2
+# YESS 4.0 · Alpha 5.3
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
 
+## Alpha 5.3 · Edición de repartos
+
+En Actividad o en la tarjeta, abre una compra dividida y pulsa Editar reparto. Puedes cambiar conceptos, notas, categorías, importes y porcentajes. Usa el botón Usar restante de una fila para completar el total. La cuenta, el cargo, la fecha y la financiación se mantienen. Cancelar descarta el borrador.
+
+Para probar, registra $272 repartidos entre tú ($200) y otra persona ($72). Cobra $40. Cambia su parte a $60 y usa el restante para la tuya. Quedan $20 por cobrar y el gasto personal se actualiza a $212. Si indicas $30 para la otra persona, el guardado se detiene porque ya cubrió $40.
+
 ## Alpha 5.2 · División de compras
 
-En un gasto nuevo pulsa Dividir compra. Añade dos o más conceptos con importe, categoría y responsable. La suma debe coincidir con el cargo. Hay una sola operación y un préstamo por parte ajena. En Actividad abre el desglose para cobrar o borrar el conjunto. Deshaz antes cualquier abono asociado. Para corregir un reparto, elimina la compra y vuelve a registrarla.
+En un gasto nuevo pulsa Dividir compra. Añade dos o más conceptos con importe, categoría y responsable. La suma debe coincidir con el cargo. Hay una sola operación y un préstamo por parte ajena. En Actividad abre el desglose para cobrar o borrar el conjunto. Deshaz antes cualquier abono asociado. Desde la Alpha 5.3 puedes editar el reparto en su detalle.
 
 ## Recorrido de Alpha 5.1
 
@@ -50,7 +56,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha5.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha5.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

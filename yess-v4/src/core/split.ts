@@ -3,7 +3,7 @@ import {installments,type Slice} from './cards'
 import {percent,weightFor} from './thirdParty'
 
 export type Part={title:string,category:string,cents:number,person?:string,claim?:{id:string,weight:number}}
-export type Draft=Omit<Part,'claim'>&{weight?:number}
+export type Draft=Omit<Part,'claim'>&{weight?:number,source?:string}
 
 // Reparto proporcional sobre el saldo restante. La última fila absorbe los centavos.
 function distribute(amount:number,weights:number[]){
@@ -44,17 +44,33 @@ function check(b:Book,e:Entry){
 }
 export function splitPurchase(b:Book,row:Entry,drafts:Draft[]){
   if(b.entries.some(e=>e.id===row.id))throw Error('Divide una compra nueva.')
+  return build(b,row,drafts,false)
+}
+
+// Los identificadores del préstamo mantienen el vínculo aunque cambie la posición de la fila.
+export function reviseSplit(b:Book,id:string,drafts:Draft[],title:string,note:string){
+  const original=b.entries.find(x=>x.id===id)
+  if(!original?.parts)throw Error('No se encontró la compra dividida.')
+  return build(b,{...original,title,note},drafts,true)
+}
+function build(b:Book,row:Entry,drafts:Draft[],editing:boolean){
+  const oldIds=new Set(row.parts?.flatMap(p=>p.claim?[p.claim.id]:[])??[])
+  const kept=new Set<string>()
   const account=find(b,row.account)
   if(!own(account)&&!account.card)throw Error('Configura la tarjeta o usa una cuenta propia.')
-  const parts:Part[]=drafts.map(({weight,...p})=>{
+  const parts:Part[]=drafts.map(({weight,source,...p})=>{
+    if(source){
+      if(!oldIds.has(source)||kept.has(source))throw Error('Vínculo de compra inválido.')
+      kept.add(source)
+    }
     if(!enabled(b,find(b,p.category))||p.person&&!enabled(b,find(b,p.person)))throw Error('Elige registros activos.')
-    if(p.person)return {...p,claim:{id:crypto.randomUUID(),weight:account.card?weight??weightFor(b,p.person):100}}
+    if(p.person)return {...p,claim:{id:source||crypto.randomUUID(),weight:account.card?weight??weightFor(b,p.person):100}}
     return p
   })
   const root={...row,person:undefined,category:parts[0]?.category||''}
   const purchase={...root,parts}
   check(b,purchase)
-  const base=update(b,row.id,root)
+  if(!editing)update(b,row.id,root)
   const plan=account.card?dividePlan(purchase,installments(account.card,row.id,row.terms?.from||row.date,row.cents+(row.terms?.fee||0),row.terms?.count||1)):[]
   const fees=charges(purchase)
   const children:Entry[]=[]
@@ -64,7 +80,23 @@ export function splitPurchase(b:Book,row:Entry,drafts:Draft[]){
     children.push({id,date:row.date,title:p.title||find(b,p.category).name,note:'',person:p.person,category:'Financiamiento',kind:'Gasto',cents:final,account:'',
       loan:{id,fee:0,opening:{type:'Pagué por alguien',purchase:row.id,final,plan:plan.filter(x=>x.part===i).map(x=>({date:x.due,cents:x.amount}))}}})
   })
-  return validate({...base,entries:[...children,purchase,...b.entries]})
+  const replacements=new Map(children.map(e=>[e.id,e]))
+  for(const id of oldIds){
+    const history=b.entries.filter(x=>x.loan?.id===id&&!x.loan.opening)
+    if(!history.length)continue
+    const revised=replacements.get(id)
+    if(!revised||revised.person!==history[0]!.person)
+      throw Error('Esa parte tiene movimientos vinculados. Conserva a su responsable o deshaz primero los movimientos.')
+    const settled=history.reduce((n,e)=>n+e.cents-(e.loan!.extra||0),0)
+    if(revised.cents<settled)throw Error('La parte de '+find(b,revised.person!).name+' no puede ser menor al importe ya cubierto.')
+  }
+  const entries=editing?b.entries.flatMap(e=>{
+    if(e.id===row.id)return [...children.filter(x=>!oldIds.has(x.id)),purchase]
+    if(!oldIds.has(e.id))return [e]
+    const replacement=replacements.get(e.id)
+    return replacement?[replacement]:[]
+  }):[...children,purchase,...b.entries]
+  return validate({...b,revision:b.revision+1,entries})
 }
 export function validateParts(b:Book){
   const index=new Map(b.entries.map(e=>[e.id,e]))

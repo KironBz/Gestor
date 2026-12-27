@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α5.2</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α5.3</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> JSON</button></div></header>
 <main class="wrap"><button id="trial" class="outline" hidden></button><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -34,7 +34,7 @@
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 5.2 · Libro local de prueba. No se sincroniza con YESS original.</footer>
+<footer>Alpha 5.3 · Libro local de prueba. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -118,7 +118,16 @@
 <div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="saveLoan">Guardar</button></div>
 </form></dialog>
 
-<dialog id="splitDetail"><div class="top"><h3 id="splitInfo"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields"><div id="splitRows"></div><button id="deleteSplit">Eliminar compra</button><p role="alert" id="splitError"></p></div></dialog>
+<dialog id="revise" aria-labelledby="reviseCaption"><form id="reviseForm">
+<div class="top"><h3 id="reviseCaption">Editar reparto</h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><div id="fixedPurchase"></div>
+<label>Concepto de la compra<input id="reviseTitle" maxlength="70"></label>
+<div id="partHost"></div>
+<label>Notas<textarea id="reviseNote" maxlength="350"></textarea></label></div>
+<p id="reviseError" role="alert"></p>
+<div class="actions"><button type="button" data-close>Cancelar</button><button id="saveRevision" class="primary">Guardar cambios</button></div>
+</form></dialog>
+<dialog id="splitDetail"><div class="top"><h3 id="splitInfo"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields"><div id="splitRows"></div><button class="primary" id="editSplit">Editar reparto</button><button id="deleteSplit">Eliminar compra</button><p role="alert" id="splitError"></p></div></dialog>
 <dialog id="reader"><div class="top"><h3>Datos y migración</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><button id="exportBook" class="outline">Exportar libro actual</button>
 <button id="loadCopy" hidden>Abrir copia guardada</button><button id="saveCopy" hidden>Guardar copia en este navegador</button><button id="forgetCopy" hidden>Eliminar copia guardada</button><button id="original" hidden>Volver al libro original</button>

@@ -64,3 +64,10 @@ body:has(dialog[open]){overflow:hidden}
 .portion button:disabled{opacity:.4}
 #splitError,#deleteSplit{color:var(--expense)}
 #splitInfo{overflow-wrap:anywhere}
+#reviseError:not(:empty){color:var(--expense);padding:8px 16px;margin:0;font-size:14px}
+#fixedPurchase{padding:14px;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+#fixedPurchase strong{font-size:23px}
+#editSplit,#deleteSplit{width:100%;margin-top:10px}
+.portion .remainder{font-size:12px;min-height:36px;margin-left:auto;display:flex}
+#revise #difference{flex:none;margin:0 12px 6px;background:#f6f9ff;border-radius:10px;padding:10px;text-align:center}
+[data-theme=dark] #revise #difference{background:#20334f}

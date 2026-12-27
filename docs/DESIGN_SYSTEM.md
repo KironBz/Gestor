@@ -64,3 +64,7 @@ La opción de compra para terceros aparece en un gasto nuevo con tarjeta configu
 ## Alpha 5.2 · Datos y reparto
 
 El botón JSON abre vista previa, conversión y exportación. Una franja identifica el modo temporal y permite guardar o volver a la demo. Actividad pagina en bloques de 100. Dividir compra está disponible en gastos nuevos con fondos propios o tarjeta configurada. La selección por niveles se usa en cada concepto. El detalle de la operación abre las cuentas por cobrar correspondientes.
+
+## Alpha 5.3 · Editar reparto
+
+El detalle de una compra dividida permite corregir el reparto. La cabecera recuerda los datos fijos del cargo y el pie indica cuánto falta o sobra. Usar restante completa la fila seleccionada tras descontar las demás. Si hubo movimientos vinculados, el selector de responsable queda bloqueado y aparece el importe cubierto.

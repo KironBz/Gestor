@@ -94,3 +94,9 @@ Una compra nueva para un tercero vincula dos registros en la misma revisión. El
 La raíz mantiene version 4 y admite goals como referencia. La copia temporal solo pasa a yess.v4.alpha52.import por guardado manual. Los registros review participan en saldos directos, pero quedan pendientes de conciliación económica. La app compara la suma en centavos para cada cuenta v2. La conciliación de saldos por sí sola no garantiza la clasificación correcta.
 
 El cargo raíz de una compra dividida contiene parts y su categoría de referencia corresponde a la primera parte. Los informes usan la categoría y el importe de cada parte. Las partes ajenas crean aperturas virtuales enlazadas mediante claim. Cada mensualidad se distribuye proporcionalmente sobre el saldo restante de cada concepto. La última parte recibe el residuo en centavos. Los cargos financieros se reparten de la misma forma y solo la porción propia se reconoce como gasto personal. Un borrado revierte todo el grupo cuando no existen abonos.
+
+## Alpha 5.3 · Correcciones de reparto
+
+Se conserva el esquema 4. Al editar, el borrador identifica cada préstamo mediante su ID original, independiente de la posición de la fila. Este dato de edición no se escribe en el JSON. El guardado conserva la identidad del cargo, su posición, cuenta, fecha, precio y condiciones financieras. Recalcula el reparto de cargos financieros y cuotas y valida el conjunto en una revisión.
+
+Si una parte tiene cobros, compensaciones o condonaciones, se conserva la persona y el total revisado debe cubrir al menos el importe resuelto, descontando excedentes ajenos al capital pactado. Quitar la parte o reasignarla requiere deshacer antes los movimientos vinculados. Las partes nuevas crean sus propios préstamos cuando corresponde. Se puede corregir el historial de gasto y de compromisos porque el cambio se aplica a la compra original.

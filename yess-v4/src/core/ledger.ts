@@ -3,6 +3,7 @@ import {validateCards,type Card,type Terms} from './cards'
 import {validateParts} from './split'
 import {validateClaims} from './thirdParty'
 import {validateServices,type Service,type Renewal} from './subscriptions'
+import {validateChecks,type Checkpoint} from './netWorth'
 import {validateGoals,type SavingGoal} from './goals'
 import {validateRounds,type Cycle} from './rounds'
 import {validateBudget,type Budget} from './budgets'
@@ -50,6 +51,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  checks?:Checkpoint[]
   cycles?:Cycle[]
   budget?:Budget
   subscriptions?:Service[]
@@ -177,6 +179,7 @@ export function validate(book:Book){
   validateBudget(book)
   validateRounds(book)
   validateGoals(book)
+  validateChecks(book)
   validateParts(book)
   validateClaims(book)
   const {balance}=balances(book)

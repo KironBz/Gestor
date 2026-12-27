@@ -88,3 +88,7 @@ La ficha muestra el nombre, total y ubicaciones. Al desplegar una ubicación se 
 ## Alpha 8 · Metas y deseos
 
 Mi día muestra la cantidad de metas activas. Las pestañas Activas, Deseos y Archivo ordenan por número de prioridad, con desempate alfabético. La tarjeta de meta muestra progreso, faltante, fecha orientativa y fecha deseada cuando existe. Historial despliega el detalle. La captura de importes utiliza el teclado integrado en móvil.
+
+## Alpha 9 · Balance patrimonial
+
+El acceso se ubica bajo la tarjeta principal. El disponible se presenta primero. Las secciones se despliegan por concepto y permiten consultar obligaciones. El dinero ajeno aparece al final con una etiqueta explícita de exclusión. La comparación utiliza el teclado compartido, permite elegir alcance y signo y presenta la diferencia antes de guardar. El historial está contraído al abrir el balance.

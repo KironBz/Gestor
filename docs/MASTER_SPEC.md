@@ -16,7 +16,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 06 Suscripciones | Vigencia, importe, renovación, beneficios incluidos y responsable por periodo. Una recuperación de tercero debe conservar su vínculo. | Alpha 6 · Renovación manual, omisiones, versión por vigencia, beneficios, cargos vinculados, recuperación y conversión de fijos |
 | 07 Presupuestos | Mi reparto lleva el seguimiento manual de cuatro rondas independientes por mes. Los sobres agrupan apartados y suman su saldo. | Alpha 7.2 · Casillas, avances parciales y reasignación. Agrupación, edición y desglose por ubicación |
 | 08 Metas | Deseos y hasta cinco metas activas con prioridad numérica. | Alpha 8 · Compra, ahorro, emergencia, aportaciones, historial, estimación y archivo reversible |
-| 09 Balance | Separar patrimonio, efectivo disponible, deuda y fondos de terceros. Conciliar con saldos externos. | Conciliación de saldos directos al convertir desde v2 |
+| 09 Balance | Separar patrimonio, efectivo disponible, deuda y fondos de terceros. Conciliar con saldos externos. | Alpha 9 · Balance desglosado, comparación manual por ubicación o saldo directo e historial de revisiones |
 | 10 Estadísticas | Comparar meses y categorías, seis meses de historial, salud financiera explicable y gastos pequeños frente a diferencias sin justificar. | Flujo mensual v2 |
 | 11 Proyección | Perfiles con y sin beca, compromisos recurrentes y límite personal configurable. Un presupuesto reservado puede exceder el importe realmente debido. | Pendiente |
 | 12 Calendario | Consultar fechas de corte y obligaciones próximas. Filtrar sin alterar la fecha contable. | Secundario |

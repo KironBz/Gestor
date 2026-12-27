@@ -761,6 +761,41 @@
           }
         }
       }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "account",
+          "label",
+          "date",
+          "group",
+          "expected",
+          "observed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "group": {
+            "type": "boolean"
+          },
+          "expected": {
+            "type": "integer"
+          },
+          "observed": {
+            "type": "integer"
+          }
+        }
+      }
     }
   },
   "required": [

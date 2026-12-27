@@ -136,3 +136,11 @@ Una meta manual suma history (fecha, centavos con signo y nota) y, si se selecci
 Si existe account, el saldo inicial y los movimientos de esa subcuenta son la fuente del progreso. Las casillas se muestran por separado. Se evita que dos metas activas compartan cuenta o destino. Las metas vinculadas muestran la historia de la subcuenta, incluso anterior a la activación.
 
 La fecha orientativa divide el faltante por el avance diario neto de los últimos 28 días. Se requieren dos fechas distintas y avance neto positivo. Las rondas carecen de fecha de depósito y se aproximan con los días 1, 8, 15 y 22. El cálculo omite horizontes superiores a 36 500 días.
+
+## Alpha 9 · Balance patrimonial
+
+El balance se calcula a partir del libro completo, sin duplicar importes derivados. El disponible suma saldos directos de cuentas propias libres y el total propio incluye las reservas. El patrimonio neto es el total propio más cobros pendientes y saldos a favor de crédito, menos los préstamos por pagar y la deuda de crédito. Se usan los importes finales pactados pendientes, incluyendo cargos acordados. La deuda de una tarjeta corresponde a su saldo contable negativo, incluidas las compras a plazos. Cada cuenta de crédito con saldo positivo se presenta a favor. La ponderación del límite mensual no reduce el pasivo.
+
+Una compra por encargo mantiene dos vínculos independientes. El cobro extingue el derecho frente a la persona y aumenta el efectivo. La deuda bancaria permanece hasta registrar el pago. Una condonación reduce lo recuperable. Los resguardos se muestran fuera del patrimonio. Una marca de reparto o una meta manual carecen de efecto contable.
+
+El campo opcional checks conserva revisiones en orden de registro. Cada una guarda account, label, date, group, expected y observed. Los importes son centavos con signo. La diferencia se calcula como observed menos expected. Cuando group es verdadero se incluyen los saldos directos de la ubicación y sus apartados, incluso resguardos. Cada registro conserva las cifras originales aunque se corrijan movimientos después. La revisión nunca crea un asiento ni modifica la base de apertura.

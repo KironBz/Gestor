@@ -1,0 +1,23 @@
+#worthHome{display:flex;width:100%;justify-content:space-between;color:var(--blue);font-size:14px;padding:0 4px;margin-top:4px}
+#worthHome span:first-child{color:var(--muted)}
+#worth{width:min(510px,100%)}
+#worth .fields{min-height:0;overflow-x:hidden}
+.worthHero{background:linear-gradient(112deg,#142e4b,#224971);color:#fff;border-radius:17px;padding:18px;overflow-wrap:anywhere}
+.worthHero em{color:#c6dcf4}
+#worthAvailable{font-size:30px;display:block;margin:3px 0 15px}
+.worthHero .loanLine{border-top:1px solid #ffffff38;padding-top:12px}
+#worth h4{margin:0 0 10px}
+#worth .loanLine,#bookAmount .loanLine{min-height:32px;flex-wrap:wrap}
+#worth summary .loanLine{margin:0;width:100%}
+#worth summary:has(.loanLine){display:flex;padding:0}
+#worth summary .loanLine span:before{content:'›';display:inline-block;margin-right:7px}
+#worth details[open]>summary .loanLine span:before{transform:rotate(90deg)}
+#worth .worthRows{border-left:2px solid var(--line);padding-left:10px;font-size:14px;color:var(--muted)}
+.loanLink{width:100%;text-align:left;justify-content:space-between;flex-wrap:wrap;overflow-wrap:anywhere}
+#worth .loanLink span{min-width:0}
+#worth .loanBox{margin:10px 0}
+#worth .loanBox hr{margin:9px 0}
+#compareFunds{width:100%}
+#bookAmount,#auditFields select{max-width:100%}
+#auditResult{color:var(--blue);font-weight:600}
+.checkRow{border-top:1px solid var(--line);padding:12px 0}

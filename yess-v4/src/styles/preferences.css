@@ -9,10 +9,10 @@
 .moneyBox span{font-size:23px;color:var(--muted)}
 #amount{border:0;background:none;outline:none;margin:0;padding:6px 0;border-radius:0}
 #amount[readonly]{caret-color:transparent}
-:is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad){display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-:is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad) button{font-size:21px;background:#edf2f9;border-radius:11px;touch-action:manipulation;min-height:clamp(44px,6.2dvh,56px);user-select:none}
-:is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad) button:last-child{color:var(--blue)}
-:is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad) button:active{background:#b9d3f8;transform:scale(.97)}
+:is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad){display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+:is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad) button{font-size:21px;background:#edf2f9;border-radius:11px;touch-action:manipulation;min-height:clamp(44px,6.2dvh,56px);user-select:none}
+:is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad) button:last-child{color:var(--blue)}
+:is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad) button:active{background:#b9d3f8;transform:scale(.97)}
 #error{margin:0;padding:8px 16px;font-size:14px;font-weight:600}
 body:has(dialog[open]){overflow:hidden}
 [data-theme=dark]{color-scheme:dark;--line:#2a394d;--muted:#a2b5cd;--blue:#98c4ff;--green:#72e4c0}
@@ -26,8 +26,8 @@ body:has(dialog[open]){overflow:hidden}
 [data-theme=dark] :is(input:not(#amount),select,textarea,.moneyBox,#types){background:#0e1827;border-color:#354963}
 [data-theme=dark] .moneyBox:focus-within{border-color:var(--blue)}
 [data-theme=dark] #types [aria-pressed=true]{background:#263e5c}
-[data-theme=dark] :is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad) button{background:#23334a}
-[data-theme=dark] :is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad) button:active{background:#3a5e88}
+[data-theme=dark] :is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad) button{background:#23334a}
+[data-theme=dark] :is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad) button:active{background:#3a5e88}
 [data-theme=dark] .empty strong{color:#e7eef9}
 [data-theme=dark] :is(.negative,#remove,#error){color:#ff9f9f}
 [data-theme=dark] #message{background:#d9edff;color:#102844}

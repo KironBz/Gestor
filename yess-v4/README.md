@@ -1,8 +1,17 @@
-# YESS 4.0 · Alpha 8
+# YESS 4.0 · Alpha 9
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 9 · Balance patrimonial
+
+1. Desde Mi día pulsa Balance patrimonial bajo el disponible. Despliega los importes para ver las ubicaciones y los préstamos. Toca una obligación para consultar su historial.
+2. En la demo, Mercado Pago tiene $65 propios y $35 en resguardo. Efectivo aporta $100 propios. El disponible inicial es $165. Reservar $50 del efectivo deja $115 disponibles y conserva el total propio de $165.
+3. En Comparar con saldo real elige Mercado Pago. La cuenta completa incluye los $35 ajenos para comparar los $100 físicos o bancarios. Si el banco muestra $95, YESS indica una diferencia de $5. Elige Solo la cuenta principal si la cifra del banco excluye los apartados.
+4. Guarda la revisión para consultarla más adelante. Si hay diferencia, busca movimientos faltantes o duplicados antes de corregir el registro. En tarjetas compara la deuda total o el saldo a favor, sin usar el límite de crédito.
+
+El balance refleja el libro completo, incluidos movimientos futuros que ya estén registrados. No incluye bienes sin registrar ni previsiones. Las metas, sobres y marcas del reparto no se suman nuevamente.
 
 ## Alpha 8 · Metas y deseos
 
@@ -88,7 +97,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha8.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha9.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

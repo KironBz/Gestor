@@ -26,6 +26,7 @@ export function initPreferences(){
   mountLoanPad("service")
   mountLoanPad("budget")
   mountLoanPad("saving")
+  mountLoanPad("audit")
   const primary=input('amount'),cost=input('termTotal')
   let field=primary
   const pad=$('pad')

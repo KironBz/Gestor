@@ -1,3 +1,4 @@
+import {validateTags,type Tag} from './tags'
 import {validateLoans,type Link,type Policy} from './loans'
 import {validateCards,type Card,type Terms} from './cards'
 import {validateParts} from './split'
@@ -38,6 +39,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  tagIds?:string[]
   renewal?:Renewal
   review?:string
   parts?:import("./split").Part[]
@@ -56,6 +58,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  tags?:Tag[]
   catalogOrder?:'smart'|'name'|'usage'|'manual'
   checks?:Checkpoint[]
   cycles?:Cycle[]
@@ -183,6 +186,7 @@ export function validate(book:Book){
     }
     ids.add(e.id)
   }
+  validateTags(book)
   validateLoans(book)
   validateCards(book)
   validateServices(book)

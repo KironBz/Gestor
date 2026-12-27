@@ -1,0 +1,21 @@
+.tagTools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px;flex-wrap:wrap}
+.tagTools select{width:auto;min-width:0;flex:1;margin:0;font-size:14px;max-width:100%}
+.tagTools button:not(.primary){font-size:14px;color:var(--blue);padding:4px}
+#assignMode[aria-pressed=true]{background:var(--blue);color:#112541;border-radius:12px;padding:6px 12px}
+.tagChip{display:inline-block;color:inherit;text-transform:none;letter-spacing:normal;overflow-wrap:anywhere;max-width:100%;font-weight:500;line-height:1.45;font-size:12px;border-radius:7px;padding:3px 7px;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 16%,transparent);margin:4px 4px 0 0}
+#tagChoices,#entryTags{display:flex;gap:6px;flex-wrap:wrap}
+#tagChoices button{padding:6px;max-width:100%;border:1px solid var(--line);border-radius:12px}
+#tagChoices button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+#tagChoices .tagChip,.tagCard .tagChip{font-size:15px;margin:0}
+#tagChoices button:disabled,#createTag:disabled{opacity:.45}
+#tagManager .fields,#tagPicker .fields{min-height:0}
+.tagTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;color:var(--muted);font-size:12px}
+.tagTotals strong{display:block;margin:5px 0;font-size:15px;overflow-wrap:anywhere}
+.tagTotals .plus{color:var(--green)}
+.tagTotals .minus,#tagError,#assignError{color:var(--expense)}
+.tagCard .tagTools{margin:0}
+#applyTags,#saveTag{flex:1}
+#tagContext{overflow-wrap:anywhere;font-size:14px;color:var(--muted)}
+#chartTags[hidden],#secondLabel[hidden]{display:none}
+#activityTag{width:0;min-width:80px}
+@media(max-width:370px){.tagTools button:not(.primary){font-size:13px}.tagTotals strong{font-size:13px}}

@@ -11,6 +11,12 @@
       "minimum": 0,
       "maximum": 999999999999
     },
+    "tags": {
+      "type":"array",
+      "items":{"type":"object","additionalProperties":false,
+        "properties":{"id":{"type":"string"},"name":{"type":"string"},"emoji":{"type":"string"},"color":{"type":"string","pattern":"^#[a-fA-F0-9]{6}$"},"archived":{"type":"boolean"}},
+        "required":["id","name","emoji","color"]}
+    },
     "catalogOrder": {"type":"string","enum":["smart","name","usage","manual"]},
     "primary": {
       "type": "string",
@@ -364,6 +370,7 @@
             ],
             "additionalProperties": false
           },
+          "tagIds": {"type":"array","maxItems":2,"uniqueItems":true,"items":{"type":"string"}},
           "review": {
             "type": "string",
             "pattern": "^\\S(?:.*\\S)?$"

@@ -1,3 +1,5 @@
+import {tagOptions,chips} from '../components/tags'
+import {matchesTags} from '../core/tags'
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,own,path,today,type Book} from '../core/ledger'
 import {worth} from '../core/netWorth'
@@ -37,6 +39,14 @@ function pie(b:Book,rows:Fact[],income:boolean,byChild:boolean){
 }
 export function mountReports(get:()=>Book){
   const panel=$<HTMLDialogElement>('reports'),category=$<HTMLSelectElement>('reportCategory'),account=$<HTMLSelectElement>('reportAccount')
+  const tag=$<HTMLSelectElement>('chartTag'),both=$<HTMLSelectElement>('chartTag2')
+  function syncTags(){
+    $('secondLabel').hidden=!tag.value||(get().tags?.length??0)<2
+    tagOptions(get(),both,tag.value)
+    if(!tag.value)both.value=''
+  }
+  tag.onchange=()=>{both.value='';syncTags();draw()}
+  both.onchange=()=>draw()
   let rows:Fact[]=[],income=false
   function tab(charts:boolean){
     $('generalTab').setAttribute('aria-pressed',String(!charts))
@@ -51,6 +61,10 @@ export function mountReports(get:()=>Book){
   $('reportsHome').onclick=()=>{
     const b=get()
     rows=facts(b)
+    $('chartTags').hidden=!b.tags?.length
+    tagOptions(b,tag)
+    tag.value=''
+    syncTags()
     income=false
     input('reportMonth').value=month(today())
     category.replaceChildren(new Option('Todas',''))
@@ -135,7 +149,7 @@ export function mountReports(get:()=>Book){
   category.onchange=account.onchange=input('reportMonth').onchange=()=>draw()
   function draw(){
     const b=get(),m=input('reportMonth').value||month(today())
-    const months=series(rows,m,category.value,account.value),current=months[5]!,prior=months[4]!
+    const months=series(rows.filter(r=>matchesTags(r,tag.value,both.value)),m,category.value,account.value),current=months[5]!,prior=months[4]!
     const root=$('graphs')
     const small=current.rows.filter(r=>!r.income&&r.amount<3000)
     root.innerHTML='<div class="reportMetrics">'+metric('Ingresos',current.income,'plus')+metric('Gastos',current.expense,'minus')+'</div>'+
@@ -147,7 +161,7 @@ export function mountReports(get:()=>Book){
       '<details class="loanBox"><summary>Observaciones del mes</summary>'+row('Cambio de gastos vs. '+label(prior.date),current.expense-prior.expense)+row(small.length+' importes de gasto menores a $30',small.reduce((v,x)=>v+x.amount,0))+
       '<em>Un mes sin registros figura en cero. Las compras divididas se cuentan por concepto.</em></details>'+
       '<details class="loanBox"><summary>Conceptos del mes · '+current.rows.length+'</summary>'+
-      [...current.rows].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="loanLine"><span>'+safe(x.label)+'<em>'+safe(x.date)+' · '+safe(categoryName(b,x.category))+'</em></span><strong class="'+(x.income?'plus':'minus')+'">'+(x.income?'+':'−')+pesos(x.amount)+'</strong></div>').join('')+'</details>'+
+      [...current.rows].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="loanLine"><span>'+safe(x.label)+'<em>'+safe(x.date)+' · '+safe(categoryName(b,x.category))+'</em>'+chips(b,x.tagIds)+'</span><strong class="'+(x.income?'plus':'minus')+'">'+(x.income?'+':'−')+pesos(x.amount)+'</strong></div>').join('')+'</details>'+
       '<p class="help">La cuenta se filtra por saldo directo. Una categoría incluye sus subcategorías. Las compras se cuentan al registrarse y los pagos de capital se excluyen. Los intereses se muestran aparte.</p>'
     root.querySelectorAll<HTMLButtonElement>('[data-month]').forEach(btn=>btn.onclick=()=>{
       input('reportMonth').value=btn.dataset.month!

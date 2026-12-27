@@ -1,3 +1,5 @@
+import {mountTags} from './modules/tags'
+import {matchesTags} from './core/tags'
 import {hiddenMovements} from './core/catalog'
 import {mountSplit} from './modules/split'
 import {myFee} from './core/split'
@@ -54,8 +56,9 @@ function render(){
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
   const fees=book.entries.reduce((n,e)=>n+(e.terms?.from===today()?myFee(e):0),0)
   $('stats').innerHTML='<span>Ingresos hoy<strong>'+pesos(net('Ingreso'))+'</strong></span><span>Gastos hoy<strong>'+pesos(net('Gasto')+fees)+'</strong></span>'
+  tags.sync()
   const hidden=hiddenMovements(book),onlyHidden=input('filter').value==='Ocultos'
-  const list=book.entries.filter(e=>hidden(e)===onlyHidden).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
+  const list=book.entries.filter(e=>hidden(e)===onlyHidden&&matchesTags(e,input('activityTag').value)).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
   const transport=book.items.find(x=>x.type==='category'&&x.name==='Transporte'&&enabled(book,x))
   for(const id of ['income','expense']){
     $(id).querySelector('b')!.textContent=transport?.emoji||'🏷️'
@@ -63,7 +66,7 @@ function render(){
   }
   $('moreActivity').hidden=list.length<=pageSize
   $('activity').innerHTML=list.slice(0,pageSize).map(e=>movement(book,e)).join('')||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
-  $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>openEntry(list[i]!.kind,list[i]))
+  $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{if(!tags.intercept(list[i]!))openEntry(list[i]!.kind,list[i])})
   icons()
 }
 function targets(to?:string){
@@ -97,6 +100,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   agreement.reset()
   credit.prepare(e)
   $('entryLoans').hidden=!!e||!!cardId
+  tags.prepare(e)
   editing=e?.id
   $('caption').textContent=e?'Editar movimiento':!cardId?'Nuevo movimiento':k==='Ingreso'?'Registrar cashback':k==='Gasto'?'Compra con tarjeta':'Pagar tarjeta'
   $('remove').hidden=!e
@@ -114,7 +118,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   if(k!=='Transferencia' && Array.from($<HTMLSelectElement>('category').options).some(o=>o.value===desired))input('category').value=desired
   input('title').value=e?.title??''
   input('note').value=e?.note??''
-  $<HTMLDetailsElement>('details').open=!!(e?.note||e?.title)
+  $<HTMLDetailsElement>('details').open=!!(e?.note||e?.title||e?.tagIds?.length)
   input('amount').value=e?(e.cents/100).toFixed(2):preset
   syncPicker()
   credit.sync(kind)
@@ -139,6 +143,7 @@ $('entry').onsubmit=ev=>{
     if(kind==='Transferencia'&&!row.to)throw Error('Crea otra subcuenta del mismo propietario.')
     if(!editing&&row.to&&find(book,row.to).envelope&&!find(book,row.account).reserved&&
       row.cents>balances(book).balance[row.account]!)throw Error('Saldo insuficiente en el origen. Elige otra cuenta o reduce el importe.')
+    tags.apply(row)
     credit.apply(row)
     const next=split.active()?split.save(row):agreement.save(row)
     if(!credit.accept(next,row))return
@@ -193,10 +198,12 @@ const reader=mountReader(()=>book,next=>{
     book=next??read(localStorage)
     pageSize=100
     for(const id of ['account','to','category','person','loanAccount','serviceAccount','serviceCategory'])$(id).replaceChildren()
+    tags.reset()
     input('filter').value=''
     $('nav').querySelector('button')!.click()
   }catch(err){book=previous;render();throw err}
 })
+const tags=mountTags(()=>book,commit,()=>{pageSize=100;render()})
 mountReports(()=>book)
 mountProjection(()=>book,reader.temporary)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)

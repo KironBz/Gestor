@@ -176,3 +176,9 @@ El libro v4 admite catalogOrder opcional. smart prioriza favoritos y luego frecu
 Item añade favorite, description, relation, hideHistory y archivedBy opcionales. Se conserva alias de archivos previos. La relación libre es independiente de role. El archivo de un grupo marca con archivedBy solo las hijas que estaban activas. La restauración respeta archivos anteriores. hideHistory cambia el filtro de Actividad sin modificar el cálculo financiero.
 
 La fusión trabaja sobre una copia y la valida antes de confirmar una única revisión. Actualiza referencias de movimientos, partes, suscripciones, cuentas dependientes, resguardos y cuenta principal. Mantiene IDs de movimientos, vínculos de préstamos y ponderaciones históricas. Suma aperturas de cuentas compatibles y amplía el alcance de categorías a Ambos cuando difieren. Una colisión de nombres o una transferencia interna impide confirmar. La vista previa no escribe en almacenamiento.
+
+## Alpha 13.2 · Etiquetas
+
+Los campos son opcionales en el libro v4. tags es una lista ordenada de objetos con id estable, name, emoji, color hexadecimal y archived opcional. Cada movimiento admite tagIds con cero a dos identificadores distintos que deben existir en tags. El validador del libro aplica el límite y las referencias también al importar. Archivar conserva las asignaciones. Cambiar la posición solo reordena tags.
+
+La etiqueta cubre el movimiento completo. Cada concepto económico hereda las referencias de su movimiento y se filtra una sola vez. El cruce exige ambas etiquetas. Las transferencias y el capital devuelto no se contabilizan como gastos. En compras divididas únicamente contribuyen la parte propia y sus cargos aplicables. Las estadísticas incluyen el historial oculto según la política de Alpha 13.1. Las tarjetas de distintas etiquetas pueden compartir movimientos y no son sumables.

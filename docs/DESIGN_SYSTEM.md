@@ -112,3 +112,9 @@ Gráficas conserva el código verde de ingresos y rojo de gastos. Las barras tie
 Las tres vistas comparten buscador, estado y orden. El favorito usa estrella dorada y la cuenta principal conserva su estrella de texto. El modo personalizado habilita arrastre y botones de desplazamiento. Las operaciones se despliegan en cada fila. Archivo y fusión requieren una segunda acción explícita.
 
 La ficha personal muestra seis importes en dos columnas, con resguardos separados del crédito. Los préstamos se despliegan antes del historial completo. El filtro Ocultos está en Actividad y no afecta las estadísticas.
+
+## Alpha 13.2 · Etiquetas
+
+Actividad reúne el catálogo, el filtro y el modo de asignación. En captura las etiquetas se muestran junto al título y las notas para mantener el registro rápido. Cada distintivo combina emoji, nombre y una franja de color. El selector señala las opciones elegidas y muestra el contador sobre dos. Al llegar al máximo se desactivan las demás opciones hasta retirar una selección.
+
+El catálogo muestra las cifras históricas de cada etiqueta. Las gráficas conservan el mes, la cuenta y la categoría al cambiar el filtro de etiqueta. El selector de intersección aparece al elegir la primera etiqueta si hay otras disponibles.

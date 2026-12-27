@@ -3,6 +3,7 @@ import {myFee} from './core/split'
 import {mountAgreement} from './modules/thirdParty'
 import {mountCards} from './modules/cards'
 import {mountProjection} from './modules/projection'
+import {mountReports} from './modules/statistics'
 import {mountCalendar} from './modules/calendar'
 import {mountWorth} from './modules/netWorth'
 import {mountSavings} from './modules/goals'
@@ -194,6 +195,7 @@ const reader=mountReader(()=>book,next=>{
     $('nav').querySelector('button')!.click()
   }catch(err){book=previous;render();throw err}
 })
+mountReports(()=>book)
 mountProjection(()=>book,reader.temporary)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 try{book=read(localStorage);render()}catch{

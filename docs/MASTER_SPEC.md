@@ -19,7 +19,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 09 Balance | Separar patrimonio, efectivo disponible, deuda y fondos de terceros. Conciliar con saldos externos. | Alpha 9 · Balance desglosado, comparación manual por ubicación o saldo directo e historial de revisiones |
 | 10 Calendario | Consultar cortes, pagos, cobros, renovaciones y fechas de metas sin cambiar la fecha contable. | Alpha 10 · Agenda de 30 días, pendientes anteriores, calendario mensual, filtros y enlaces al origen |
 | 11 Proyección | Perfiles con y sin beca, compromisos recurrentes y límite personal configurable. Un presupuesto reservado puede exceder el importe realmente debido. | Alpha 11 · Original, real, recálculo diario y comparación de escenarios independientes | |
-| 12 Estadísticas | Comparar meses y categorías, seis meses de historial, salud financiera explicable y gastos pequeños frente a diferencias sin justificar. | Flujo mensual v2 |
+| 12 Estadísticas | Consultar saldos, transporte, endeudamiento normal y real. Comparar seis meses de actividad. | Alpha 12 · Balance general, filtros por mes, categoría y cuenta, barras, pastel, evolución y observaciones opcionales |
 | 13 Catálogos | Categorías y subcategorías, personas, colores y emojis editables con ID estable. | Altas, edición, archivo, búsqueda, orden e historial por entidad |
 | 14 Configuración | Privacidad, exportación segura, vista previa, migración reversible, sincronización opcional y control de conflictos. | Alpha 5.2 · Importación de prueba v2 y v4, exportación v4, copia local separada |
 | 15 Auditoría | Seguir cambios, conciliaciones y anulaciones. Investigar relaciones ambiguas antes de importar. | Alertas de vínculos, deuda y transferencias |

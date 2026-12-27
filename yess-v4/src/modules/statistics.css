@@ -1,0 +1,42 @@
+#analysisLinks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#analysisLinks button{color:var(--blue);font-size:14px;justify-content:center;padding:0}
+#analysisLinks #forecastHome span:last-child{display:none}
+#analysisLinks #forecastHome:after{content:' ›'}
+#reports{width:min(720px,100%)}
+#reports .fields{min-height:0;overflow-x:hidden}
+#reports h4,#reports h5{margin:5px 0 10px}
+#reports h5{margin-top:18px;font-size:14px;color:var(--blue)}
+#reports .loanLine{flex-wrap:wrap}
+#reports select{min-width:0;max-width:100%}
+#reportTabs button[aria-pressed=true]{background:var(--blue);color:#0d2239;border-radius:10px}
+.reportHero{background:linear-gradient(115deg,#153458,#245079);padding:16px 18px;color:white;border-radius:16px;margin:14px 0}
+.reportHero>strong{font-size:30px;overflow-wrap:anywhere}
+.reportHero em{color:#cfdef4}
+.reportHero .loanLine{border-top:1px solid #ffffff30;padding-top:10px;margin:8px 0 0}
+.reportMetrics,.reportFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.reportMetrics .metric{padding:12px;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere;font-size:18px;background:color-mix(in srgb,var(--blue) 5%,transparent)}
+.metric em{font-size:13px;margin:0 0 5px}
+#reports .plus{color:var(--green)}
+#reports .minus{color:var(--expense)}
+#reportGeneral .loanLine{margin:10px 0}
+#chartDate{margin-top:12px}
+#chartDate button{width:40px;color:var(--blue);font-size:22px}
+#chartDate input{width:auto;min-width:0;flex:1}
+#reports .reportFilters label{margin:0;min-width:0}
+#reports .reportFilters select{width:100%;font-size:14px;padding:9px}
+.monthBars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:16px 0 10px}
+#reports .monthBars button{color:var(--muted);font-size:12px;flex-direction:column;gap:6px;min-width:0}
+.monthBars button span{width:100%;height:116px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line);background:linear-gradient(transparent 49%,var(--line) 50%,transparent 51%)}
+.monthBars i{background:var(--green);width:30%;max-width:21px;border-radius:5px 5px 0 0}
+.monthBars i+i{background:var(--expense)}
+#pieMode{width:auto;font-size:14px;padding:6px}
+.pieBody{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:18px;margin:18px 0 0}
+.pieWheel{aspect-ratio:1;border-radius:50%;max-width:185px;width:100%;margin:auto}
+#reports .piePart{width:100%;text-align:left;justify-content:flex-start;gap:8px;border-bottom:1px solid var(--line);color:inherit;font-size:14px;padding:6px 0;flex-wrap:wrap;overflow-wrap:anywhere}
+.piePart i{width:10px;height:10px;border-radius:50%}
+.piePart strong{margin-left:auto}
+.piePart em{margin:0}
+.expenseLine{width:100%;height:auto}
+#reports table{font-size:14px;width:100%;text-align:right;overflow-wrap:anywhere;table-layout:fixed}
+#reports th:first-child,#reports td:first-child{text-align:left;width:22%}
+@media(max-width:480px){.pieBody{grid-template-columns:1fr;gap:10px}.pieWheel{max-width:150px}#reports .monthBars button{font-size:10px}.reportMetrics .metric{padding:9px;font-size:16px}}

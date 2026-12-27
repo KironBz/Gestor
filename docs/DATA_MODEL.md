@@ -160,3 +160,11 @@ El cálculo parte de los saldos de apertura propios y aplica ingresos, gastos y 
 Los pagos fechados pendientes se consideran al 100 %. Los vencidos se sitúan mañana. Los préstamos por pagar sin fecha no se programan. Los cobros con fecha admiten 100 %, 50 % y 0 %. Los atrasados y sin plazo requieren una fecha hipotética. Las renovaciones futuras con tarjeta pasan a su vencimiento. Las renovaciones anteriores sin confirmar no se descuentan. Los fijos simples se estiman el último día del mes. El límite personal se compara solo con las obligaciones futuras del mes, sin ponderar ni incluir compras al contado.
 
 El histórico de gastos hormiga promedia tres meses completos, incluidos meses sin registros. Incluye gastos simples propios de hasta $50 y excluye transporte, crédito, pagos vinculados, compras divididas, préstamos y revisiones. La cantidad se reparte por día natural, con los centavos restantes al principio. Las cuotas simuladas mensuales usan la misma regla y ajustan el día al fin de mes. Los pagos simulados posteriores al horizonte se informan aparte.
+
+## Alpha 12 · Estadísticas
+
+Los informes se calculan en centavos al abrir la vista. Cada movimiento aporta el importe económico de monthly. Las transferencias, pagos de capital, resguardos y registros en revisión quedan fuera de las gráficas. Los repartos aportan los conceptos propios por separado y los cargos propios de tarjeta entran al comenzar el plan. El filtro de cuenta toma el ID exacto y el de categoría incluye sus hijas.
+
+Pagos mensuales = deuda y crédito pagados + cuotas pendientes del mes + suscripciones de forecast. Las renovaciones cargadas a tarjeta se contabilizan por las cuotas. Se omiten la ponderación personal del límite y las reglas genéricas de proyección. Normal = pagos / ingresos registrados. Real = pagos / (ingresos registrados − transporte fijo). Sin una base positiva se omite el porcentaje. Un importe vacío deja el real sin calcular.
+
+La clave local yess.transport.v12. seguida del ID de la cuenta principal guarda los IDs de transporte. El sufijo .fixed.AAAA-MM identifica el gasto fijo de cada mes. Estas preferencias se comparten entre libros con la misma clave en el navegador y quedan fuera del JSON. No generan movimientos.

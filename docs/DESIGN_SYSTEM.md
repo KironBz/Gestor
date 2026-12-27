@@ -100,3 +100,9 @@ El acceso de Mi día resume el próximo evento y señala pendientes anteriores. 
 ## Alpha 11 · Proyecciones
 
 El informe inicia con el saldo estimado al cierre y su variación frente a la previsión original. La gráfica usa cuatro series posibles y se acompaña de importes textuales. El desglose por mes y día distingue datos reales y previsiones. Los formularios comparten teclado integrado. El editor conserva el horizonte de cada escenario guardado para que la comparación con el original siga siendo válida.
+
+## Alpha 12 · Balance y gráficas
+
+Balance general abre el informe con patrimonio y totales propios. Las cuentas muestran el saldo directo y cada subcuenta aparece una vez. Transporte permite cambiar la selección. El importe fijo para los ratios se edita por separado.
+
+Gráficas conserva el código verde de ingresos y rojo de gastos. Las barras tienen etiquetas accesibles y la línea tiene una tabla de cifras. La leyenda del pastel muestra nombre, importe y porcentaje. Las observaciones se mantienen plegadas.

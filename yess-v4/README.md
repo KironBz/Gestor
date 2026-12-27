@@ -1,8 +1,16 @@
-# YESS 4.0 · Alpha 11
+# YESS 4.0 · Alpha 12
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 12 · Balance y gráficas
+
+En Mi día abre **Balance y gráficas**. El balance reúne los saldos directos, el patrimonio, las deudas y los cobros pendientes. El dinero ajeno se muestra aparte. En **Elegir cuentas de transporte** marca Monedero, Metro, Metro 2 y, cuando exista, Mercado Pago › Transporte. Ese subtotal ya forma parte de tu dinero.
+
+En Endeudamiento escribe cuánto gastarás en transporte este mes de tus ingresos ordinarios. Si lo cubre por completo la beca, escribe 0. Con $1,000 registrados de ingresos, $500 de pagos y $200 de transporte fijo, el normal marca 50 % y el real 62.5 %. Los porcentajes cambian a medida que registras ingresos.
+
+En **Gráficas**, cambia de mes y filtra por categoría o cuenta. Las barras y la línea terminan en el mes elegido. Pulsa una barra para cambiar el periodo o la leyenda del pastel para filtrar. Despliega las cifras, las observaciones y los conceptos para revisar los importes.
 
 ## Alpha 11 · Proyecciones
 
@@ -117,7 +125,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha11.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha12.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

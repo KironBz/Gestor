@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α11</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α12</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> JSON</button></div></header>
 <main class="wrap"><button id="trial" class="outline" hidden></button><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -19,7 +19,7 @@
 <path fill="#e5f6eb" d="M241 115H279V148H241ZM367 115H405V148H367Z"/><path fill="#193456" d="M245 121H258V136H245ZM263 121H278V136H263ZM371 121H384V136H371ZM389 121H404V136H389Z"/>
 <path stroke="#20baaa" stroke-width="5" d="M241 140H279M367 140H405"/></g>
 <path fill="#122a49" d="M15 205L460 135V210Z"/><path d="M129 47l8 4 8-6m17-15 6 4 7-6m207 8 8 4 7-7" fill="none" stroke="#daeaea" stroke-width="2"/></svg></section>
-<button id="worthHome"><span>Balance patrimonial</span><span>Ver desglose ›</span></button><button id="calendarHome"></button><button id="forecastHome"><span>Proyecciones</span><span>Simular ›</span></button><div class="layout"><div>
+<button id="worthHome"><span>Balance patrimonial</span><span>Ver desglose ›</span></button><button id="calendarHome"></button><div id="analysisLinks"><button id="reportsHome">Balance y gráficas ›</button><button id="forecastHome"><span>Proyecciones</span><span>Simular ›</span></button></div><div class="layout"><div>
 <h3>Registro rápido</h3><div class="quick">
 <button id="income"><b>🚇</b><span>Transporte<em>Ingreso</em></span><strong>+$50</strong></button>
 <button id="expense"><b>🚇</b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
@@ -34,7 +34,7 @@
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 11 · Libro local de prueba. No se sincroniza con YESS original.</footer>
+<footer>Alpha 12 · Libro local de prueba. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -97,6 +97,15 @@
 <details id="details"><summary>Título y notas opcionales</summary><label>Título<input maxlength="70" id="title"></label><label>Notas<textarea maxlength="350" id="note"></textarea></label></details>
 </div><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
+<dialog id="reports" aria-labelledby="reportsTitle">
+<div class="top"><h3 id="reportsTitle">Estadísticas</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<div class="roundTabs" id="reportTabs"><button id="generalTab">Balance general</button><button id="chartTab">Gráficas</button></div>
+<div id="reportGeneral"></div>
+<div id="reportCharts" hidden>
+<div class="loanLine" id="chartDate"><button id="earlier" aria-label="Mes previo">‹</button><input type="month" id="reportMonth" aria-label="Mes del informe"><button id="later" aria-label="Mes posterior">›</button></div>
+<div class="reportFilters"><label>Categoría<select id="reportCategory"></select></label><label>Cuenta<select id="reportAccount"></select></label></div>
+<div id="graphs"></div></div></div></dialog>
 <dialog id="forecast" aria-labelledby="forecastTitle">
 <div class="top"><h3 id="forecastTitle">Proyecciones</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div id="simBar"><select id="scenario" aria-label="Escenario"></select><button id="addSim" class="primary">+ Nuevo</button></div>

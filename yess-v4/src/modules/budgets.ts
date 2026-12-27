@@ -2,6 +2,7 @@ import {$,input,pesos,safe} from '../components/ui'
 import {amount,enabled,find,own,path,today,type Book,type Item} from '../core/ledger'
 import {budget,configure,createBag,monday,pockets,shift,status,summary,type Plan} from '../core/budgets'
 import {monthly,policy} from '../core/loans'
+import {mountRounds} from './rounds'
 import './budgets.css'
 
 const fmt=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})
@@ -20,7 +21,9 @@ export function mountBudgets(get:()=>Book,commit:(b:Book)=>void,entry:(from:stri
     draw()
     panel.querySelector('.fields')!.scrollTop=0
   }
-  $('budgetHome').onclick=$('thisWeek').onclick=()=>open(today())
+  const rounds=mountRounds(get,commit,form)
+  $('budgetHome').onclick=()=>{rounds.reset();open(today())}
+  $('thisWeek').onclick=()=>open(today())
   $('weekBack').onclick=()=>open(shift(date,-7))
   $('weekForward').onclick=()=>open(shift(date,7))
   $('addBudget').onclick=()=>edit()
@@ -83,6 +86,7 @@ export function mountBudgets(get:()=>Book,commit:(b:Book)=>void,entry:(from:stri
     const margin=weekly-Math.max(0,allocated)
     $('budgetHome').innerHTML='<span>Presupuestos y sobres</span><span>'+pesos(summary(b,all,today(),start,end).held)+' guardados ›</span>'
     if(!panel.open)return
+    rounds.draw()
     $('weekLabel').textContent=fmt(start)+' – '+fmt(end)+' · '+end.slice(0,4)
     $('thisWeek').hidden=d===today()
     const reference=start>today()?start:end<today()?end:today()

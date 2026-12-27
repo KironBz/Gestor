@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α7</span>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α7.1</span>
 <button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 <button id="review"><i data-lucide="file-search"></i> JSON</button></div></header>
 <main class="wrap"><button id="trial" class="outline" hidden></button><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -34,7 +34,7 @@
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 7 · Libro local de prueba. No se sincroniza con YESS original.</footer>
+<footer>Alpha 7.1 · Libro local de prueba. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -99,10 +99,13 @@
 <div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
 <dialog id="budgets" aria-labelledby="budgetHeading">
 <div class="top"><h3 id="budgetHeading">Presupuestos y sobres</h3><button data-close aria-label="Cerrar">✕</button></div>
-<div class="fields"><div class="loanLine"><button id="weekBack" aria-label="Semana anterior">‹</button><strong id="weekLabel"></strong><button id="weekForward" aria-label="Semana siguiente">›</button></div>
+<div class="fields">
+<div class="roundTabs"><button id="showRounds" aria-pressed="true">Mi reparto</button><button id="showPockets" aria-pressed="false">Sobres y saldos</button></div>
+<div id="roundPanel"></div>
+<div id="pocketPanel" hidden><div class="loanLine"><button id="weekBack" aria-label="Semana anterior">‹</button><strong id="weekLabel"></strong><button id="weekForward" aria-label="Semana siguiente">›</button></div>
 <div id="budgetTotals"></div>
 <div class="budgetOps"><button class="primary" id="addBudget">+ Presupuesto</button><button id="editWeekly">Tope semanal</button><button id="thisWeek">Hoy</button></div>
-<div id="budgetList"></div></div></dialog>
+<div id="budgetList"></div></div></div></dialog>
 <dialog id="budgetDialog" aria-labelledby="budgetTitle"><form id="budgetForm" novalidate>
 <div class="top"><h3 id="budgetTitle"></h3><button data-close type="button" aria-label="Cerrar">✕</button></div>
 <div class="fields" id="budgetFields"></div>

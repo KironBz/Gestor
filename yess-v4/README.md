@@ -1,12 +1,20 @@
-# YESS 4.0 · Alpha 7
+# YESS 4.0 · Alpha 7.1
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
 
+## Alpha 7.1 · Mi reparto
+
+1. Abre Mi día → Presupuestos y sobres → Mi reparto → Crear plantilla. Ajusta el ejemplo de $250 a tus prioridades. Usa ↑ para subir un destino o × para quitarlo.
+2. Elige R1, R2, R3 o R4. Cada ronda es independiente. Toca el cuadro para completar la meta. Para registrar avances parciales toca el importe y elige sumar, cambiar el total o retirar.
+3. Desmarcar devuelve todo el importe al reparto. Para reasignarlo, toca el importe de otro destino y suma lo que corresponda. Se permite superar un objetivo individual dentro del total de la ronda. Al gastar dinero ya reunido puedes mantener la marca.
+4. Despliega Mes para consultar los acumulados. Al cambiar de mes se propone la plantilla de la última ronda guardada con avances en cero. Ajusta las deudas en R1 antes de empezar. Si cambian a mitad de mes, editar desde R3 modifica R3 y R4. Los importes anteriores se conservan.
+5. El seguimiento es manual. Para mover dinero entre apartados abre Sobres y saldos. Los movimientos bancarios y los pagos no modifican las marcas.
+
 ## Alpha 7 · Presupuestos y sobres
 
-1. En Mi día → Presupuestos y sobres define el tope de lunes a domingo. La propuesta inicial de $250 admite cambiar a $200. El importe es una guía global editable. El límite mensual de compromisos se configura por separado.
+1. En Mi día → Presupuestos y sobres → Sobres y saldos define el tope de lunes a domingo. La propuesta inicial de $250 admite cambiar a $200. El importe es una guía global editable. El límite mensual de compromisos se configura por separado.
 2. Pulsa + Presupuesto y selecciona Sobre 120. Captura $500 y deja las cuatro semanas sugeridas. Con el sobre vacío corresponde apartar $125 por semana. Puedes elegir otras fechas o crear un sobre en varias cuentas. Los nuevos apartados comienzan en cero.
 3. Elige Efectivo › Sobre físico, toca Apartar y ajusta el importe a $75. Repite con Mercado Pago › Deudas por $50. Quedan $125 por repartir de la semana. El patrimonio se conserva. El saldo disponible disminuye $125.
 4. Gasta $25 desde el sobre. Quedan $100 guardados, $25 utilizados y $375 por cubrir en el ciclo. Liberar dinero lo devuelve a una cuenta disponible. Para pagar un préstamo, tarjeta o suscripción usa su formulario y elige el apartado como origen.
@@ -74,7 +82,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha7.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha7.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

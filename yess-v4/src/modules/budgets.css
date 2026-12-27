@@ -10,3 +10,20 @@
 #weekLabel{font-size:15px;text-align:center}
 #weekBack,#weekForward{min-width:40px;font-size:22px}
 #budgetList>details button{display:block;text-align:left;overflow-wrap:anywhere}
+.roundTabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.roundTabs button{flex:1;font-size:14px;min-width:0;padding:5px}
+#budgets .roundTabs [aria-pressed=true],#budgets .goalCheck[aria-checked=true]{background:var(--blue);color:#0d2239;border-radius:10px}
+#roundPanel>.loanLine strong{text-transform:capitalize}
+#roundPanel .loanLine{flex-wrap:wrap}
+#roundPanel .roundBox{padding:14px}
+.roundLine{display:flex;gap:9px;align-items:center;border-top:1px solid var(--line)}
+#roundGoals{margin-top:14px}
+#budgets .goalCheck{width:35px;min-height:35px;border:1px solid var(--blue);border-radius:10px;padding:0}
+#budgets .goalEdit{flex:1;min-width:0;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;padding:12px 0;overflow-wrap:anywhere}
+.goalEdit strong{color:var(--blue);text-align:right}
+.goalEdit span,.goalEdit strong{min-width:0}
+#budgets .goalEdit em{margin:3px 0 0}
+.roundEdit{display:grid;align-items:center;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 30px 30px;gap:4px;margin-bottom:8px}
+.roundEdit input,.roundEdit button{margin:0;min-width:0;padding:6px;font-size:15px}
+#goalSum{display:block;margin-top:8px}
+#roundAlert{color:var(--expense)}

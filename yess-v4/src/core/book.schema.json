@@ -661,6 +661,52 @@
           }
         }
       }
+    },
+    "cycles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "month",
+          "rounds"
+        ],
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "target",
+                  "saved"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999999999999
+                  },
+                  "saved": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999999999999
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "required": [

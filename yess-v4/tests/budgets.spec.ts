@@ -6,6 +6,7 @@ for(const width of [320,1366])test('sobre compartido y teclado a '+width,async({
   const list=page.locator('#budgetList')
   const action=(name:string)=>list.getByRole('button',{name,exact:true}).click()
   await click('budgetHome')
+  await click('showPockets')
   await click('addBudget')
   if(width===320){
     await click('planAmount')
@@ -31,6 +32,7 @@ for(const width of [320,1366])test('sobre compartido y teclado a '+width,async({
   await click('save')
   await page.reload()
   await click('budgetHome')
+  await click('showPockets')
   await expect(list).toContainText('$75.00')
   await expect(list).toContainText('$300.00')
   await expect(page.locator('#budgetTotals')).toContainText('$25.00')
@@ -42,6 +44,7 @@ test('nuevo sobre en dos cuentas y cambio de tope',async({page})=>{
   await page.goto('/')
   const click=(id:string)=>page.locator('#'+id).click()
   await click('budgetHome')
+  await click('showPockets')
   await click('editWeekly')
   await page.fill('#planAmount','200')
   await click('saveBudget')

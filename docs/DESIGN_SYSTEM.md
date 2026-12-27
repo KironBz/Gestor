@@ -76,3 +76,7 @@ El acceso de Mi día indica lo pendiente en el mes actual. El panel muestra pend
 ## Alpha 7 · Presupuestos y sobres
 
 Mi día muestra el saldo conjunto guardado. El panel separa el margen semanal de la cobertura de cada ciclo. Las flechas recorren semanas de lunes a domingo. La ficha agrupa por finalidad, muestra el saldo por ubicación y permite desplegar las aportaciones. Apartar, Liberar y Gastar reutilizan el formulario diario con la ubicación seleccionada. Los objetivos y el tope comparten el teclado integrado. Los movimientos se confirman individualmente.
+
+## Alpha 7.1 · Mi reparto
+
+El panel de presupuestos abre la lista de reparto. La segunda pestaña conserva la gestión de saldos de los sobres. El selector R1–R4 no depende del calendario semanal. La casilla completa o libera la asignación y el importe abre el formulario de progreso. El resumen mensual se despliega bajo la lista.

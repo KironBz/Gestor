@@ -109,7 +109,7 @@ Cada gasto confirmado lleva `renewal` con `service` y `period` (AAAA-MM). La par
 
 La previsión de débito se sustituye por el gasto real en el mes del movimiento. En crédito se prevé al vencimiento y, al confirmar, el calendario bancario toma el relevo. El resumen de Suscripciones agrupa por periodo del servicio. La comprobación preventiva o restrictiva al crear y editar contempla el primer año de cada vigencia y los meses conocidos de compromisos. Los cargos efectivos se pueden registrar aunque excedan el límite. El historial se conserva dentro del libro local.
 
-## Alpha 7
+## Alpha 7 · Histórico de planes anteriores a 7.2
 
 El objeto opcional `budget` del libro v4 contiene `weekly` en centavos (25 000 por defecto) y `plans`. Cada plan guarda `id`, `bag` (nombre del sobre), `accounts` (identificadores de los apartados propios reservados), `target` en centavos y fechas locales inclusivas `start` y `end`. Se permiten hasta 366 días y se rechazan ciclos superpuestos en el mismo sobre. La vinculación de cuentas se fija al crear el ciclo. El libro conserva los registros al borrar el plan.
 
@@ -122,3 +122,7 @@ El faltante equivale al objetivo menos el saldo reservado y lo utilizado durante
 El campo opcional `cycles` contiene un registro por mes guardado (`month` en AAAA-MM). Cada `rounds` contiene cuatro listas independientes con destinos ordenados por prioridad. Cada destino guarda `name`, `target` y `saved` en centavos para los importes. El estado completo se deriva de `saved >= target`. El total de avances no puede superar la suma de objetivos de la ronda.
 
 Al consultar un mes sin registrar se propone la R4 del último mes anterior guardado, con avances a cero. Confirmar o modificar crea una copia independiente. Editar desde una ronda conserva los avances por nombre desde esa ronda hasta R4 y protege los destinos con avances frente a borrado o cambio de nombre. Las marcas carecen de efectos contables. El dinero que queda en los apartados sigue en el libro al cambiar de mes.
+
+## Alpha 7.2 · Agrupación de saldos
+
+El nombre en Item.envelope identifica el grupo actual. El saldo es la suma de los saldos directos de los apartados propios reservados activos de ese grupo. Renombrar o desagrupar modifica la etiqueta. Se conservan movimientos, reservas y avances de cycles. Se conserva el campo budget de libros anteriores en las exportaciones sin usar sus planes ni su tope en la interfaz. Los planes históricos pueden mantener el nombre anterior después de reagrupar.

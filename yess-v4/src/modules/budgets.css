@@ -1,15 +1,19 @@
 #budgetHome{margin-top:12px;gap:6px;flex-wrap:wrap}
 #budgets{width:min(520px,100%)}
 #budgets .fields{min-height:0;overflow-x:hidden}
-#budgetTotals .loanLine:first-child{font-size:20px}
-#budgetTotals .loanLine:first-child strong,#budgets button:not(.primary),#removePlan{color:var(--blue)}
-.budgetOps{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.budgetOps button{font-size:14px;padding:6px 10px}
-#budgetList .budgetOps{margin-top:12px}
-#budgetList select{max-width:100%}
-#weekLabel{font-size:15px;text-align:center}
-#weekBack,#weekForward{min-width:40px;font-size:22px}
-#budgetList>details button{display:block;text-align:left;overflow-wrap:anywhere}
+#budgets button:not(.primary),#unlinkBag{color:var(--blue)}
+#pocketPanel{padding-top:12px}
+#pocketPanel>.loanLine,.bagHeader{flex-wrap:wrap}
+#budgetTotals{font-size:18px}
+.bagHeader strong{font-size:19px}
+#budgetList summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 0;border-top:1px solid var(--line)}
+#budgetList summary span{min-width:0;overflow-wrap:anywhere}
+#budgetList summary strong{color:var(--ink,inherit)}
+#budgetList summary strong:after{content:' ›';color:var(--blue)}
+#budgetList details[open] summary strong:after{content:' ⌄'}
+.budgetOps{display:flex;gap:4px;flex-wrap:wrap}
+.budgetOps button{font-size:14px;padding:6px 9px}
+#budgetFields .bagChoices{padding-top:14px;overflow-wrap:anywhere}
 .roundTabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--blue) 9%,transparent)}
 .roundTabs button{flex:1;font-size:14px;min-width:0;padding:5px}
 #budgets .roundTabs [aria-pressed=true],#budgets .goalCheck[aria-checked=true]{background:var(--blue);color:#0d2239;border-radius:10px}

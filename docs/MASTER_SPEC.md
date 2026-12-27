@@ -14,7 +14,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 04 Préstamos | Diferenciar recibir y prestar. Admitir plazo, total pactado, abonos parciales y resumen por persona. Conservar vínculo al editar. | Alpha 5.1 · Condonaciones, cobros vinculados, alta, pagos, compensación y reversión. Edición de condiciones pendiente |
 | 05 Tarjetas | Ficha visual, límite, corte, vencimiento, compra, MSI y liquidación. Cargar el gasto una sola vez. | Alpha 5.3 · Edición de repartos, compras divididas y para terceros, ponderación, ciclos estimados, compras, diferimiento, pagos y cashback manual |
 | 06 Suscripciones | Vigencia, importe, renovación, beneficios incluidos y responsable por periodo. Una recuperación de tercero debe conservar su vínculo. | Alpha 6 · Renovación manual, omisiones, versión por vigencia, beneficios, cargos vinculados, recuperación y conversión de fijos |
-| 07 Presupuestos | Unificar sobres físicos y digitales por finalidad. Desglosar asignado, reservado, utilizado y faltante por semana y ciclo. | Alpha 7.1 · Plantilla mensual, cuatro rondas de reparto, avance parcial y reasignación manual. Ciclos por sobre, tope semanal, remanentes, consumo y aportación sugerida. Vencimiento y objetivo manuales |
+| 07 Presupuestos | Mi reparto lleva el seguimiento manual de cuatro rondas independientes por mes. Los sobres agrupan apartados y suman su saldo. | Alpha 7.2 · Casillas, avances parciales y reasignación. Agrupación, edición y desglose por ubicación |
 | 08 Metas | Prioridad flexible, progreso por etapas, aportaciones y archivo reversible. | Pendiente |
 | 09 Balance | Separar patrimonio, efectivo disponible, deuda y fondos de terceros. Conciliar con saldos externos. | Conciliación de saldos directos al convertir desde v2 |
 | 10 Estadísticas | Comparar meses y categorías, seis meses de historial, salud financiera explicable y gastos pequeños frente a diferencias sin justificar. | Flujo mensual v2 |
@@ -28,7 +28,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 
 1. **Validación diaria.** Probar captura móvil, importes, historial y recuperación al reabrir. [Recorrido](../yess-v4/README.md).
 2. **Integridad histórica.** Resolver incidencias de la [auditoría](auditoria.md) que afecten al lector. Incorporar catálogos, préstamos, comprobación de saldos y migración reversible antes de abrir el libro real.
-3. **Planificación.** Integrar tarjetas y suscripciones con obligaciones y sobres. Calcular el apartado semanal repartiendo el faltante entre las fechas de aportación previas al vencimiento. Tratar vencidos por separado y asignar centavos sobrantes de forma explícita. Una previsión nunca crea un asiento.
+3. **Planificación.** Integrar tarjetas y suscripciones con obligaciones y sobres. Conservar la independencia entre la lista de reparto y los saldos de los sobres. Una previsión nunca crea un asiento.
 4. **Publicación.** Probar copia y restauración, bloqueo ante conflictos, actualización sin conexión, accesibilidad y apertura desde HBL. Validar en Pruebas antes de promover a main.
 
 ## Condiciones de continuidad

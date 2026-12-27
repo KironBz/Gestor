@@ -1,6 +1,6 @@
 # YESS · Gestor de finanzas personales
 
-**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). La [Alpha 7.1](yess-v4/README.md) permite registrar cuatro rondas independientes por mes, distribuir un tope semanal entre sobres físicos y digitales, gestionar suscripciones con beneficios y cobros a terceros, importar JSON en una copia separada, dividir compras, corregir repartos y probar compras para terceros, tarjetas de crédito, préstamos, compromisos mensuales, cuentas, subcuentas, personas, categorías y captura diaria en un libro de prueba.
+**YESS 4.0 en desarrollo** · [Decisión de migración a TypeScript y plan de trabajo](docs/arquitectura-v4.md). La [Alpha 7.2](yess-v4/README.md) permite registrar cuatro rondas independientes por mes, agrupar subcuentas en sobres para consultar sus saldos, gestionar suscripciones con beneficios y cobros a terceros, importar JSON en una copia separada, dividir compras, corregir repartos y probar compras para terceros, tarjetas de crédito, préstamos, compromisos mensuales, cuentas, subcuentas, personas, categorías y captura diaria en un libro de prueba.
 
 - [Guía de migración v2 a v4](docs/YESS-Migracion-v4.md)
 - [Instalación y recorrido de prueba](yess-v4/README.md)

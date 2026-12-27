@@ -2,7 +2,6 @@ import {$,input,pesos,safe} from '../components/ui'
 import {amount,today,type Book} from '../core/ledger'
 import {month,moveMonth} from '../core/subscriptions'
 import {cycle,mark,template,total,type Goal} from '../core/rounds'
-import {budget} from '../core/budgets'
 
 const example:Goal[]=[
   {name:'Gasto libre',target:5000,saved:0},{name:'Ahorro',target:3000,saved:0},
@@ -44,8 +43,8 @@ export function mountRounds(get:()=>Book,commit:(b:Book)=>void,form:Form){
     const list=$('roundRows')
     function sum(){
       try{
-        const n=total(read(),'target'),limit=budget(b).weekly
-        $('goalSum').textContent=pesos(n)+' por ronda'+(n>limit?' · supera el tope semanal por '+pesos(n-limit):'')
+        const n=total(read(),'target')
+        $('goalSum').textContent=pesos(n)+' por ronda'
       }catch{$('goalSum').textContent='Completa los importes.'}
     }
     function add(g?:Goal){

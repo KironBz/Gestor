@@ -73,10 +73,14 @@ El detalle de una compra dividida permite corregir el reparto. La cabecera recue
 
 El acceso de Mi día indica lo pendiente en el mes actual. El panel muestra pendiente y registrado por separado. Cada ficha identifica categoría, servicio, cuenta, fecha, frecuencia y beneficios. Las acciones siguen el estado del periodo. El formulario utiliza los selectores jerárquicos y el teclado numérico compartido. Los cambios al confirmar un gasto solo afectan a esa renovación.
 
-## Alpha 7 · Presupuestos y sobres
+## Alpha 7 · Vista histórica sustituida en 7.2
 
 Mi día muestra el saldo conjunto guardado. El panel separa el margen semanal de la cobertura de cada ciclo. Las flechas recorren semanas de lunes a domingo. La ficha agrupa por finalidad, muestra el saldo por ubicación y permite desplegar las aportaciones. Apartar, Liberar y Gastar reutilizan el formulario diario con la ubicación seleccionada. Los objetivos y el tope comparten el teclado integrado. Los movimientos se confirman individualmente.
 
 ## Alpha 7.1 · Mi reparto
 
 El panel de presupuestos abre la lista de reparto. La segunda pestaña conserva la gestión de saldos de los sobres. El selector R1–R4 no depende del calendario semanal. La casilla completa o libera la asignación y el importe abre el formulario de progreso. El resumen mensual se despliega bajo la lista.
+
+## Alpha 7.2 · Sobres y saldos
+
+La ficha muestra el nombre, total y ubicaciones. Al desplegar una ubicación se ofrecen Apartar, Liberar y Gastar. El usuario elige la subcuenta antes de abrir el movimiento. La planificación queda en Mi reparto.

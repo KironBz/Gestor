@@ -1,6 +1,6 @@
 import {test,expect} from 'vitest'
 import {demo,balances,update,type Book} from '../src/core/ledger'
-import {configure,createBag,shift,status,summary,type Plan} from '../src/core/budgets'
+import {groupAccounts,configure,createBag,shift,status,summary,type Plan} from '../src/core/budgets'
 import {native} from '../src/core/importer'
 const start='2026-12-07'
 const p:Plan={id:'p',bag:'Sobre 120',target:50000,start,end:shift(start,27),accounts:['cashbag','debt']}
@@ -54,4 +54,18 @@ test('reservas en dos lugares y traslado entre sobres',()=>{
   const all=a.items.filter(x=>x.envelope)
   expect(summary(a,all,start,start,p.end)).toMatchObject({weekAdded:2000,held:2000,used:0})
   expect(status(a,p,start).held).toBe(1000)
+})
+test('agrupar y desagrupar conserva los saldos, los movimientos y los planes anteriores',()=>{
+  const b=move(book(),'mp',3000,'debt')
+  const renamed=groupAccounts(b,p.bag,'Servicios',[],p.accounts)
+  const detached=groupAccounts(renamed,'Servicios','',[],[])
+  for(const x of [renamed,detached]){
+    const restored=native(JSON.parse(JSON.stringify(x)))
+    expect(restored.budget).toEqual(b.budget)
+    expect(restored.entries).toEqual(b.entries)
+    expect(balances(restored).balance).toEqual(balances(b).balance)
+    expect(balances(restored).available).toBe(balances(b).available)
+  }
+  expect(()=>groupAccounts(b,undefined,'Ajeno',[],['held'])).toThrow()
+  expect(()=>groupAccounts(b,undefined,'Duplicado',[],['debt'])).toThrow()
 })

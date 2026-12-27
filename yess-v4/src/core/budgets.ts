@@ -1,5 +1,6 @@
 import {enabled,find,own,validate,type Book,type Item} from './ledger'
 
+// Compatibilidad de lectura con los planes de Alpha 7. La agrupación actual vive en Item.envelope.
 export type Plan={id:string,bag:string,start:string,end:string,target:number,accounts:string[]}
 export type Budget={weekly:number,plans:Plan[]}
 export const budget=(b:Book):Budget=>b.budget??{weekly:25000,plans:[]}
@@ -21,8 +22,8 @@ export function validateBudget(b:Book){
     seen.add(p.id)
     if(!p.accounts.length||new Set(p.accounts).size!==p.accounts.length||p.accounts.some(id=>{
       const a=find(b,id)
-      return a.type!=='account'||!a.reserved||!own(a)||a.envelope!==p.bag
-    }))throw Error('Conserva los apartados vinculados al presupuesto o elimina primero el plan.')
+      return a.type!=='account'||!own(a)
+    }))throw Error('Referencia de cuenta inválida en un presupuesto anterior.')
     if(plans.some(q=>q!==p&&p.start<=q.end&&q.start<=p.end&&(p.bag===q.bag||p.accounts.some(id=>q.accounts.includes(id)))))
       throw Error('Este sobre ya tiene un presupuesto en esas fechas.')
   }
@@ -96,4 +97,12 @@ export function status(b:Book,p:Plan,date:string){
     return {day,cents}
   })
   return {...stats,missing,over,schedule,suggested:date>=p.start?schedule[0]?.cents??0:0}
+}
+
+// Cambiar el grupo nunca modifica el saldo ni el estado de reserva.
+export function groupAccounts(b:Book,previous:string|undefined,name:string,parents:string[],members:string[]){
+  const source=previous?{...b,items:b.items.map(x=>x.envelope===previous?{...x,envelope:undefined}:x)}:b
+  if(members.some(id=>!pockets(source).some(a=>a.id===id&&!a.envelope)))throw Error('Elige apartados reservados sin otro sobre.')
+  const next=previous&&!name&&!parents.length&&!members.length?source:createBag(source,name,parents,members)
+  return validate({...next,revision:b.revision+1})
 }

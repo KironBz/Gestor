@@ -1,0 +1,32 @@
+#forecastHome{width:100%;justify-content:space-between;color:var(--blue);padding:0 12px}
+#forecast,#simDialog{width:min(555px,100%)}
+#forecast .fields{min-height:0;overflow-x:hidden}
+#simBar{display:flex;align-items:center;gap:8px}
+#simBar select{margin:0;min-width:0;flex:1}
+#simReport .budgetOps button,#simFields .budgetOps button{color:var(--blue)}
+#simReport .loanLine{flex-wrap:wrap}
+.simHero{padding:15px 18px;border-radius:16px;background:linear-gradient(120deg,#16304f,#254f79);color:white}
+.simHero em{color:#c6dcf4}
+.simHero strong{font-size:28px;display:block;overflow-wrap:anywhere}
+#simReport svg{width:100%;height:auto}
+.simLegend{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;margin-top:12px}
+.simLegend span:first-child{color:#c98836}
+.simLegend span:nth-child(2){color:var(--green)}
+.simLegend span:nth-child(3){color:var(--blue)}
+.simLegend span:nth-child(4){color:#b477d5}
+.simMonth,.simDays details{border-bottom:1px solid var(--line);padding:8px 0}
+.simMonth summary{display:block;color:var(--blue)}
+.simMonth summary span:before{content:'› ';font-weight:bold}
+.simMonth[open]>summary span:before,.simDays details[open] summary span:before{content:'⌄ '}
+.simMonth>summary span{text-transform:capitalize}
+.simDays{font-size:14px;padding-left:8px}
+#simReport .simWarn{color:var(--expense);font-weight:600}
+.simPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.simPair label,#simFields input,#simFields select{min-width:0;max-width:100%}
+#simWeek{display:flex;gap:4px;margin:14px 0 4px}
+#simWeek button{flex:1;min-height:36px;border-radius:10px;background:var(--line)}
+#simWeek [aria-pressed=true]{background:var(--blue);color:#0d2239}
+#simCalc{padding:12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 9%,transparent);font-weight:600}
+#simFields h4{margin:18px 0 6px}
+#simOps button{min-width:35px;font-size:22px}
+@media(max-width:390px){.simPair{grid-template-columns:1fr;gap:0}}

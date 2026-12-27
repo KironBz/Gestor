@@ -1,8 +1,19 @@
-# YESS 4.0 · Alpha 10
+# YESS 4.0 · Alpha 11
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+
+## Alpha 11 · Proyecciones
+
+1. Desde Mi día abre Proyecciones → + Nuevo. Elige el primer mes y una duración de uno, seis o doce meses. El semestre inicial propone $50 de lunes a viernes durante 16 semanas. Ajusta el inicio de clases y pulsa 16 semanas para recalcular el último día.
+2. Usa transporte diario de $0 con beca o escribe el importe que pagas. Elige los días hábiles. Para excluir festivos o faltas añade Vacaciones con el mismo inicio y fin. Un cambio de ingreso reemplaza la cantidad diaria desde su fecha.
+3. Elige qué proporción esperas recuperar. Para incluir préstamos sin fecha y cobros vencidos indica una fecha hipotética futura. Los gastos hormiga se prorratean por día, con importe manual o promedio de los tres meses completos anteriores.
+4. Añade compras, préstamos recibidos o suscripciones. Una compra puede tomar el precio de una meta. Para pagos a meses revisa el primer vencimiento, número de cuotas e importe total si hay intereses. Guarda el escenario para congelar la primera línea de saldos.
+5. Abre el desglose mensual y después un día para ver los flujos. Editar conserva la línea original y las fechas del periodo. Duplicar permite cambiar el intervalo o probar otras decisiones. Compara planes del mismo intervalo o el efecto de recibir todo, la mitad o nada.
+6. El saldo es el dinero propio, incluidas reservas. El pasado y hoy usan movimientos registrados. La simulación empieza mañana. Los días anteriores al primer guardado se conocen como datos reales, sin reconstruir previsiones que nunca se guardaron.
+
+Los escenarios quedan en el navegador, separados del JSON. Las copias importadas comparten una lista de escenarios que se recalculan con la copia abierta. Ningún supuesto genera asientos, confirmaciones o sincronización. Si un supuesto se empieza a registrar de verdad, quítalo del escenario para evitar duplicar cuotas futuras.
 
 ## Alpha 10 · Calendario financiero
 
@@ -106,7 +117,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha10.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha11.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

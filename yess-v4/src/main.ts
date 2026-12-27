@@ -2,6 +2,7 @@ import {mountSplit} from './modules/split'
 import {myFee} from './core/split'
 import {mountAgreement} from './modules/thirdParty'
 import {mountCards} from './modules/cards'
+import {mountProjection} from './modules/projection'
 import {mountCalendar} from './modules/calendar'
 import {mountWorth} from './modules/netWorth'
 import {mountSavings} from './modules/goals'
@@ -193,6 +194,7 @@ const reader=mountReader(()=>book,next=>{
     $('nav').querySelector('button')!.click()
   }catch(err){book=previous;render();throw err}
 })
+mountProjection(()=>book,reader.temporary)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 try{book=read(localStorage);render()}catch{
   document.querySelector('main')!.textContent='No se pudo abrir el libro de prueba. Verifica el almacenamiento local. La copia original sigue intacta.'

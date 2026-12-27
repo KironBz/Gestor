@@ -18,7 +18,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 08 Metas | Deseos y hasta cinco metas activas con prioridad numérica. | Alpha 8 · Compra, ahorro, emergencia, aportaciones, historial, estimación y archivo reversible |
 | 09 Balance | Separar patrimonio, efectivo disponible, deuda y fondos de terceros. Conciliar con saldos externos. | Alpha 9 · Balance desglosado, comparación manual por ubicación o saldo directo e historial de revisiones |
 | 10 Calendario | Consultar cortes, pagos, cobros, renovaciones y fechas de metas sin cambiar la fecha contable. | Alpha 10 · Agenda de 30 días, pendientes anteriores, calendario mensual, filtros y enlaces al origen |
-| 11 Proyección | Perfiles con y sin beca, compromisos recurrentes y límite personal configurable. Un presupuesto reservado puede exceder el importe realmente debido. | Pendiente |
+| 11 Proyección | Perfiles con y sin beca, compromisos recurrentes y límite personal configurable. Un presupuesto reservado puede exceder el importe realmente debido. | Alpha 11 · Original, real, recálculo diario y comparación de escenarios independientes | |
 | 12 Estadísticas | Comparar meses y categorías, seis meses de historial, salud financiera explicable y gastos pequeños frente a diferencias sin justificar. | Flujo mensual v2 |
 | 13 Catálogos | Categorías y subcategorías, personas, colores y emojis editables con ID estable. | Altas, edición, archivo, búsqueda, orden e historial por entidad |
 | 14 Configuración | Privacidad, exportación segura, vista previa, migración reversible, sincronización opcional y control de conflictos. | Alpha 5.2 · Importación de prueba v2 y v4, exportación v4, copia local separada |

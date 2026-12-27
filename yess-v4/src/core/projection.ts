@@ -1,0 +1,132 @@
+import {find,own,type Book} from './ledger'
+import {shift} from './budgets'
+import {month,moveMonth} from './subscriptions'
+import {onDay,installments} from './cards'
+import {owed,progress} from './loans'
+import {calendar} from './calendar'
+
+export const kinds=['Compra de contado','Compra a meses','Préstamo recibido','Suscripción','Vacaciones','Cambio de ingreso'] as const
+export type WhatIf={kind:typeof kinds[number],name:string,date:string,end:string,cents:number,count:number,final:number,first:string}
+export type Plan={name:string,start:string,months:number,daily:number,travel:number,weekdays:number[],begin:string,end:string,
+  rate:number,collection:string,small:number,useHistory:boolean,limit:number,changes:WhatIf[]}
+export type Scenario={id:string,created:string,plan:Plan,original:number[]}
+type Flow={label:string,cents:number,kind:'real'|'income'|'collection'|'expense'|'commit'}
+export type Day={date:string,close:number,flows:Flow[]}
+export const last=(p:Plan)=>onDay(p.start,31,p.months-1)
+const part=(total:number,count:number,index:number)=>Math.floor(total/count)+(index<total%count?1:0)
+export function historic(b:Book,now:string){
+  const first=moveMonth(now,-3)
+  const items=b.entries.filter(e=>month(e.date)>=first&&month(e.date)<month(now)&&e.account&&e.kind==='Gasto'&&
+    !e.loan&&!e.terms&&!e.parts&&!e.claim&&!e.renewal&&!e.review&&e.cents<=5000&&own(find(b,e.account))&&
+    find(b,e.category).name.toLowerCase()!=='transporte')
+  return Math.round(items.reduce((n,x)=>n+x.cents,0)/3)
+}
+export function school(p:Plan,date:string){
+  if(date<p.begin||date>p.end||!p.weekdays.includes(new Date(date+'T12:00:00Z').getUTCDay()))return
+  let income=p.daily,latest=''
+  for(const c of p.changes){
+    if(date<c.date)continue
+    if(c.kind==='Vacaciones'&&date<=c.end)return
+    if(c.kind==='Cambio de ingreso'&&c.date>=latest){income=c.cents;latest=c.date}
+  }
+  return income
+}
+export function schoolTotal(p:Plan){
+  let days=0,gross=0
+  for(let date=p.begin;date<=p.end;date=shift(date,1)){
+    const income=school(p,date)
+    if(income!==undefined){days++;gross+=income}
+  }
+  return {days,gross,net:gross-days*p.travel}
+}
+export function project(b:Book,p:Plan,now:string,rate=p.rate){
+  const start=p.start+'-01',end=last(p),tomorrow=shift(now,1)
+  const flows=new Map<string,Flow[]>()
+  let opening=b.items.filter(a=>a.type==='account'&&own(a)).reduce((n,a)=>n+a.initial!,0)
+  const add=(date:string,label:string,cents:number,kind:Flow['kind'])=>{
+    if(!cents||date>end||kind!=='real'&&date<=now)return
+    if(date<start){opening+=cents;return}
+    const list=flows.get(date)??[]
+    list.push({label,cents,kind})
+    flows.set(date,list)
+  }
+  for(const e of b.entries){
+    if(!e.account||e.date>now)continue
+    const source=own(find(b,e.account)),dest=e.to&&own(find(b,e.to))
+    const delta=(source?(e.kind==='Ingreso'?e.cents:-e.cents):0)+(dest?e.cents:0)
+    add(e.date,e.title||(e.to?'Pago de tarjeta':e.loan?'Préstamo':find(b,e.category).name),delta,'real')
+  }
+  let undated=0,overdue=0,beyond=0
+  const collect=(date:string,name:string,n:number)=>add(date,name,Math.round(n*rate/100),'collection')
+  if(end>now){
+    for(const e of b.entries){
+      const loan=e.loan?.opening
+      if(!loan||e.date>now||owed(loan)||loan.plan.length||loan.deadline)continue
+      const n=progress(b,e,now).remaining
+      undated+=n
+      if(p.collection)collect(p.collection,'Sin plazo · '+find(b,e.person!).name,n)
+    }
+    for(const r of calendar(b,tomorrow,end,now,true)){
+      if(r.kind==='collect'){
+        if(r.date<tomorrow){
+          undated+=r.cents
+          if(p.collection)collect(p.collection,'Pendiente · '+r.title,r.cents)
+        }else collect(r.date,'Cobro · '+r.title,r.cents)
+      }
+      if(r.kind==='pay'){
+        if(r.date<tomorrow)overdue+=r.cents
+        add(r.date<tomorrow?tomorrow:r.date,'Pago · '+r.title,-r.cents,'commit')
+      }
+      if(r.kind==='renew'&&r.date>=tomorrow){
+        const service=b.subscriptions!.find(s=>s.id===r.id)!
+        const card=find(b,service.account).card
+        const date=card?installments(card,r.id,r.date,r.cents,1)[0]!.due:r.date
+        add(date,r.title+(card?' · Tarjeta':''),-r.cents,'commit')
+      }
+    }
+    for(const rule of b.policy?.rules??[]){
+      for(let m=month(tomorrow);m<=month(end);m=moveMonth(m,1)){
+        if(m>=rule.start&&(!rule.end||m<=rule.end))add(onDay(m,31),'Fijo · '+rule.name,-rule.cents,'commit')
+      }
+    }
+  }
+  for(const c of p.changes){
+    const name=c.name||c.kind
+    if(c.kind==='Compra de contado')add(c.date,name,-c.cents,'expense')
+    if(c.kind==='Suscripción'){
+      for(let i=0;i<12;i++){
+        const date=onDay(c.date,Number(c.date.slice(-2)),i)
+        if(date>end||c.end&&date>c.end)break
+        add(date,name,-c.cents,'commit')
+      }
+    }
+    if(c.kind==='Compra a meses'||c.kind==='Préstamo recibido'){
+      if(c.kind==='Préstamo recibido')add(c.date,name,c.cents,'income')
+      for(let i=0;i<c.count;i++){
+        const date=onDay(c.first,Number(c.first.slice(-2)),i)
+        const payment=part(c.final||c.cents,c.count,i)
+        if(date>end)beyond+=payment
+        else add(date,name+' · '+(i+1)+'/'+c.count,-payment,'commit')
+      }
+    }
+  }
+  const estimate=historic(b,now),small=p.useHistory?estimate:p.small
+  const days:Day[]=[]
+  let close=opening
+  for(let date=start;date<=end;date=shift(date,1)){
+    const income=school(p,date)
+    if(income!==undefined){
+      add(date,'Ingreso diario',income,'income')
+      add(date,'Transporte',-p.travel,'expense')
+    }
+    add(date,'Gastos hormiga',-part(small,Number(onDay(date,31).slice(-2)),Number(date.slice(-2))-1),'expense')
+    const list=flows.get(date)??[]
+    close+=list.reduce((n,f)=>n+f.cents,0)
+    if(!Number.isSafeInteger(close))throw Error('Los importes superan el rango permitido.')
+    days.push({date,close,flows:list})
+  }
+  return {days,opening,estimate,small,undated,overdue,beyond}
+}
+export function snapshot(b:Book,plan:Plan,now:string):Scenario{
+  return {id:crypto.randomUUID(),created:now,plan:structuredClone(plan),original:project(b,plan,now).days.map(d=>d.close)}
+}

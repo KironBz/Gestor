@@ -96,3 +96,7 @@ El acceso se ubica bajo la tarjeta principal. El disponible se presenta primero.
 ## Alpha 10 · Agenda y mes
 
 El acceso de Mi día resume el próximo evento y señala pendientes anteriores. La agenda es la vista inicial. Mes organiza los días de lunes a domingo con puntos por tipo y etiquetas accesibles. Los eventos incluyen tipo, fecha, concepto y, cuando aplica, importe. Al abrir el módulo de origen se mantiene la selección del calendario para volver a la misma consulta.
+
+## Alpha 11 · Proyecciones
+
+El informe inicia con el saldo estimado al cierre y su variación frente a la previsión original. La gráfica usa cuatro series posibles y se acompaña de importes textuales. El desglose por mes y día distingue datos reales y previsiones. Los formularios comparten teclado integrado. El editor conserva el horizonte de cada escenario guardado para que la comparación con el original siga siendo válida.

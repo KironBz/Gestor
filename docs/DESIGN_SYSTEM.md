@@ -158,3 +158,7 @@ El bloque de Balance se puede mover u ocultar. Configuración mantiene un acceso
 ## Alpha 15.2 · Historial
 
 Configuración y Diagnóstico abren el mismo historial local. Las tarjetas presentan el cambio más reciente primero, con fecha de guardado, tipo e importe cuando procede. El filtro Eliminados considera los movimientos retirados. El detalle distingue el antes y el después del efecto que tendría deshacer ahora. Cuando hay conflicto se explica el motivo y se omite la confirmación. La vista respeta la preferencia de ocultar importes. Borrar el historial requiere una segunda acción explícita.
+
+## Alpha 15.3 · Comprobación matemática
+
+El selector de mes queda en Diagnóstico. El resumen plegado conserva el mes auditado y el número de controles superados. Al desplegarlo aparecen las comprobaciones, saldos globales y cifras del periodo. El control de privacidad oculta importes. Las discrepancias se muestran como críticas sin ofrecer correcciones automáticas.

@@ -24,7 +24,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 14 Configuración | Privacidad, exportación segura, vista previa, migración reversible, sincronización opcional y control de conflictos. | Alpha 14.5 · Gist cifrado por libro, revisión de versiones y reintentos. Ocultación visual de importes y seudonimización de informes. Respaldo JSON v4, resumen para IA, movimientos en JSON y CSV, Excel y aviso semanal. Hasta tres libros locales en IndexedDB, creación desde JSON y control de conflictos entre pestañas. Navegación, configuración y plantillas. Importación de prueba v2 y v4, exportación v4, copia local separada |
 | 15.1 Diagnóstico | Revisión manual, advertencias silenciables, errores críticos visibles y corrección de duplicados con vista previa. | Alpha 15.1.1 permite conservar duplicados legítimos y protege los ya confirmados. |
 | 15.2 Historial | Consultar cambios y recuperar operaciones completas con vista previa, protección de vínculos y confirmación. | 50 cambios locales por libro |
-| 15.3 Auditoría | Seguir cambios, conciliaciones y anulaciones. Investigar relaciones ambiguas antes de importar. | Alertas de vínculos, deuda y transferencias |
+| 15.3 Auditoría | Comparar patrimonio, saldos, préstamo y crédito, flujo, gráficas y compromisos. | [Siete controles manuales y pruebas de regresión](AUDITORIA-15.3.md) |
 
 ## Secuencia de entrega
 

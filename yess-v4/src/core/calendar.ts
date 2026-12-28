@@ -29,11 +29,11 @@ export function calendar(b:Book,from:string,to:string,asOf:string,backlog=false)
   }
   for(const a of cards(b)){
     const c=a.card!
-    if(c.status==='Cancelada')continue
+    // A later cancellation cannot erase obligations at a historical close.
     const base={source:'card' as const,id:a.id,title:a.name}
     for(let m=month(from);m<=month(to);m=moveMonth(m,1)){
       const date=onDay(m,c.cut)
-      if(date>=c.since)push({...base,date,kind:'cut',cents:0,info:'Cierre del periodo'})
+      if(c.status!=='Cancelada'&&date>=c.since)push({...base,date,kind:'cut',cents:0,info:'Cierre del periodo'})
       if(m===month(to))break
     }
     const pending=new Map<string,number>()

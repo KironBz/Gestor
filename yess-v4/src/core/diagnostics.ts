@@ -2,13 +2,13 @@ import {balances,find,update,validate,type Book,type Entry} from './ledger'
 import {progress} from './loans'
 
 export const rules={
-  integrity:'Integridad del libro',plan:'Cuotas y saldo incompatibles',
+  math:'Diferencia entre cálculos',integrity:'Integridad del libro',plan:'Cuotas y saldo incompatibles',
   duplicate:'Posible movimiento duplicado',pending:'Movimiento por revisar',
   cash:'Saldo negativo en efectivo o monedero',limit:'Límite de crédito excedido',difference:'Diferencia en la última conciliación'
 }
 export type Rule=keyof typeof rules
 export type Finding={rule:Rule,ids:string[],protectedIds?:string[]}
-export const critical=(rule:Rule)=>rule==='integrity'||rule==='plan'
+export const critical=(rule:Rule)=>rule==='math'||rule==='integrity'||rule==='plan'
 export const keyOf=(f:Finding)=>JSON.stringify([f.rule,...f.ids.slice().sort()])
 export type Filter={rule:Rule,key?:string,until?:number}
 export function hidden(f:Finding,filters:Filter[],now=Date.now()){

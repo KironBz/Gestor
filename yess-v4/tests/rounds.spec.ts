@@ -5,7 +5,8 @@ for(const width of [320,1366])test('reparto parcial, reasignación, mes nuevo y 
   const click=(id:string)=>page.locator('#'+id).click()
   const mark=(name:string)=>page.getByRole('checkbox',{name,exact:true}).click()
   const box=page.locator('.roundBox')
-  const balance=await page.locator('#total').innerText()
+  const balance='$165.00'
+  await expect(page.locator('#total')).toHaveText(balance)
   await click('budgetHome')
   await click('makeRound')
   await click('saveBudget')

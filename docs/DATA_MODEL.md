@@ -252,3 +252,9 @@ Cada guardado de contenido escribe el libro y su cambio en la misma transacción
 Cada cambio guarda el origen, la hora, los movimientos afectados antes y después y los valores de las demás secciones que cambiaron. Para restaurar movimientos eliminados se guarda su posición relativa. Un reordenamiento explícito conserva ambas secuencias de identificadores. El historial contiene datos financieros locales, incluso datos eliminados. Los respaldos, las copias de libro y Gist solo reciben el contenido vigente.
 
 La recuperación compara el registro actual con el estado posterior guardado. Para movimientos la comparación se hace por identificador. Para los demás datos, por sección entera. Si hay conflicto, la recuperación se detiene. El libro propuesto pasa por la validación habitual. La confirmación vuelve a comprobar la versión persistida antes de guardar. Una recuperación genera una nueva revisión con referencia al cambio original. La recuperación de un libro descargado desde Gist no modifica la configuración de conexión.
+
+## Alpha 15.3 · Comprobación matemática
+
+El informe local de diagnóstico admite el mes revisado y hallazgos críticos de tipo math. Los importes calculados se conservan en memoria. El JSON v4 permanece igual. La reconstrucción usa centavos enteros con BigInt y contrasta los resultados con los totales de la interfaz. Las cuentas de crédito sin calendario conservan saldo y pagos sin generar cuotas. El flujo incluye el importe de apuntes sin clasificar aunque estos no participen en las gráficas de gastos. El cobro simulado redondea el acumulado por préstamo y asigna a cada fecha la diferencia con el acumulado anterior.
+
+[Reglas y ejemplos](AUDITORIA-15.3.md)

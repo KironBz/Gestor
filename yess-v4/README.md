@@ -1,6 +1,12 @@
-# YESS 4.0 · Alpha 15.2
+# YESS 4.0 · Alpha 15.3
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
+
+## Alpha 15.3 · Auditoría matemática
+
+Desde **Balance → Diagnóstico**, elige un mes y pulsa **Revisar libro**. Despliega **Comprobación matemática** para consultar siete controles y ver la diferencia entre el compromiso completo y el importe que cuenta para tu límite. El disponible y el patrimonio corresponden al libro completo. Los controles de flujo, ingresos, gastos y compromisos usan el mes indicado junto al resultado.
+
+La revisión conserva únicamente el mes y los identificadores de los controles fallidos junto al informe local. Si vuelves a abrir el archivo, repite la revisión para recuperar el detalle de importes. Puedes consultar los [casos de prueba, las cinco correcciones y los límites de la auditoría](../docs/AUDITORIA-15.3.md).
 
 ## Alpha 15.2 · Historial de cambios y recuperación
 
@@ -258,7 +264,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha15.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha15.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

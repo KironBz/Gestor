@@ -50,7 +50,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 15.2 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 15.3 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -354,7 +354,7 @@
 </div></dialog>
 <div id="message" role="status" hidden></div>
 <script type="module" src="./src/main.ts"></script><dialog id="diagnostics" aria-labelledby="diagTitle"><div class="top"><h3 id="diagTitle">Diagnóstico del libro</h3><button data-close aria-label="Cerrar">✕</button></div>
-<div class="fields"><div id="diagSummary" role="status"></div><button id="scanBook" class="primary">Revisar libro</button><div id="diagRows"></div><button class="outline" id="journalFromDiag">Historial de cambios ›</button></div></dialog>
+<div class="fields"><div id="diagSummary" role="status"></div><label class="loanLine" id="auditPeriod">Mes a comprobar<input id="auditMonth" type="month" min="1000-01" max="9998-12"></label><button id="scanBook" class="primary">Revisar libro</button><div id="mathResults"></div><div id="diagRows"></div><button class="outline" id="journalFromDiag">Historial de cambios ›</button></div></dialog>
 <dialog id="journal" aria-labelledby="journalTitle"><div class="top"><h3 id="journalTitle">Historial de cambios</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div id="journalStatus" role="status"></div><div id="journalBody"></div></div></dialog>
 </body></html>

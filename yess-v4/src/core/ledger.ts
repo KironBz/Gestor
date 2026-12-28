@@ -123,6 +123,12 @@ export function enabled(book:Book,a:Item){
 export function own(a:Item){
   return !a.owner && a.nature!=='Crédito'
 }
+// Movement of own funds, including reserves. Credit and custody are separate.
+export function cashDelta(b:Book,e:Entry){
+  const from=e.account&&own(find(b,e.account))
+  const to=e.to&&own(find(b,e.to))
+  return (from?(e.kind==='Ingreso'?e.cents:-e.cents):0)+(to?e.cents:0)
+}
 export function balances(book:Book){
   const accounts=book.items.filter(a=>a.type==='account')
   const balance:Record<string,number>=Object.create(null)

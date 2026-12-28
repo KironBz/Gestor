@@ -1,4 +1,4 @@
-import {find,own,type Book} from './ledger'
+import {cashDelta,find,own,type Book} from './ledger'
 import {shift} from './budgets'
 import {month,moveMonth} from './subscriptions'
 import {onDay,installments} from './cards'
@@ -16,9 +16,10 @@ export const last=(p:Plan)=>onDay(p.start,31,p.months-1)
 const part=(total:number,count:number,index:number)=>Math.floor(total/count)+(index<total%count?1:0)
 export function historic(b:Book,now:string){
   const first=moveMonth(now,-3)
+  const transport=new Set(b.items.filter(a=>a.type==='category'&&a.name.trim().toLowerCase()==='transporte').map(a=>a.id))
   const items=b.entries.filter(e=>month(e.date)>=first&&month(e.date)<month(now)&&e.account&&e.kind==='Gasto'&&
     !e.loan&&!e.terms&&!e.parts&&!e.claim&&!e.renewal&&!e.review&&e.cents<=5000&&own(find(b,e.account))&&
-    find(b,e.category).name.toLowerCase()!=='transporte')
+    !transport.has(e.category)&&!transport.has(find(b,e.category).parent??''))
   return Math.round(items.reduce((n,x)=>n+x.cents,0)/3)
 }
 export function school(p:Plan,date:string){
@@ -52,26 +53,32 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate){
   }
   for(const e of b.entries){
     if(!e.account||e.date>now)continue
-    const source=own(find(b,e.account)),dest=e.to&&own(find(b,e.to))
-    const delta=(source?(e.kind==='Ingreso'?e.cents:-e.cents):0)+(dest?e.cents:0)
+    const delta=cashDelta(b,e)
     add(e.date,e.title||(e.to?'Pago de tarjeta':e.loan?'Préstamo':find(b,e.category).name),delta,'real')
   }
   let undated=0,overdue=0,beyond=0
-  const collect=(date:string,name:string,n:number)=>add(date,name,Math.round(n*rate/100),'collection')
+  // Round the cumulative amount per agreement, not each instalment independently.
+  const projected=new Map<string,number>()
+  const collect=(id:string,date:string,name:string,n:number)=>{
+    if(date<=now||date>end)return
+    const previous=projected.get(id)??0
+    projected.set(id,previous+n)
+    add(date,name,Math.round((previous+n)*rate/100)-Math.round(previous*rate/100),'collection')
+  }
   if(end>now){
     for(const e of b.entries){
       const loan=e.loan?.opening
       if(!loan||e.date>now||owed(loan)||loan.plan.length||loan.deadline)continue
       const n=progress(b,e,now).remaining
       undated+=n
-      if(p.collection)collect(p.collection,'Sin plazo · '+find(b,e.person!).name,n)
+      if(p.collection)collect(e.id,p.collection,'Sin plazo · '+find(b,e.person!).name,n)
     }
     for(const r of calendar(b,tomorrow,end,now,true)){
       if(r.kind==='collect'){
         if(r.date<tomorrow){
           undated+=r.cents
-          if(p.collection)collect(p.collection,'Pendiente · '+r.title,r.cents)
-        }else collect(r.date,'Cobro · '+r.title,r.cents)
+          if(p.collection)collect(r.id,p.collection,'Pendiente · '+r.title,r.cents)
+        }else collect(r.id,r.date,'Cobro · '+r.title,r.cents)
       }
       if(r.kind==='pay'){
         if(r.date<tomorrow)overdue+=r.cents

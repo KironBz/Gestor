@@ -1,4 +1,4 @@
-import {enabled,find,own,validate,type Book,type Entry} from './ledger'
+import {cashDelta,enabled,find,own,validate,type Book,type Entry} from './ledger'
 
 import {forecast,scheduleDate,moveMonth,plannedMonth} from './subscriptions'
 import {cardMonth,cardMonths,related} from './cards'
@@ -128,11 +128,21 @@ export function monthly(b:Book,m:string){
   due+=card.due
   expense+=card.fees
   debt+=card.debt
-  flow-=card.paid
+  // Legacy credit accounts have a balance but no cut or payment schedule.
+  const simple=new Map(b.items.filter(a=>a.type==='account'&&a.nature==='Crédito'&&!a.card).map(a=>[a.id,a.initial!]))
   const rules=policy(b).rules.filter(r=>r.start<=m&&(!r.end||r.end>=m))
   const services=forecast(b,m)
   const recurring=rules.reduce((n,r)=>n+r.cents,services.total)
   for(const e of b.entries){
+    const period=month(e.date)
+    if(period<=m&&simple.size){
+      if(simple.has(e.account))simple.set(e.account,simple.get(e.account)!+(e.kind==='Ingreso'?e.cents:-e.cents))
+      if(e.to&&simple.has(e.to)){
+        simple.set(e.to,simple.get(e.to)!+e.cents)
+        if(period===m&&own(find(b,e.account)))paid+=e.cents
+      }
+    }
+    if(period===m)flow+=cashDelta(b,e)
     if(e.account&&find(b,e.account).owner)continue
     if(e.loan?.opening&&month(e.date)<=m){
       const s=progress(b,e,m+'-31')
@@ -146,12 +156,12 @@ export function monthly(b:Book,m:string){
     if(economicKind(e)==='Ingreso')income+=spending(e)
     else expense+=spending(e)
     if(!e.account||related(b,e))continue
-    flow+=e.kind==='Ingreso'?e.cents:-e.cents
     if(e.loan&&e.kind==='Gasto'&&e.loan.opening)lent+=e.cents
     if(e.loan&&e.kind==='Ingreso'&&!e.loan.opening)recovered+=e.cents-e.loan.fee
     if(e.loan&&e.kind==='Ingreso'&&e.loan.opening)received+=e.cents
     if(e.loan&&e.kind==='Gasto'&&!e.loan.opening){paid+=e.cents;returned+=e.cents-e.loan.fee}
   }
+  for(const net of simple.values())debt+=Math.max(0,-net)
   const actual=paid+due+recurring
   const discount=card.discount+services.discount
   return {income,expense,flow,paid,due,received,returned,debt,credit,lent,recovered,recurring,actual,discount,total:actual-discount}

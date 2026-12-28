@@ -10,3 +10,10 @@
 #diagRows button{padding:9px 11px;border:1px solid var(--line);border-radius:12px;margin:3px 5px 3px 0;font-size:.88rem;min-height:40px}
 #diagRows button:first-of-type{color:var(--blue)}
 #diagRows summary{cursor:pointer}
+#auditPeriod{flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#auditMonth{width:auto;max-width:100%;min-width:0}
+#mathResults details{padding:12px;margin:12px 0;border:1px solid var(--line);border-radius:14px;font-size:.9rem;line-height:1.65}
+#mathResults summary{color:var(--blue);font-weight:600;cursor:pointer}
+#mathResults details[open] summary{margin-bottom:10px}
+#mathResults .loanLine{flex-wrap:wrap;border-top:1px solid var(--line);padding:6px 0}
+#mathResults p{color:var(--muted);margin-bottom:0}

@@ -1,10 +1,11 @@
+import {mathAudit,controls,type Control} from '../core/mathAudit'
 import {critical,approve,review,unchanged,type Approval,hidden,keyOf,previewRemoval,rules,type Filter,type Finding} from '../core/diagnostics'
-import {balances,find,path,type Book} from '../core/ledger'
-import {$,pesos,safe} from '../components/ui'
+import {today,balances,find,path,type Book} from '../core/ledger'
+import {$,input,pesos,safe} from '../components/ui'
 import {dateLabel} from '../components/format'
 import './diagnostics.css'
 
-type State={approved?:Approval[],filters:Filter[],scan?:{stamp:string,time:number,items:Finding[]}}
+type State={approved?:Approval[],filters:Filter[],scan?:{stamp:string,time:number,items:Finding[],month?:string}}
 function load(key:string):State{
   try{
     const s=JSON.parse(localStorage.getItem(key)??'null') as State
@@ -24,6 +25,8 @@ function label(time:number){
 export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>{id:string,stamp:string},temp:()=>boolean,flush:()=>Promise<void>){
   const dlg=$<HTMLDialogElement>('diagnostics'),rows=$('diagRows'),summary=$('diagSummary')
   let storage='',state:State={filters:[]},limit=20,localOnly=false
+  let report:ReturnType<typeof mathAudit>|undefined
+  const period=input('auditMonth')
   const stamp=()=>temp()?String(get().revision):current().stamp
   function save(){
     if(temp())return
@@ -39,7 +42,7 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
   function draw(){
     const key=temp()?'temporary':'yess.diagnostic.'+current().id
     if(storage!==key){
-      storage=key
+      storage=key;report=undefined
       state=temp()?{filters:[]}:load(key)
       localOnly=false
     }
@@ -56,6 +59,35 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
     $('criticalNotice').textContent='Revisa la integridad del libro · Abrir diagnóstico ›'
     if(!dlg.open)return
     rows.replaceChildren()
+    $('auditPeriod').hidden=false
+    $('mathResults').replaceChildren()
+    if(s&&!stale&&s.month){
+      const detail=document.createElement('details')
+      const failed=s.items.find(f=>f.rule==='math')?.ids??[]
+      const title=document.createElement('summary')
+      title.textContent='Comprobación matemática · '+s.month+' · '+(Object.keys(controls).length-failed.length)+' de '+Object.keys(controls).length
+      detail.append(title)
+      for(const [id,label] of Object.entries(controls)){
+        const line=document.createElement('div')
+        line.textContent=(failed.includes(id)?'Revisar · ':'✓ ')+label
+        detail.append(line)
+      }
+      if(report&&report.month===s.month){
+        const {w,period:p}=report
+        const amounts=[['Disponible',w.available],['Reservado',w.saved],['Propio',w.total],['Ajeno · excluido',w.custody],['Patrimonio',w.net],
+          ['Flujo del mes',p.flow],['Compromiso sin ponderar',p.actual],['Para tu límite',p.total]] as const
+        for(const [name,value] of amounts){
+          const line=document.createElement('div')
+          line.className='loanLine'
+          line.textContent=name
+          const n=document.createElement('strong')
+          n.textContent=pesos(value);line.append(n);detail.append(line)
+        }
+      }
+      const hint=document.createElement('p')
+      hint.textContent='Saldos de todo el libro. El mes elegido se aplica al flujo, los ingresos, los gastos y los compromisos.'+(!report?' Vuelve a revisar para ver importes.':'')
+      detail.append(hint);$('mathResults').append(detail)
+    }
     $('scanBook').hidden=false
     $('scanBook').textContent=s?'Volver a revisar':'Revisar libro'
     summary.innerHTML='<strong>'+status+'</strong><p class="help">'+(s?'Última revisión · '+label(s.time):
@@ -70,6 +102,7 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
         dateLabel(e.date),pesos(e.cents)].filter(Boolean).join(' · '):''
       let detail=''
       switch(f.rule){
+        case 'math':detail=f.ids.map(k=>controls[k as Control]).join(', ')+'. Revisa el desglose antes de modificar el libro.';break
         case 'integrity':detail='Falló la validación. Conserva el original y verifica una copia de respaldo antes de continuar.';break
         case 'plan':detail=info+'. Revisa las cuotas y el historial del préstamo.';break
         case 'pending':detail=info+'. Verifica este registro en Movimientos.';break
@@ -136,7 +169,7 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
   function preview(base:Book,f:Finding,info:string){
     try{
       const {next,target,before,after}=previewRemoval(base,f),version=stamp()
-      $('scanBook').hidden=true
+      $('scanBook').hidden=true;$('auditPeriod').hidden=true;$('mathResults').replaceChildren()
       summary.textContent='Vista previa · Eliminar una copia'
       rows.replaceChildren()
       const text=document.createElement('article')
@@ -169,13 +202,16 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
       const base=get(),version=stamp(),previous=state.approved
       const {items,approved}=await review(base,previous??[])
       if(base!==get()||version!==stamp()||previous!==state.approved)return
+      report=items.some(f=>f.rule==='integrity')?undefined:mathAudit(base,period.value)
+      if(report?.failed.length)items.unshift({rule:'math',ids:report.failed})
       state.approved=approved
       state.filters=state.filters.filter(x=>x.rule!=='duplicate'||!x.key||items.some(f=>keyOf(f)===x.key))
-      state.scan={time:Date.now(),stamp:version,items}
+      state.scan={time:Date.now(),stamp:version,items,month:report?.month}
       limit=20;save();refresh()
     }catch(err){summary.textContent=(err as Error).message}
   }
   for(const id of ['diagnosticHome','criticalNotice','openDiagnosis'])$(id).onclick=()=>{
+    period.value=state.scan?.month??today().slice(0,7)
     dlg.showModal();limit=20;refresh()
   }
   function changed(before:Book,after:Book){

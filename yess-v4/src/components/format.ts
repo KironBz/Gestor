@@ -10,3 +10,12 @@ export function dateLabel(d:string){
   const format=readPref('dateStyle')
   return format==='Texto corto'?short.format(new Date(d+'T12:00:00')):format==='DD/MM/YYYY'?d.split('-').reverse().join('/'):d.replaceAll('-','/')
 }
+
+// Only remember the two summary panels, never individual transactions or names.
+export function rememberPanel(panel:HTMLDetailsElement,key:string){
+  if(readPref('rememberPanels')!=='yes')return
+  panel.open=readPref('panel.'+key)==='open'
+  panel.ontoggle=()=>{
+    if(panel.isConnected&&readPref('rememberPanels')==='yes')savePref('panel.'+key,panel.open?'open':'closed')
+  }
+}

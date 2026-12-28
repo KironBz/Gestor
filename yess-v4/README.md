@@ -1,4 +1,16 @@
-# YESS 4.0 · Alpha 15.3
+# YESS 4.0 · Alpha 16.1
+
+## Alpha 16.1 · Balance y navegación
+
+Al abrir Balance ves el disponible, el total propio y el resumen de la semana. Toca el importe principal para intercambiar los saldos. Desliza la tarjeta o usa los botones para consultar la semana, el próximo pago o el cambio mensual. La semana empieza el domingo o el lunes según tu configuración y termina hoy. La comparación mensual usa ingresos menos gastos hasta el mismo día del mes anterior, con ajuste al último día si el mes es más corto.
+
+En **Configuración → Menú principal** puedes elegir y ordenar cuatro accesos. Balance se conserva y Más queda al final con un buscador. Deudas reúne préstamos y tarjetas. En escritorio puedes contraer el menú lateral. Usa **Movimiento** en esa barra o **+** en móvil. Puedes guardar qué desgloses de préstamos y tarjetas dejas abiertos y ordenar los bloques de Balance manualmente.
+
+En **Deudas → Tarjetas**, elige la tarjeta para editarla. Si cambias el corte o el pago, comprueba el calendario recalculado. Para eliminarla debe estar en cero y sin vínculos. Si tiene historial, puedes archivarla una vez liquidada y sin suscripciones vigentes. Restaura desde Cuentas filtrando por archivados.
+
+El tipo Monedero ahora aparece como **Transporte**. En móvil toca el color para abrir una paleta o introducir seis dígitos hexadecimales.
+
+**Antes de cambiar de archivo**, exporta el JSON desde la versión donde capturaste tus cuentas. Si no aparecen en la nueva, importa el respaldo en otro libro y compara los saldos antes de continuar. Conserva el original. Esta versión admite el tipo Monedero anterior.
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
@@ -264,7 +276,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha15.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

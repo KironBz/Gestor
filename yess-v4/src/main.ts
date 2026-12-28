@@ -1,3 +1,4 @@
+import {mountOverview} from './modules/overview'
 import {mountJournal} from './modules/journal'
 import {mountDiagnostics} from './modules/diagnostics'
 import {mountShell} from './modules/shell'
@@ -26,7 +27,7 @@ import {$,input,pesos} from './components/ui'
 import './styles/base.css'
 import './styles/preferences.css'
 import {initPreferences} from './components/preferences'
-import {createIcons, Eye,EyeOff,LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
+import {PanelLeft,CalendarDays,ChartColumn,CreditCard,Target,Repeat,TrendingUp,createIcons, Eye,EyeOff,LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
 import {balances,validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
 import {library,type Library} from './services/books'
 import {mountExports} from './modules/exportPanel'
@@ -37,7 +38,7 @@ import {download} from './modules/reader'
 import {mountReader} from './modules/reader'
 
 const editor=$<HTMLDialogElement>('editor')
-const icons=()=>createIcons({icons:{Eye,EyeOff,LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
+const icons=()=>createIcons({icons:{PanelLeft,CalendarDays,ChartColumn,CreditCard,Target,Repeat,TrendingUp,Eye,EyeOff,LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
 let pageSize=100
 let book:Book, editing:string|undefined, kind:Kind, timer:number
 function message(text:string){
@@ -110,6 +111,7 @@ function render(){
   $('moreActivity').hidden=list.length<=pageSize
   $('activity').innerHTML=list.slice(0,pageSize).map(e=>movement(book,e)).join('')||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
   $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{if(!tags.intercept(list[i]!))openEntry(list[i]!.kind,list[i])})
+  overview()
   icons()
 }
 function targets(to?:string){
@@ -257,6 +259,7 @@ const scope=()=>reader.temporary()?'temporary.':db.current.id==='legacy'?'':db.c
 mountReports(()=>book,scope)
 mountProjection(()=>book,reader.temporary,scope)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
+const overview=mountOverview(()=>book)
 const route=mountShell(()=>book,commit,render)
 const drawTemplates=mountTemplates(()=>book,commit,e=>{
   openEntry(e.kind,undefined,e.cents?String(e.cents/100):'')
@@ -279,6 +282,7 @@ async function start(){
     mountJournal(db,()=>book,commit,flush,reader.temporary)
     exportsPanel.start()
     cloud=mountCloud(db,flush,reader.temporary)
+    route('balance')
     render()
     $('saveStatus').textContent='Guardado en este navegador'
   }catch(error){

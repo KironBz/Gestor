@@ -3,7 +3,7 @@ import {personSheet,showMerge} from './catalog'
 import {fillCard,readCard} from './cards'
 import {movement} from '../components/movement'
 import {$,input,pesos,safe} from '../components/ui'
-import {splitOpening,balances,find,own,enabled,path,nature,amount,type Item,type Entity,type Book,type Entry} from '../core/ledger'
+import {today,splitOpening,balances,find,own,enabled,path,nature,amount,type Item,type Entity,type Book,type Entry} from '../core/ledger'
 import './directory.css'
 
 export function options(book:Book,list:Item[],select:string,id?:string){
@@ -13,6 +13,7 @@ export function options(book:Book,list:Item[],select:string,id?:string){
   if(list.some(a=>a.id===previous))el.value=previous
 }
 const label={account:'Cuenta',category:'Categoría',person:'Persona'}
+const natureLabel=(a?:Item)=>a?.nature==='Monedero'?'Transporte':a?.nature
 const badge=(a:Item)=>'<span class="badge" style="--tint:'+a.color+'">'+safe(a.emoji)+'</span>'
 const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 const modal=$<HTMLDialogElement>('itemModal')
@@ -70,13 +71,38 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       $('openingHint').textContent='Se resta del saldo directo de '+parent!.name+'. El total de la cuenta se conserva.'
   }
   for(const k of ['reserved','owner','nature','split'])$(k).onchange=depend
+  $('editCard').onclick=()=>{
+    const a=find(get(),input('cardSelect').value)
+    type='account'
+    edit(a)
+    $('itemCaption').textContent='Editar tarjeta'
+  }
+  $('removeCard').onclick=()=>{
+    const b=get(),a=find(b,input('cardSelect').value)
+    const notice=$('cardNotice')
+    try{
+      if(balances(b).balance[a.id]!==0)throw Error('La tarjeta tiene saldo. Liquídalo o corrige la apertura antes de retirarla.')
+      if(b.subscriptions?.some(s=>s.account===a.id&&(!s.end||s.end>=today().slice(0,7))))throw Error('Cambia primero las suscripciones vigentes que usan esta tarjeta.')
+      const linked=b.entries.some(e=>e.account===a.id||e.to===a.id)||b.checks?.some(c=>c.account===a.id)||
+        b.templates?.some(t=>t.account===a.id||t.to===a.id)||b.subscriptions?.some(s=>s.account===a.id)||
+        b.items.some(x=>x.parent===a.id)||Object.keys(a.card!.minimums).length>0
+      if(linked){
+        if(!confirm('«'+a.name+'» tiene registros vinculados. ¿Archivar la tarjeta y conservar su historial?'))return
+        commit(archiveItem(b,a))
+      }else{
+        if(!confirm('¿Eliminar la tarjeta «'+a.name+'» de tus cuentas?'))return
+        commit({...b,revision:b.revision+1,items:b.items.filter(x=>x.id!==a.id)})
+      }
+      notice.textContent=linked?'Tarjeta archivada. Puedes restaurarla desde Cuentas.':'Tarjeta eliminada.'
+    }catch(e){notice.textContent=(e as Error).message}
+  }
   $('addCard').onclick=()=>edit(undefined,undefined,true)
   function edit(a?:Item,p?:Item,newCard=false){
     if(newCard)type='account'
     const b=get()
     current=a
     parent=p??(a?.parent?find(b,a.parent):undefined)
-    $('itemCaption').textContent=(a?'Editar ':'Nueva ')+(parent?'sub'+label[type].toLowerCase()+' · '+parent.name:label[type].toLowerCase())
+    $('itemCaption').textContent=newCard?'Nueva tarjeta':(a?'Editar ':'Nueva ')+(parent?'sub'+label[type].toLowerCase()+' · '+parent.name:label[type].toLowerCase())
     $('itemError').textContent=''
     $('archive').hidden=!a
     $('archive').textContent=a?.archived?'Restaurar':'Archivar'
@@ -99,7 +125,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
 
     input('role').value=a?.role??'Ambos'
     input('scope').value=a?.scope??parent?.scope??'Ambos'
-    input('nature').value=newCard?'Crédito':a?.nature??parent?.nature??'Débito'
+    input('nature').value=newCard?'Crédito':natureLabel(a)??natureLabel(parent)??'Débito'
     fillCard(a?.card)
     input('opening').value=String((a?.initial??0)/100)
     const linked=!!a && (b.entries.some(e=>e.account===a.id||e.to===a.id)||b.items.some(i=>i.parent===a.id))
@@ -108,7 +134,8 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     blank('owner','Yo')
     input('owner').value=a?.owner??''
     input('owner').disabled=linked
-    input('nature').disabled=linked||!!a?.card||newCard
+    input('nature').disabled=(linked&&a?.nature==='Crédito')||!!a?.card||newCard
+    for(const opt of $<HTMLSelectElement>('nature').options)opt.disabled=!!(linked&&a?.nature!=='Crédito'&&opt.value==='Crédito')
     input('primary').checked=a?.id===b.primary
     input('primary').disabled=a?.id===b.primary
     input('split').checked=true
@@ -147,6 +174,10 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       const base=type==='account' && !current && !$('splitRow').hidden && input('split').checked && item.initial ? splitOpening(b,item) : b.items
       const items=current?b.items.map(x=>x.id===item.id?item:x):[...base,item]
       const primary=type==='account'&&own(item)&&input('primary').checked?item.id:b.primary
+      if(current?.card&&item.card&&(current.card.cut!==item.card.cut||current.card.pay!==item.card.pay)&&
+        (Object.keys(current.card.minimums).length||b.entries.some(e=>e.account===item.id||e.to===item.id))){
+        if(!confirm('Cambiar las fechas recalcula los cortes y vencimientos históricos de esta tarjeta. Las cuotas pactadas con personas conservarán sus fechas. ¿Continuar?'))return
+      }
       commit({...b,items,primary,revision:b.revision+1})
       modal.close()
       if(item.card&&$<HTMLDialogElement>('cards').open)showCard(item.id)
@@ -166,6 +197,8 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       return
     }
     try{
+      if(!current.archived&&current.card&&get().subscriptions?.some(s=>s.account===current!.id&&(!s.end||s.end>=today().slice(0,7))))
+        throw Error('Cambia primero las suscripciones vigentes que usan esta tarjeta.')
       commit(archiveItem(get(),current,input('hideHistory').checked))
       modal.close()
       notify(current.archived?'Restaurado':'Archivado')
@@ -214,7 +247,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     const parents=acc.filter(a=>!a.parent&&!a.hidden&&wallet(a).some(own))
     $('accounts').innerHTML=parents.map(a=>{
       const personal=wallet(a).filter(own)
-      return '<details class="group"><summary>'+line(a,a.name,personal.length>1?(personal.length-1)+' apartados':a.nature!,cash(sum(personal.filter(visible))))+'</summary>'+
+      return '<details class="group"><summary>'+line(a,a.name,personal.length>1?(personal.length-1)+' apartados':natureLabel(a)!,cash(sum(personal.filter(visible))))+'</summary>'+
         personal.map(x=>row(x,x===a?'Saldo directo':x.name,x.reserved?'Reservado':'Disponible',cash(balance[x.id]!))).join('')+
         button('Gestionar cuentas',()=>go(1),'subAction')+'</details>'
     }).join('')
@@ -231,7 +264,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       const title=a.parent&&!child?path(b,a):type==='account'&&!a.parent&&own(a)&&children(a).some(own)?'Saldo directo':a.name
       const count=matches(a,b).length
       const info=a.type==='person'?[a.relation,a.role==='Ambos'?'Acreedor y deudor':a.role].filter(Boolean).join(' · '):a.type==='category'?a.scope!:
-        [a.nature,a.hidden?'Oculta en inicio':'',a.reserved?'Reservado':'',a.envelope].filter(Boolean).join(' · ')
+        [natureLabel(a),a.hidden?'Oculta en inicio':'',a.reserved?'Reservado':'',a.envelope].filter(Boolean).join(' · ')
       const value=type==='account'?cash(balance[a.id]!):''
       const index=peers.indexOf(a)
       return '<details class="item '+(child?'child':'')+'" '+drag(a,peers)+'><summary class="ledgerRow">'+line(a,title,[info,a.description,a.hideHistory?'Actividad oculta':''].filter(Boolean).join(' · '),value||String(count)+' mov.')+'</summary><div class="ops">'+

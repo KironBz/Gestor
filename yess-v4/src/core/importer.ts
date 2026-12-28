@@ -76,7 +76,7 @@ export function parseBook(text:string){
       add('person',owner,'Por identificar · '+str(a.nombre),'👤',{role:'Ninguno'})
       warnings.push('Resguardo sin titular confirmado · '+str(a.nombre))
     }
-    add('account',aid(a.id),str(a.nombre),'💳',{nature:vis==='Ahorro'?'Ahorro':vis==='Transporte'?'Monedero':'Otra',hidden:vis==='Oculto',initial,owner},a.color)
+    add('account',aid(a.id),str(a.nombre),'💳',{nature:vis==='Ahorro'?'Ahorro':vis==='Transporte'?'Transporte':'Otra',hidden:vis==='Oculto',initial,owner},a.color)
   }
   const first=items.find(a=>a.type==='account'&&own(a)&&!a.hidden)||items.find(a=>a.type==='account'&&own(a))
   check(first,'No hay una cuenta propia para usar como principal.')

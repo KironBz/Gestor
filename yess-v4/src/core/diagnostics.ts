@@ -4,7 +4,7 @@ import {progress} from './loans'
 export const rules={
   math:'Diferencia entre cálculos',integrity:'Integridad del libro',plan:'Cuotas y saldo incompatibles',
   duplicate:'Posible movimiento duplicado',pending:'Movimiento por revisar',
-  cash:'Saldo negativo en efectivo o monedero',limit:'Límite de crédito excedido',difference:'Diferencia en la última conciliación'
+  cash:'Saldo negativo en efectivo o transporte',limit:'Límite de crédito excedido',difference:'Diferencia en la última conciliación'
 }
 export type Rule=keyof typeof rules
 export type Finding={rule:Rule,ids:string[],protectedIds?:string[]}
@@ -42,7 +42,7 @@ export function diagnose(b:Book):Finding[]{
     for(const ids of groups.values())if(ids.length>1)out.push({rule:'duplicate',ids})
     for(const a of b.items){
       if(a.card&&-balance[a.id]!>a.card.limit)out.push({rule:'limit',ids:[a.id]})
-      if((a.nature==='Efectivo'||a.nature==='Monedero')&&balance[a.id]!<0)
+      if((a.nature==='Efectivo'||a.nature==='Monedero'||a.nature==='Transporte')&&balance[a.id]!<0)
         out.push({rule:'cash',ids:[a.id]})
     }
     const seen=new Set<string>()

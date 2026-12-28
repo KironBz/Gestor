@@ -258,3 +258,11 @@ La recuperación compara el registro actual con el estado posterior guardado. Pa
 El informe local de diagnóstico admite el mes revisado y hallazgos críticos de tipo math. Los importes calculados se conservan en memoria. El JSON v4 permanece igual. La reconstrucción usa centavos enteros con BigInt y contrasta los resultados con los totales de la interfaz. Las cuentas de crédito sin calendario conservan saldo y pagos sin generar cuotas. El flujo incluye el importe de apuntes sin clasificar aunque estos no participen en las gráficas de gastos. El cobro simulado redondea el acumulado por préstamo y asigna a cada fecha la diferencia con el acumulado anterior.
 
 [Reglas y ejemplos](AUDITORIA-15.3.md)
+
+## Alpha 16.1 · Compatibilidad y tarjetas
+
+El libro conserva la versión 4. Se admite Monedero en los respaldos existentes y se presenta como Transporte. Las cuentas nuevas de este tipo usan Transporte. Los filtros explícitos de transporte en estadísticas tienen prioridad sobre la selección sugerida. Los lectores anteriores pueden desconocer el tipo nuevo.
+
+La edición conserva el identificador de la tarjeta. Cambiar el corte o el día de pago puede modificar el calendario calculado incluso para compras anteriores. Los acuerdos independientes con terceros conservan sus condiciones. Un saldo distinto de cero o una suscripción vigente bloquean el retiro. Con saldo cero y relaciones anteriores se ofrece archivar. Solo se elimina sin vínculos y con confirmación.
+
+Las preferencias locales navOrder y rememberPanels controlan accesos y desgloses. El resumen semanal se deriva de los movimientos. Cambiar de vista no genera operaciones.

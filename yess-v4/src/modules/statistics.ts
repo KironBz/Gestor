@@ -84,7 +84,7 @@ export function mountReports(get:()=>Book,scope:()=>string){
     const accounts=b.items.filter(a=>a.type==='account'&&(!a.archived||w.balance[a.id]))
     const main=accounts.filter(own)
     const list=(items:typeof accounts)=>items.map(a=>row(a.emoji+' '+path(b,a),w.balance[a.id]!)).join('')
-    const transport=main.filter(a=>/^(monedero|metro( \d+)?|transporte|pasajes)$/i.test(a.name.trim()))
+    const transport=main.filter(a=>a.nature==='Transporte'||a.nature==='Monedero'||/^(monedero|metro( \d+)?|transporte|pasajes)$/i.test(a.name.trim()))
     const services=forecast(b,m).total,payments=state.paid+state.due+services
     const credit=accounts.filter(a=>a.nature==='Crédito')
     const area=$('reportGeneral')

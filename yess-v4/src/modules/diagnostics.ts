@@ -91,7 +91,7 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
     $('scanBook').hidden=false
     $('scanBook').textContent=s?'Volver a revisar':'Revisar libro'
     summary.innerHTML='<strong>'+status+'</strong><p class="help">'+(s?'Última revisión · '+label(s.time):
-      'Busca movimientos repetidos o pendientes, saldos negativos en efectivo o monederos, diferencias de conciliación, límites excedidos y errores del libro o de las cuotas.')+
+      'Busca movimientos repetidos o pendientes, saldos negativos en efectivo o transporte, diferencias de conciliación, límites excedidos y errores del libro o de las cuotas.')+
       '</p><small>Revisión manual · Sin cambios automáticos'+(temp()||localOnly?' · Resultados solo en esta sesión':'')+'</small>'
     const b=get(),entries=new Map((active.length?b.entries:[]).map(e=>[e.id,e]))
     const name=(id:string)=>path(b,find(b,id))

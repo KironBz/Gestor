@@ -18,7 +18,7 @@ export function mountQuick(get:()=>Book,commit:(b:Book)=>void){
     $('quickError').textContent=''
     function defaults(){
       const p=parent.value?find(b,parent.value):undefined
-      input('quickNature').value=p?.nature??'Débito'
+      input('quickNature').value=p?.nature==='Monedero'?'Transporte':p?.nature??'Débito'
       input('quickEmoji').value=p?.emoji??(person?'🙂':account?'💳':'🏷️')
       input('quickColor').value=p?.color??'#699bf6'
     }

@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Balance</title></head>
 <body inert><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><button id="bookSwitch" aria-haspopup="dialog">Personal</button>
-<nav id="destinations"><button id="balanceNav"><i data-lucide="layout-dashboard"></i>Balance</button><button id="movesNav"><i data-lucide="arrow-right-left"></i>Movimientos</button><button id="loansNav"><i data-lucide="hand-coins"></i>Préstamos</button><button id="bagsNav"><i data-lucide="mail"></i>Sobres</button><button id="moreNav"><i data-lucide="grid-2x2"></i>Más</button></nav><button id="eye" aria-label="Ocultar importes" aria-pressed="false"><i data-lucide="eye"></i><i data-lucide="eye-off"></i></button><button id="gear" aria-label="Configuración"><i data-lucide="settings"></i></button><button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
+<nav id="destinations" aria-label="Principal"><button id="railToggle" aria-label="Contraer menú"><i data-lucide="panel-left"></i><span>Menú</span></button><button id="balanceNav"><i data-lucide="layout-dashboard"></i>Balance</button><button id="movesNav"><i data-lucide="arrow-right-left"></i>Movimientos</button><button id="loansNav"><i data-lucide="hand-coins"></i>Préstamos</button><button id="bagsNav"><i data-lucide="mail"></i>Sobres</button><button id="moreNav"><i data-lucide="grid-2x2"></i><span>Más</span></button></nav><button id="eye" aria-label="Ocultar importes" aria-pressed="false"><i data-lucide="eye"></i><i data-lucide="eye-off"></i></button><button id="gear" aria-label="Configuración"><i data-lucide="settings"></i></button><button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 </div></header>
 <main class="wrap"><button id="backupDue" hidden></button><button id="syncNotice" hidden></button><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><button hidden id="criticalNotice"></button><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
-<section class="hero"><div><button id="view">Disponible ▾</button><h2 id="total"></h2><div id="stats"></div></div>
+<section class="hero" id="overview"><div id="heroMoney"><button id="view">Disponible ▾</button><h2 id="total"></h2><div id="ownAmount"></div><div id="stats"></div></div><div id="heroAlt" hidden></div>
 <svg class="scene" viewBox="0 0 460 200" aria-hidden="true">
 <circle cx="307" cy="94" r="83" fill="#ffd891"/>
 <path fill="#698bb8" d="M0 161L88 88 130 116 198 57 240 81 270 68 349 125 433 49 483 96V200H0"/>
@@ -19,13 +19,15 @@
 <path fill="var(--train-carriage,#e5f6eb)" d="M241 115H279V148H241ZM367 115H405V148H367Z"/><path fill="var(--train-window,#193456)" d="M245 121H258V136H245ZM263 121H278V136H263ZM371 121H384V136H371ZM389 121H404V136H389Z"/>
 <path stroke="var(--train-stripe,#20baaa)" stroke-width="5" d="M241 140H279M367 140H405"/></g>
 <path fill="#122a49" d="M15 205L460 135V210Z"/><path d="M129 47l8 4 8-6m17-15 6 4 7-6m207 8 8 4 7-7" fill="none" stroke="#daeaea" stroke-width="2"/></svg></section>
+<div id="overviewNav"><button>Hoy</button><button>Semana</button><button>Próximo pago</button><button>Mes</button></div>
+<div id="weekly"></div>
 <div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ocultos</option></select></div>
 <div class="tagTools"><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
 <p class="help" id="assignHint" hidden>Toca un movimiento para cambiar sus etiquetas sin editar los importes.</p>
 <div class="panel" id="activity"></div><button id="moreActivity" class="outline" hidden>Mostrar 100 más</button><button id="allMoves">Ver movimientos ›</button></section><aside id="accountBlock"><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
 <button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
 <p class="help">Toca una cuenta para consultar sus apartados. El dinero ajeno y el crédito quedan fuera de tus totales.</p></aside><button id="worthHome"><span>Balance patrimonial</span><span>Ver desglose ›</span></button><button id="calendarHome"></button><button id="reportsHome">Balance y gráficas ›</button><button id="forecastHome"><span>Proyecciones</span><span>Simular ›</span></button><button id="loanHome"></button><button id="cardHome"></button><button id="serviceHome"></button><button id="budgetHome"></button><button id="savingHome"></button>
-<button id="diagnosticHome"></button></div></section><section hidden id="morePage"><h1>Más</h1><div id="allLinks"></div><button class="outline" id="moreSettings">Configuración ›</button></section>
+<button id="diagnosticHome"></button></div></section><section hidden id="morePage"><h1>Más</h1><input id="searchTools" type="search" placeholder="Buscar función…" aria-label="Buscar función"><div id="allLinks"></div><button class="outline" id="moreSettings">Configuración ›</button></section>
 <section hidden id="settingsPage"><h1>Configuración</h1><div class="prefs">
 <section class="panel"><h3>Mi libro</h3><button id="booksSettings">Administrar libros</button><button id="manageTags">Etiquetas ›</button><button id="manageTemplates">Plantillas ›</button>
 <label>Cuenta predeterminada<select id="defaultAccount"></select></label>
@@ -42,7 +44,7 @@
 <label>Inicio de semana<select id="weekStart"><option>Domingo</option><option>Lunes</option></select></label>
 <h3>Registro</h3><label>Teclado de este dispositivo<select id="keyboardMode"><option value="pad">Integrado</option><option value="system">Del sistema</option></select></label>
 <label><input type="checkbox" id="autoMode"> Autocompletado adaptativo</label></section></div>
-<h3>Organizar Balance</h3><p class="help">Usa las flechas para cambiar el orden. Desactivar oculta los accesos y conserva el historial y los cálculos.</p><div class="panel" id="blockList"></div></section><div id="screenSlot"></div>
+<h3>Menú principal</h3><div class="panel" id="navChoices"></div><label class="tick"><input type="checkbox" id="rememberPanels">Recordar el desglose mensual de préstamos y las mensualidades futuras de tarjetas</label><h3>Organizar Balance</h3><label class="tick"><input type="checkbox" id="smartBlocks">Priorizar según mi actividad</label><p class="help">Usa las flechas para cambiar el orden. Desactivar oculta los accesos y conserva el historial y los cálculos.</p><div class="panel" id="blockList"></div></section><div id="debtTabs" hidden><button id="showDebts">Préstamos</button><button id="showCredit">Tarjetas</button></div><div id="screenSlot"></div>
 <section id="directory" hidden>
 <div class="heading"><h1 id="pageTitle">Cuentas</h1><button class="primary" id="addItem">+ Cuenta</button></div>
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
@@ -50,7 +52,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 15.3 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 16.1 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -89,7 +91,7 @@
 </form></dialog>
 <dialog id="cards" aria-labelledby="cardHeader">
 <div class="top"><h3 id="cardHeader">Tarjetas de crédito</h3><button data-close aria-label="Cerrar">✕</button></div>
-<div class="fields"><div class="loanLine"><select aria-label="Tarjeta" id="cardSelect"></select><button id="addCard">+ Tarjeta</button></div><div id="cardBody"></div></div></dialog>
+<div class="fields"><div class="loanLine"><select aria-label="Tarjeta" id="cardSelect"></select><button id="addCard">+ Tarjeta</button></div><div id="cardTools"><button id="editCard">Editar tarjeta</button><button id="removeCard">Eliminar o archivar</button></div><small role="status" id="cardNotice"></small><div id="cardBody"></div></div></dialog>
 <dialog id="mergeDialog"><div class="top"><h3>Fusionar</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><h4 id="mergeFrom"></h4>
 <label>Combinar con<select id="mergeOther"></select></label>
@@ -232,7 +234,7 @@
 <div class="top"><h3 id="quickHeading"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><label>Nombre<input id="quickName" maxlength="45" required></label>
 <label id="quickGroup">Grupo<select id="quickParent"></select></label>
-<label id="quickNatureRow">Tipo<select id="quickNature"><option>Débito</option><option>Efectivo</option><option>Monedero</option><option>Ahorro</option><option>Inversión</option><option>Otra</option></select></label>
+<label id="quickNatureRow">Tipo<select id="quickNature"><option>Débito</option><option>Efectivo</option><option>Transporte</option><option>Ahorro</option><option>Inversión</option><option>Otra</option></select></label>
 <label id="quickScopeRow">Permitir en<select id="quickScope"></select></label>
 <div class="grid"><label>Emoji<input id="quickEmoji" maxlength="12" required></label><label>Color<input type="color" id="quickColor"></label></div>
 <p class="help" id="quickNote"></p><p id="quickError" role="alert"></p></div>
@@ -357,4 +359,4 @@
 <div class="fields"><div id="diagSummary" role="status"></div><label class="loanLine" id="auditPeriod">Mes a comprobar<input id="auditMonth" type="month" min="1000-01" max="9998-12"></label><button id="scanBook" class="primary">Revisar libro</button><div id="mathResults"></div><div id="diagRows"></div><button class="outline" id="journalFromDiag">Historial de cambios ›</button></div></dialog>
 <dialog id="journal" aria-labelledby="journalTitle"><div class="top"><h3 id="journalTitle">Historial de cambios</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div id="journalStatus" role="status"></div><div id="journalBody"></div></div></dialog>
-</body></html>
+<dialog id="colorPicker"><div class="top"><h3>Elegir color</h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields"><div id="swatches"></div><label>Color personalizado<input id="hexValue" maxlength="7" placeholder="#A76FC7" autocomplete="off"></label><p id="colorNote" role="alert"></p><button class="primary" id="useColor">Aplicar color</button></div></dialog></body></html>

@@ -1,3 +1,4 @@
+import {mountNav} from './navigation'
 import {$,input} from '../components/ui'
 import {readPref,savePref} from '../components/format'
 import {own,enabled,type Book} from '../core/ledger'
@@ -11,7 +12,7 @@ const labels:Record<string,string>={
   serviceHome:'Suscripciones',savingHome:'Metas y deseos',worthHome:'Balance patrimonial',
   calendarHome:'Calendario',reportsHome:'Balance y gráficas',forecastHome:'Proyecciones',diagnosticHome:'Diagnóstico'
 }
-const tabs:Record<string,string>={activityBlock:'moves',loanHome:'loans',budgetHome:'bags'}
+
 const styles={blue:'Azul',walnut:'Nogal'}
 export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
   const nav=$('nav'),first=nav.querySelector('button')!
@@ -50,20 +51,34 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
     btn.textContent=text;btn.onclick=fn;el.append(btn)
     return btn
   }
+  input('rememberPanels').checked=readPref('rememberPanels')==='yes'
+  $('rememberPanels').onchange=()=>savePref('rememberPanels',input('rememberPanels').checked?'yes':'no')
+  const updateMenu=mountNav(route,labels,mode)
+  input('smartBlocks').checked=readPref('smartBlocks')==='yes'||(!readPref('smartBlocks')&&!readPref('blocks'))
+  input('smartBlocks').onchange=()=>{
+    savePref('smartBlocks',input('smartBlocks').checked?'yes':'no')
+    arrange();render()
+  }
+  function prioritize(){
+    const b=get()
+    if(!b||!input('smartBlocks').checked)return
+    const weights:Record<string,number>={accountBlock:100,quickBlock:99,activityBlock:98}
+    const credit=new Set(b.items.filter(a=>a.card).map(a=>a.id))
+    for(const e of b.entries.slice(0,40)){
+      const id=e.renewal?'serviceHome':e.loan?'loanHome':credit.has(e.to||e.account)?'cardHome':e.to?'budgetHome':''
+      if(id)weights[id]=(weights[id]??0)+1
+    }
+    if(b.cycles?.length)weights.budgetHome=(weights.budgetHome??0)+3
+    if(b.goals?.some(g=>g.active))weights.savingHome=2
+    for(const id of [...order].sort((a,b)=>(weights[b]??0)-(weights[a]??0)))$('blocks').append($(id))
+  }
   function arrange(){
     $('blockList').replaceChildren()
-    $('allLinks').replaceChildren()
+    updateMenu()
     order.forEach((id,i)=>{
-      const title=labels[id]!,tab=tabs[id],state=mode(id)
+      const title=labels[id]!,state=mode(id)
       $('blocks').append($(id))
       $(id).hidden=state!=='on'
-      if(tab)$(tab+'Nav').hidden=state!=='on'
-      if(state!=='off')action($('allLinks'),title+'  ›',()=>{
-        if(tab)route(tab)
-        else if(id==='quickBlock')$('allTemplates').click()
-        else if(id==='accountBlock')$('manage').click()
-        else $(id).click()
-      })
       const row=document.createElement('div')
       const label=document.createElement('label')
       label.textContent=title
@@ -75,6 +90,7 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
       label.append(select);row.append(label)
       for(const step of [-1,1]){
         const button=action(row,step<0?'↑':'↓',()=>{
+          input('smartBlocks').checked=false;savePref('smartBlocks','no')
           order.splice(i,1);order.splice(i+step,0,id)
           savePref('blocks',order.join(','));arrange()
         })
@@ -83,6 +99,7 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
       }
       $('blockList').append(row)
     })
+    prioritize()
     $('entryLoans').dataset.off=String(mode('loanHome')==='off')
   }
   function route(next:string){
@@ -97,11 +114,17 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
     $('activityBlock').hidden=next!=='moves'&&mode('activityBlock')!=='on'
     $('screenName').textContent=next==='moves'?'Movimientos':'Balance'
     for(const btn of $('destinations').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.id===next+'Nav'))
-    if(next==='loans'||next==='bags'){
-      const loan=next==='loans'
-      slot.append($(loan?'loans':'budgets'))
-      $(loan?'loanHome':'budgetHome').click()
+    const debt=next==='loans'||next==='cards'
+    $('debtTabs').hidden=!debt||mode('cardHome')==='off'||mode('loanHome')==='off'
+    $('showDebts').setAttribute('aria-pressed',String(next==='loans'))
+    $('showCredit').setAttribute('aria-pressed',String(next==='cards'))
+    if(next==='cards'&&$('cardsNav').hidden)$('loansNav').setAttribute('aria-pressed','true')
+    if(debt||next==='bags'){
+      slot.append($(debt?next:'budgets'))
+      $(next==='cards'?'cardHome':debt?'loanHome':'budgetHome').click()
     }
+    if(next==='balance')prioritize()
+    if(next==='more'){input('searchTools').value='';updateMenu()}
     if(next==='settings'){
       const b=get()
       input('themeMode').value=readPref('theme')||'dark'
@@ -110,7 +133,7 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
     }
     window.scrollTo(0,0)
   }
-  for(const btn of $('destinations').querySelectorAll('button'))btn.onclick=()=>route(btn.id.slice(0,-3))
+
   $('gear').onclick=$('moreSettings').onclick=()=>route('settings')
   $('manageTags').onclick=()=>$('tagHome').click()
   $('allMoves').onclick=()=>route('moves')

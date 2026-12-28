@@ -1,0 +1,90 @@
+:root{--navPanel:var(--surface,#fff);--navWidth:216px}
+:root[data-theme=dark]{--navPanel:var(--surface,#141f30)}
+:root.compactNav{--navWidth:80px}
+#screenSlot{min-width:0}
+#debtTabs,#overviewNav,#cardTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+#debtTabs button,#overviewNav button,#cardTools button,.colorShortcut{font-size:14px;color:var(--muted);padding:6px 13px;border-radius:12px;min-height:40px}
+#debtTabs [aria-pressed=true],#overviewNav [aria-pressed=true],#cardTools button,.colorShortcut{background:color-mix(in srgb,var(--blue) 11%,transparent);color:var(--blue)}
+#cardTools #removeCard{color:var(--expense);background:color-mix(in srgb,var(--expense) 9%,transparent)}
+#cardNotice:not(:empty){padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+#overview{touch-action:pan-y;min-height:230px}
+#overview #total{margin-bottom:0}
+#ownAmount{font-size:14px;margin:5px 0 19px;opacity:.9}
+#heroAlt>div{display:flex;gap:20px;flex-wrap:wrap}
+#heroAlt strong,#weekly strong{display:block;font-size:18px;overflow-wrap:anywhere}
+#heroAlt{overflow-wrap:anywhere}
+#weekly{display:grid;align-items:center;grid-template-columns:1.5fr repeat(3,1fr);gap:12px;background:var(--navPanel);border:1px solid var(--line);border-radius:17px;padding:17px 21px}
+#weekly span{min-width:0}
+#weekly span:first-child{font-weight:650}
+#weekly small{margin-top:4px;font-size:12px}
+#weekly span:not(:first-child){font-size:13px;color:var(--muted)}
+#weekly .positive{color:var(--green)}
+#weekly .negative{color:var(--expense)}
+#home.moving #overviewNav,#home.moving #weekly{display:none}
+#home #overviewNav{flex-wrap:nowrap;gap:3px}
+#navChoices{padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#navChoices small{grid-column:1/-1}
+#navChoices label{margin:0;min-width:0}
+#navChoices select{width:100%}
+#morePage #allLinks{align-items:start}
+#allLinks section{min-width:0}
+#allLinks h3{margin:10px 0}
+#allLinks section button{align-items:center;min-height:48px;padding:11px 15px;margin:6px 0}
+#allLinks section button span{color:var(--blue);font-size:18px}
+#swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:6px;margin-bottom:15px}
+#swatches button{height:46px;min-height:40px;border-radius:14px;border:1px solid #8885}
+#swatches [aria-pressed=true]{outline:3px solid var(--blue);outline-offset:3px}
+#swatches [aria-pressed=true]:after{content:'✓';font-size:20px;color:white;text-shadow:0 1px 4px #000}
+#useColor{width:100%}
+#colorNote{color:var(--expense)}
+.colorShortcut{width:100%;margin-top:6px}
+body #new{z-index:7;position:fixed;box-shadow:0 6px 20px #0003}
+body:has(dialog:modal) #new{visibility:hidden}
+@media(min-width:961px){
+  body{padding-left:var(--navWidth);padding-bottom:64px}
+  body header .bar{justify-content:flex-end}
+  body header .logo{margin-right:auto}
+  body #destinations{position:fixed;inset:0 auto 0 0;width:var(--navWidth);z-index:8;background:var(--navPanel);border-right:1px solid var(--line);padding:14px;flex-direction:column;gap:8px;align-items:stretch;overflow-y:auto}
+  body #destinations button{justify-content:flex-start;gap:13px;padding:12px 14px;min-height:48px;font-size:15px;overflow-wrap:anywhere}
+  body #destinations #railToggle{border-bottom:1px solid var(--line);margin-bottom:16px;border-radius:0;color:var(--blue)}
+  .compactNav #destinations span{display:none}
+  .compactNav #destinations button{justify-content:center}
+  body #new{bottom:24px;right:28px;padding:14px 20px;border-radius:18px}
+  body #blocks:has(#accountBlock:first-child:not([hidden])){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  #blocks>#accountBlock:first-child{grid-column:2;grid-row:1 / span 2}
+  #overview .scene{max-width:56%;height:auto}
+}
+@media(max-width:960px){
+  body #destinations #railToggle{display:none}
+  body #destinations button{min-width:0}
+  #destinations span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body #new{right:16px;bottom:calc(84px + env(safe-area-inset-bottom));border-radius:50%;width:54px;height:54px;font-size:0;gap:0}
+  body #new svg{width:25px;height:25px}
+  body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:640px){
+  #home #overview{min-height:188px}
+  #home #overviewNav button{font-size:clamp(11px,3.2vw,14px);padding:5px 6px;flex:auto;white-space:nowrap}
+  #weekly{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:13px}
+  #weekly span:first-child{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;align-items:center}
+  #weekly span:not(:first-child){font-size:12px}
+  #weekly strong{font-size:clamp(13px,3.8vw,17px)}
+  #ownAmount{font-size:13px}
+  #heroAlt h2{margin:10px 0 20px}
+  #heroAlt>div{gap:10px}
+  #heroAlt>div span{max-width:47%}
+  #heroAlt strong{font-size:15px}
+  #navChoices{grid-template-columns:1fr}
+}
+@media(min-width:961px){
+  body #new{left:16px;right:auto;width:calc(var(--navWidth) - 32px)}
+  .compactNav body #new{font-size:0;gap:0;padding:12px;width:48px;height:48px;border-radius:50%}
+  body #destinations{padding-bottom:94px}
+  body #new{z-index:9}
+  body header .logo{margin-right:4px}
+}
+@media(max-width:960px){
+  #destinations #movesNav{flex:1.45}
+  #destinations #servicesNav,#destinations #forecastNav{flex:1.5}
+  body #destinations button{font-size:clamp(10px,2.75vw,13px)}
+}

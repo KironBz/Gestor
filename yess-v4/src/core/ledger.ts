@@ -11,7 +11,7 @@ import {validateRounds,type Cycle} from './rounds'
 import {validateBudget,type Budget} from './budgets'
 export type Account=string
 export type Entity='account'|'category'|'person'
-export const nature=['Efectivo','Débito','Monedero','Ahorro','Inversión','Crédito','Otra']
+export const nature=['Efectivo','Débito','Transporte','Ahorro','Inversión','Crédito','Otra']
 export interface Item {
   favorite?:boolean
   description?:string
@@ -94,8 +94,8 @@ export function demo():Book{
   }
   add('account','mp','Mercado Pago','💳','#45b7fa',{initial:6500,nature:'Débito'})
   add('account','Efectivo','Efectivo','💵','#28b498',{initial:10000,nature:'Efectivo'})
-  add('account','Metro','Metro','🚇','#fc9743',{initial:0,nature:'Monedero'})
-  add('account','Metro 2','Metro 2','🚆','#ef767a',{initial:0,nature:'Monedero'})
+  add('account','Metro','Metro','🚇','#fc9743',{initial:0,nature:'Transporte'})
+  add('account','Metro 2','Metro 2','🚆','#ef767a',{initial:0,nature:'Transporte'})
   for(const [id,name,emoji] of [['debt','Deudas','📩'],['subs','Suscripciones','🎬'],['spare','Reserva','🛟']] as const)
     add('account',id,name,emoji,'#739af3',{parent:'mp',nature:'Débito',reserved:true,initial:0,envelope:id==='debt'?'Sobre 120':''})
   add('account','cashbag','Sobre físico','✉️','#5fbaa4',{parent:'Efectivo',nature:'Efectivo',reserved:true,initial:0,envelope:'Sobre 120'})
@@ -168,7 +168,7 @@ export function validate(book:Book){
       check(p.type===a.type && !p.parent && !p.owner && a.type!=='person' && (!p.archived||a.archived),'Grupo no válido o archivado.')
     }
     if(a.type==='account'){
-      check(Number.isSafeInteger(a.initial) && nature.includes(a.nature!))
+      check(Number.isSafeInteger(a.initial) && (a.nature==='Monedero'||nature.includes(a.nature!)))
       if(a.owner)check(a.nature!=='Crédito','El resguardo requiere una cuenta de fondos, no crédito.')
       if(a.owner)check(find(book,a.owner).type==='person' && !find(book,a.owner).archived,'Conserva la persona vinculada al resguardo.')
       if(a.envelope)check(a.reserved && own(a),'Los sobres requieren ahorro propio reservado.')

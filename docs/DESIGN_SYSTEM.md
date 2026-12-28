@@ -162,3 +162,11 @@ Configuración y Diagnóstico abren el mismo historial local. Las tarjetas prese
 ## Alpha 15.3 · Comprobación matemática
 
 El selector de mes queda en Diagnóstico. El resumen plegado conserva el mes auditado y el número de controles superados. Al desplegarlo aparecen las comprobaciones, saldos globales y cifras del periodo. El control de privacidad oculta importes. Las discrepancias se muestran como críticas sin ofrecer correcciones automáticas.
+
+## 16.1 · Navegación y lectura de Balance
+
+- El menú inicial contiene Balance, Movimientos, Deudas, Sobres y Más. Se pueden reasignar cuatro posiciones conservando Balance. Más agrupa destinos y filtra sin distinguir mayúsculas ni acentos.
+- En móvil la captura se abre con +. En escritorio la barra lateral se puede contraer y contiene el acceso a Movimiento.
+- La cabecera admite gesto horizontal y botones. La semana muestra flujos propios hasta hoy y excluye transferencias. Próximo pago considera vencimientos pendientes y cargos programados en el horizonte de un año. Las deudas sin fecha se consultan en Deudas.
+- El orden manual de bloques tiene prioridad sobre el automático. Recordar los desgloses es opcional y empieza desactivado.
+- La paleta ofrece 20 tonos y un campo hexadecimal con vista previa. Cancelar conserva el color original.

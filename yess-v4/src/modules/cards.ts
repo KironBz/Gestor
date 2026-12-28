@@ -1,4 +1,4 @@
-import {dateLabel} from '../components/format'
+import {dateLabel,rememberPanel} from '../components/format'
 import {amount,enabled,find,today,type Book,type Entry,type Kind} from '../core/ledger'
 import {exposure,reduction,cards,installments,related,statement,type Card} from '../core/cards'
 import {exceeds,policy} from '../core/loans'
@@ -36,6 +36,8 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
     $('cardHome').innerHTML='<span>💳 Tarjetas de crédito<em>'+(list.length?'Deuda total · '+pesos(debt):'Configura tu primera tarjeta')+'</em></span><span>Ver →</span>'
     if(!panel.open)return
     select.replaceChildren(...list.map(a=>new Option(a.emoji+' '+a.name,a.id)))
+    $('cardTools').hidden=!list.length
+    $('cardNotice').textContent=''
     select.hidden=!list.length
     const a=list.find(x=>x.id===id)||list[0]
     const body=$('cardBody')
@@ -72,10 +74,11 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
       '<details><summary>Registrar mínimo del corte</summary><label>Importe original del estado de cuenta<input id="minBill" inputmode="decimal" value="'+(cutMin===undefined?'':fmt(cutMin))+'"></label><button id="saveMin">Guardar mínimo</button><em id="minError" role="alert"></em></details>'+
       '<em>Estimación con tus movimientos. Confirma importes y fechas en el estado de cuenta.</em></section>'+
       line('Compras después del corte',pesos(s.after))+line('Próximo corte',date(s.next))+
-      '<details class="loanBox"><summary>Mensualidades futuras · '+upcoming.size+'</summary>'+
+      '<details id="futurePayments" class="loanBox"><summary>Mensualidades futuras · '+upcoming.size+'</summary>'+
       ([...upcoming].map(([d,n])=>'<details><summary>'+date(d)+' · '+pesos(n)+'</summary>'+rows(d)+'</details>').join('')||'<em>Sin pagos futuros.</em>')+'</details>'+
       '<h3>Movimientos</h3><em>Toca una compra para otra persona para ver su préstamo. Puedes diferir compras personales de contado pendientes.</em><div id="cardEvents">'+
       (events.map(e=>movement(b,e)).join('')||'<p>Sin movimientos.</p>')+'</div>'
+    rememberPanel($<HTMLDetailsElement>('futurePayments'),'card')
     $('buyCard').onclick=()=>open('Gasto',undefined,'',a.id)
     $('payCard').onclick=()=>open('Transferencia',undefined,s.billed?fmt(s.billed):'',a.id)
     $('rewardCard').onclick=()=>open('Ingreso',undefined,'',a.id)
@@ -91,7 +94,7 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
     $('cardEvents').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>open(events[i]!.kind,events[i]))
   }
   function show(id?:string){
-    if(!panel.open)panel.showModal()
+    if(!panel.open){if(panel.parentElement?.id==='screenSlot')panel.show();else panel.showModal()}
     draw(id)
     panel.querySelector('.fields')!.scrollTop=0
   }

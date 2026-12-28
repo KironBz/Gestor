@@ -3,6 +3,7 @@ import {readPref,savePref} from '../components/format'
 import {own,enabled,type Book} from '../core/ledger'
 import {options} from './directory'
 import './shell.css'
+import './walnut.css'
 
 const labels:Record<string,string>={
   quickBlock:'Registro rápido',loanHome:'Préstamos y deudas',activityBlock:'Movimientos',
@@ -11,7 +12,7 @@ const labels:Record<string,string>={
   calendarHome:'Calendario',reportsHome:'Balance y gráficas',forecastHome:'Proyecciones'
 }
 const tabs:Record<string,string>={activityBlock:'moves',loanHome:'loans',budgetHome:'bags'}
-const styles={blue:'Azul',forest:'Bosque'}
+const styles={blue:'Azul',walnut:'Nogal'}
 export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
   const nav=$('nav'),first=nav.querySelector('button')!
   const mobile=matchMedia('(max-width:640px), (pointer:coarse)').matches
@@ -30,8 +31,9 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
     $('palette').append(btn)
   }
   const chosen=readPref('style')
-  if(chosen&&chosen!=='forest'&&chosen!=='blue')savePref('style','blue')
-  appearance(chosen==='forest'?'forest':'blue')
+  const style=chosen==='forest'||chosen==='walnut'?'walnut':'blue'
+  if(chosen&&chosen!==style)savePref('style',style)
+  appearance(style)
   for(const key of ['weekStart','dateStyle','keyboardMode']){
     const pref=key==='keyboardMode'?keyboard:key
     input(key).value=readPref(pref)??(key==='keyboardMode'?(mobile?'pad':'system'):key==='weekStart'?'Domingo':'YYYY/MM/DD')

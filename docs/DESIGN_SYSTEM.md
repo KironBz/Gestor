@@ -129,10 +129,10 @@ Los selectores conservan la navegación por dos niveles. El botón inferior refl
 
 Balance, Movimientos, Préstamos, Sobres y Más comparten barra superior en escritorio e inferior hasta 960 px. Balance mantiene el disponible como referencia y permite ordenar los demás bloques. Los estados Visible, Solo en Más y Desactivado afectan los accesos. Los flujos que dependen de registros existentes mantienen sus vínculos.
 
-El engrane reúne los catálogos y las preferencias. Los estilos Azul y Bosque conservan el verde de ingresos y el rojo de gastos. La selección de tema admite el sistema. El autocompletado sigue siendo adaptativo con un interruptor general.
+El engrane reúne los catálogos y las preferencias. Los estilos Azul y Nogal conservan el verde de ingresos y el rojo de gastos. La selección de tema admite el sistema. El autocompletado sigue siendo adaptativo con un interruptor general.
 
-## Alpha 14.3 · Bosque y selector de libro
+## Alpha 14.3.1 · Nogal y selector de libro
 
-Azul sigue como opción predeterminada. Bosque conserva la distribución y cambia el fondo, las superficies, los controles y el paisaje del encabezado. En oscuro combina fondo #142D26, tarjetas #213E35 y acentos #ABF3CE. En claro usa fondo #F3FFF8 y acentos #137354. Las preferencias de estilos retirados vuelven a Azul. Los importes conservan sus colores y signos.
+Azul sigue como opción predeterminada. Nogal sustituye a Bosque en el selector y en las preferencias locales. En modo oscuro combina fondo #211712, tarjetas #35251C y acentos #FFC588. En modo claro usa fondo #FAF2E6, tarjetas #FFFDF7 y acentos #90411B. La veta vectorial se limita a la tarjeta de saldo y queda integrada en el HTML para funcionar sin conexión. Los ingresos y gastos conservan sus signos y colores semánticos.
 
 El selector junto a YESS indica el libro abierto o la copia temporal. El gestor muestra el número de libros, cuentas y movimientos, con opciones distintas para el libro actual y los inactivos. El estado de guardado aparece en el pie. Los conflictos de escritura requieren recuperar los cambios o recargar.

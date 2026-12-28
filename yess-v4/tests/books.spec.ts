@@ -71,18 +71,18 @@ test('La importación puede conservarse como un libro aparte',async({page:p})=>{
 })
 test.describe('Primer uso',()=>{
   test.use({storageState:{cookies:[],origins:[]}})
-  test('Personal vacío, Bosque y recargas inmediatas',async({page:p})=>{
+  test('Personal vacío, Nogal y recargas inmediatas',async({page:p})=>{
     await p.goto('/')
     await expect(p.locator('#bookSwitch')).toHaveText('Personal')
     await expect(p.locator('#total')).toHaveText('$0.00')
     await p.click('#gear')
-    await p.click('button[data-style=forest]')
+    await p.click('button[data-style=walnut]')
     await p.click('#balanceNav')
     for(let n=1;n<=6;n++){
       await p.click('#income');await p.click('#save')
       await p.reload()
       await expect(p.locator('#total')).toHaveText('$'+n*50+'.00')
-      await expect(p.locator('html')).toHaveAttribute('data-style','forest')
+      await expect(p.locator('html')).toHaveAttribute('data-style','walnut')
     }
     await create(p,'Prueba','demo')
     await expect(p.locator('#total')).toHaveText('$165.00')

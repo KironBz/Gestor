@@ -1,0 +1,50 @@
+#palette [data-style=walnut]:before{
+  background:linear-gradient(135deg,#653720 38%,#ac6031 39% 63%,#f2c484 64%)
+}
+:root[data-style=walnut]{
+  --blue:#90411b;--muted:#745846;--line:#e6d4be;
+  --surface:#fffdf7;--base:#faf2e6;--soft:#f5e4cf;--field:#fffbf4;
+  --ink:#3a2115;--action:#92431c;--buttonText:#fffaf0;
+  --sky:linear-gradient(109deg,#f5d7a6,#ffebc8 48%,#eba461);
+  --sun:#fff1b6;--ridge:#d58c53;--hill:#b56332;--city:#794021;--rail:#502715;
+  --train-carriage:#ffefd3;--train-window:var(--rail);--train-stripe:#e77431;
+  --green:#00694f;--expense:#b5263d
+}
+:root[data-style=walnut][data-theme=dark]{
+  --blue:#ffc588;--muted:#dbc2ab;--line:#604634;
+  --surface:#35251c;--base:#211712;--soft:#503523;--field:#2a1c15;
+  --ink:#fff2dd;--action:#ffbd78;--buttonText:#361e0e;
+  --sky:linear-gradient(109deg,#512912 0%,#713914 48%,#c47733 100%);
+  --sun:#ffdc8a;--ridge:#de995b;--hill:#ab5b30;--city:#703619;--rail:#402013;
+  --green:#87edc3;--expense:#ff9f9f
+}
+:root[data-style=walnut] body{background:var(--base);color:var(--ink)}
+:root[data-style=walnut] :is(header,.quick button,.panel,dialog,#destinations){background:var(--surface);color:var(--ink)}
+:root[data-style=walnut] .hero{background:var(--sky);color:var(--ink);border:1px solid color-mix(in srgb,var(--ridge) 62%,var(--surface))}
+:root[data-style=walnut] .hero:before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:url('./walnut.svg?inline') center / 600px 172px repeat;
+  opacity:.105
+}
+:root[data-style=walnut][data-theme=light] .hero:before{filter:brightness(.38);opacity:.11}
+:root[data-style=walnut] .hero :is(span,#view,h2){color:var(--ink)}
+:root[data-style=walnut] .hero #stats span:first-child strong{color:var(--green)}
+:root[data-style=walnut] .hero #stats span:last-child strong{color:var(--expense)}
+:root[data-style=walnut] #stats span+span{border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
+[data-style=walnut] .scene circle{fill:var(--sun)}
+[data-style=walnut] .scene [fill="#698bb8"]{fill:var(--ridge)}
+[data-style=walnut] .scene [fill="#446e99"]{fill:var(--hill)}
+[data-style=walnut] .scene [fill="#28476c"]{fill:var(--city)}
+[data-style=walnut] .scene [fill="#122a49"]{fill:var(--rail)}
+[data-style=walnut] .scene [stroke="#80dfd2"]{stroke:#ffcb80}
+[data-style=walnut] .scene [stroke="#daeaea"]{stroke:var(--rail)}
+:root[data-style=walnut] :is(.outline,.quick b,.empty svg:not(.scene),#theme:hover,#types [aria-pressed=true],.movement b,#revise #difference){background-color:var(--soft);color:var(--blue)}
+:root[data-style=walnut] :is(input:not(#amount),select,textarea,.moneyBox,#types){background-color:var(--field);border-color:var(--line);accent-color:var(--blue)}
+:root[data-style=walnut] :is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad,#simPad) button{background:var(--soft)}
+:root[data-style=walnut] :is(.primary,#reader .fields .primary){background:var(--action);color:var(--buttonText)}
+:root[data-style=walnut] .empty strong{color:var(--ink)}
+:root[data-style=walnut] #undoBar{background:#623417}
+:root[data-style=walnut] #undoBar button{color:#ffdaa9}
+:root[data-style=walnut] #message{background:var(--ink);color:var(--base)}
+:root[data-style=walnut] :focus-visible{outline-color:var(--blue)}
+:root[data-style=walnut] dialog::backdrop{background:#1e1009a8}

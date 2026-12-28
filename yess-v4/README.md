@@ -1,6 +1,10 @@
-# YESS 4.0 · Alpha 14.3
+# YESS 4.0 · Alpha 14.3.1
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
+
+## Alpha 14.3.1 · Nogal
+
+Desde **Configuración → Apariencia** elige Azul o Nogal. El modo oscuro combina café tostado y miel. El claro usa roble y crema. El selector de tema sigue admitiendo el modo del sistema. Si el navegador tenía Bosque seleccionado, YESS cambia la preferencia a Nogal. Azul sigue como predeterminado.
 
 ## Alpha 14.3 · Exportar y respaldar
 
@@ -24,7 +28,7 @@ Cada libro tiene su aviso de respaldo a los siete días. Solo pedir un JSON v4 c
 
 - Toca el nombre junto a YESS o entra en **Configuración → Administrar libros**. Al empezar desde cero, Personal tiene una cuenta Efectivo en $0 y categorías básicas. Para seguir los recorridos de prueba de las versiones anteriores crea un libro con **Ejemplo**.
 - Puedes tener hasta tres libros locales. Elige entre un libro en blanco, un ejemplo o un duplicado independiente del actual. El nombre se cambia desde el libro abierto. Para eliminar un libro abre primero otro, exporta el que quieras conservar y confirma escribiendo su nombre.
-- Cada cambio de libro vuelve a cargar la aplicación. Los movimientos, cuentas, etiquetas, plantillas y obligaciones pertenecen al libro abierto. Toca **Configuración → Apariencia → Bosque** para probar la variante verde. Las preferencias de interfaz son comunes a todo el navegador en ese origen.
+- Cada cambio de libro vuelve a cargar la aplicación. Los movimientos, cuentas, etiquetas, plantillas y obligaciones pertenecen al libro abierto. Toca **Configuración → Apariencia → Nogal** para probar la paleta de madera. Las preferencias de interfaz son comunes a todo el navegador en ese origen.
 - **Antes de cambiar de archivo HTML**, exporta el JSON desde la versión anterior. Si el navegador permite leer el libro local anterior al iniciar la base, se crea Libro anterior sin sobrescribir el original. En otro perfil, dirección o ruta puede aparecer Personal en cero. Para recuperar una exportación abre **Configuración → Datos y respaldos → Importar JSON → Abrir copia temporal**. Revisa los totales, toca el aviso de copia temporal y elige **Guardar como libro nuevo**. La copia manual de prueba de la versión anterior sigue en Abrir copia guardada.
 - El guardado automático es local. La parte inferior indica cuándo terminó. Si dos pestañas cambian el mismo libro, la segunda ofrece descargar su versión antes de recargar. Conserva exportaciones externas, sobre todo antes de limpiar el navegador. Esta versión no sincroniza dispositivos.
 
@@ -188,7 +192,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha14.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha14.3.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

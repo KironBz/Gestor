@@ -12,12 +12,12 @@
 <g fill="#28476c"><path d="M70 198V139H95V123H118V155H151V99H169V136H211V161H234V135H258V194ZM362 156V83H386V101H408V62H416V45H427V62H438V134H469V200H362"/></g>
 <path d="M15 194L466 124M20 200L466 133" stroke="#80dfd2" stroke-width="3"/>
 <g transform="rotate(-9 280 154)"><path fill="#122a49" d="M74 150H477V157H74Z"/>
-<g id="train"><path d="M115 148L132 123Q136 115 151 115H237V148Z" fill="#e5f6eb"/><path d="M124 136L135 121H152V136Z" fill="#193456"/>
-<path fill="#183654" d="M158 121H173V136H158ZM179 121H194V136H179ZM200 121H215V136H200ZM222 121H232V146H222Z"/>
-<path stroke="#20baaa" stroke-width="5" d="M120 140H237"/></g>
+<g id="train"><path d="M115 148L132 123Q136 115 151 115H237V148Z" fill="var(--train-carriage,#e5f6eb)"/><path d="M124 136L135 121H152V136Z" fill="var(--train-window,#193456)"/>
+<path fill="var(--train-window,#183654)" d="M158 121H173V136H158ZM179 121H194V136H179ZM200 121H215V136H200ZM222 121H232V146H222Z"/>
+<path stroke="var(--train-stripe,#20baaa)" stroke-width="5" d="M120 140H237"/></g>
 <use href="#train" x="126"/><use href="#train" x="252"/>
-<path fill="#e5f6eb" d="M241 115H279V148H241ZM367 115H405V148H367Z"/><path fill="#193456" d="M245 121H258V136H245ZM263 121H278V136H263ZM371 121H384V136H371ZM389 121H404V136H389Z"/>
-<path stroke="#20baaa" stroke-width="5" d="M241 140H279M367 140H405"/></g>
+<path fill="var(--train-carriage,#e5f6eb)" d="M241 115H279V148H241ZM367 115H405V148H367Z"/><path fill="var(--train-window,#193456)" d="M245 121H258V136H245ZM263 121H278V136H263ZM371 121H384V136H371ZM389 121H404V136H389Z"/>
+<path stroke="var(--train-stripe,#20baaa)" stroke-width="5" d="M241 140H279M367 140H405"/></g>
 <path fill="#122a49" d="M15 205L460 135V210Z"/><path d="M129 47l8 4 8-6m17-15 6 4 7-6m207 8 8 4 7-7" fill="none" stroke="#daeaea" stroke-width="2"/></svg></section>
 <div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ocultos</option></select></div>
 <div class="tagTools"><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
@@ -45,7 +45,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 14.3 · <span id="saveStatus" role="status">Abriendo libro…</span> · Sin sincronización externa.</footer>
+<footer>Alpha 14.3.1 · <span id="saveStatus" role="status">Abriendo libro…</span> · Sin sincronización externa.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>

@@ -1,3 +1,4 @@
+import {mountJournal} from './modules/journal'
 import {mountDiagnostics} from './modules/diagnostics'
 import {mountShell} from './modules/shell'
 import {mountTemplates} from './modules/templates'
@@ -55,14 +56,14 @@ let unsaved:Book
 window.addEventListener('beforeunload',event=>{
   if(pending||failed){event.preventDefault();event.returnValue=true}
 })
-function persist(next:Book){
+function persist(next:Book,reverses?:number){
   if(failed)throw Error('Hay cambios pendientes de recuperar.')
   pending++
   unsaved=next
   $('saveStatus').textContent='Guardando…'
   queue=(async()=>{
     try{
-      await db.save(next)
+      await db.save(next,reverses?'undo':'local',reverses)
     }catch(error){
       failed=true
       $('reason').textContent=error instanceof DOMException?'El navegador rechazó el guardado. Comprueba el espacio disponible.':(error as Error).message
@@ -80,10 +81,10 @@ async function flush(){
   await queue
   if(failed)throw Error('No se guardaron los cambios.')
 }
-function commit(next:Book){
+function commit(next:Book,reverses?:number){
   validate(next)
   if(reader.temporary())reader.changed()
-  else persist(next)
+  else persist(next,reverses)
   diagnostics.changed(book,next)
   book=next
   render()
@@ -275,6 +276,7 @@ async function start(){
     db=await library()
     book=db.current.data
     heading=mountBooks(db,flush,reader.temporary,()=>book,reader.saved,exportsPanel.refresh)
+    mountJournal(db,()=>book,commit,flush,reader.temporary)
     exportsPanel.start()
     cloud=mountCloud(db,flush,reader.temporary)
     render()

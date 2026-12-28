@@ -244,3 +244,11 @@ La vista previa genera otro libro mediante la operación ordinaria de eliminaci�
 ## Alpha 15.1.1 · Confirmaciones de duplicados
 
 El diagnóstico local guarda en `approved` pares de identificador y huella SHA-256 de los campos comparados. Al editar o eliminar una entrada se descarta su confirmación. Cada revisión manual comprueba las huellas y excluye los grupos totalmente confirmados. Si solo una parte está confirmada, la vista previa excluye esas entradas de la selección de la copia a eliminar. La decisión no altera el JSON del libro. Las exclusiones individuales indefinidas de duplicados de la versión anterior se descartan al cargar, respetando las pospuestas y las reglas desactivadas.
+
+## Alpha 15.2 · Recuperación por libro
+
+Cada guardado de contenido escribe el libro y su cambio en la misma transacción IndexedDB. El contador local `seq` del registro de biblioteca avanza con cada escritura. La tienda `preferences` usa la clave compuesta `['journal', id, seq]`. La transacción descarta los cambios que excedan el límite de 50. Renombrar mantiene el contador y borrar el libro limpia su historial. El formato del JSON v4 permanece igual.
+
+Cada cambio guarda el origen, la hora, los movimientos afectados antes y después y los valores de las demás secciones que cambiaron. Para restaurar movimientos eliminados se guarda su posición relativa. Un reordenamiento explícito conserva ambas secuencias de identificadores. El historial contiene datos financieros locales, incluso datos eliminados. Los respaldos, las copias de libro y Gist solo reciben el contenido vigente.
+
+La recuperación compara el registro actual con el estado posterior guardado. Para movimientos la comparación se hace por identificador. Para los demás datos, por sección entera. Si hay conflicto, la recuperación se detiene. El libro propuesto pasa por la validación habitual. La confirmación vuelve a comprobar la versión persistida antes de guardar. Una recuperación genera una nueva revisión con referencia al cambio original. La recuperación de un libro descargado desde Gist no modifica la configuración de conexión.

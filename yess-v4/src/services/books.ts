@@ -1,7 +1,8 @@
+import {capacity,changes,type Journal} from '../core/journal'
 import {demo,validate,today,type Book} from '../core/ledger'
 import {key as legacyKey} from './local'
 
-export type RecordBook={id:string,name:string,data:Book,stamp:string,updated:number,created?:string}
+export type RecordBook={seq?:number,id:string,name:string,data:Book,stamp:string,updated:number,created?:string}
 export function blank():Book{
   const b=demo()
   b.items=b.items.filter(a=>a.id===b.primary||a.type==='category'&&!a.parent)
@@ -77,15 +78,31 @@ export async function library(){
     if(rows.some(x=>x.name.localeCompare(name,'es',{sensitivity:'base'})===0))throw Error('Ya existe un libro con ese nombre.')
     return name
   }
+  const historyRange=(id:string)=>IDBKeyRange.bound(['journal',id,0],['journal',id,Number.MAX_SAFE_INTEGER])
   return {
+    history:()=>run<Journal[]>(db,'readonly',(s,p,done,fail)=>{
+      const expected=current
+      const version=s.index('identity').getKey(expected.id)
+      const req=p.getAll(historyRange(expected.id))
+      req.onsuccess=()=>{
+        if(version.result!==expected.stamp||current.stamp!==expected.stamp)fail(Error(conflict))
+        else done(req.result.reverse())
+      }
+    }),
+    clearHistory:()=>catalog((rows,_,p)=>{
+      check(rows.find(x=>x.id===current.id),current)
+      p.delete(historyRange(current.id))
+    }),
     get current(){return current},
     list:()=>catalog(rows=>rows,'readonly'),
-    async save(data:Book){
+    async save(data:Book,source:Journal['source']='local',reverses?:number){
       const before=current,next=record(before.name,data,before.id,before.created)
       // Delete by the expected version, then add under the unique identity.
       // If another tab saved first the previous stamp is absent, so add aborts.
       // Both requests can be committed before returning control to the browser.
-      const tx=db.transaction('books','readwrite')
+      const seq=next.seq=(before.seq??0)+1
+      const journal=changes(before.data,data,seq,source,reverses)
+      const tx=db.transaction(['books','preferences'],'readwrite')
       const store=tx.objectStore('books')
       const saved=new Promise<void>((resolve,reject)=>{
         tx.oncomplete=()=>resolve()
@@ -94,6 +111,9 @@ export async function library(){
       try{
         store.delete(before.stamp)
         store.add(next)
+        const log=tx.objectStore('preferences')
+        log.put(journal,['journal',before.id,seq])
+        if(seq>capacity)log.delete(['journal',before.id,seq-capacity])
         tx.commit?.()
         current=next
       }catch{tx.abort()}
@@ -110,6 +130,7 @@ export async function library(){
       current=await catalog((rows,s)=>{
         check(rows.find(x=>x.id===current.id),current)
         const r=record(unique(name,rows.filter(x=>x.id!==current.id)),current.data,current.id,current.created)
+        r.seq=current.seq
         s.delete(current.stamp);s.add(r)
         return r
       })
@@ -118,10 +139,11 @@ export async function library(){
       const target=rows.find(x=>x.id===r.id)
       check(target,r);validate(target!.data);p.put(r.id,'active')
     }),
-    remove:(r:RecordBook)=>catalog((rows,s,_,active)=>{
+    remove:(r:RecordBook)=>catalog((rows,s,p,active)=>{
       if(rows.length===1||current.id===r.id||active===r.id)throw Error('Abre otro libro antes de eliminar este.')
       check(rows.find(x=>x.id===r.id),r)
       // Reserve the ID without retaining content, preventing resurrection by a stale tab.
+      p.delete(historyRange(r.id))
       s.delete(r.stamp)
       s.add({id:r.id,stamp:crypto.randomUUID()})
     })

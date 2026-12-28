@@ -34,7 +34,7 @@
 <p class="help" id="privacyNote">El ojo de la barra cambia esta opción. Toca un campo numérico para verlo mientras editas. Los nombres y las gráficas siguen visibles.</p>
 <label class="privacyOption"><input type="checkbox" id="codeReports"> Usar códigos en los informes por defecto</label>
 <p class="help">Sustituye los nombres y omite las notas. Los respaldos para restaurar YESS conservan todos los datos.</p>
-<h3>Datos y respaldos</h3><button id="openDiagnosis">Diagnóstico del libro ›</button><button id="exportHub">Exportar y respaldar ›</button><small id="backupInfo"></small><button id="review"><i data-lucide="file-search"></i> Importar JSON y gestionar copias</button><button id="syncHub">Sincronización · GitHub Gist ›</button><small id="syncInfo">Solo en este dispositivo</small></section>
+<h3>Datos y respaldos</h3><button id="openJournal">Historial de cambios ›</button><button id="openDiagnosis">Diagnóstico del libro ›</button><button id="exportHub">Exportar y respaldar ›</button><small id="backupInfo"></small><button id="review"><i data-lucide="file-search"></i> Importar JSON y gestionar copias</button><button id="syncHub">Sincronización · GitHub Gist ›</button><small id="syncInfo">Solo en este dispositivo</small></section>
 <section class="panel"><h3>Apariencia</h3>
 <label>Tema<select id="themeMode"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Sistema</option></select></label>
 <div id="palette"></div>
@@ -50,7 +50,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 15.1.1 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 15.2 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -354,5 +354,7 @@
 </div></dialog>
 <div id="message" role="status" hidden></div>
 <script type="module" src="./src/main.ts"></script><dialog id="diagnostics" aria-labelledby="diagTitle"><div class="top"><h3 id="diagTitle">Diagnóstico del libro</h3><button data-close aria-label="Cerrar">✕</button></div>
-<div class="fields"><div id="diagSummary" role="status"></div><button id="scanBook" class="primary">Revisar libro</button><div id="diagRows"></div></div></dialog>
+<div class="fields"><div id="diagSummary" role="status"></div><button id="scanBook" class="primary">Revisar libro</button><div id="diagRows"></div><button class="outline" id="journalFromDiag">Historial de cambios ›</button></div></dialog>
+<dialog id="journal" aria-labelledby="journalTitle"><div class="top"><h3 id="journalTitle">Historial de cambios</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><div id="journalStatus" role="status"></div><div id="journalBody"></div></div></dialog>
 </body></html>

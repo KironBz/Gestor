@@ -1,0 +1,12 @@
+#journal .fields{overflow:auto;overflow-wrap:anywhere}
+#journalStatus{font-weight:650;line-height:1.45}
+#journalBody p,#journalBody small,#journalBody span{color:var(--muted);font-size:.9rem}
+#journalBody p,#journalBody article{line-height:1.5;margin:10px 0}
+#journalBody button{min-height:42px;margin:5px 6px 5px 0;padding:9px 12px;border-radius:12px;border:1px solid var(--line)}
+#journalBody .journalCard,#journalBody article{display:grid;width:100%;text-align:left;gap:5px;padding:14px;border:1px solid var(--line);border-radius:15px}
+#journalBody .journalCard>*{min-width:0}
+#journalBody .journalCard strong,#journalBody button[aria-pressed=true]{color:var(--blue)}
+#journalBody button[aria-pressed=true],#journalBody .journalCard:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+#journalBody .danger{color:var(--expense)}
+#journalBody h3{margin:16px 0 8px}
+#journalBody .journalCard{justify-content:stretch;grid-template-columns:minmax(0,1fr)}

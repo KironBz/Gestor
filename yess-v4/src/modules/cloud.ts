@@ -158,7 +158,7 @@ export function mountCloud(db:Library,flush:()=>Promise<void>,temporary:()=>bool
           if(fresh.version!==r.remote.version)throw new SyncError('La versión remota cambió. Vuelve a comparar.')
           await latest(r.stamp)
           download(db.current.data,'YESS-antes-de-restaurar-'+today())
-          await db.save(b)
+          await db.save(b,'gist')
           if(r.books.length===1)done(fresh,db.current.stamp)
           else store({...link!,base:'',stamp:'',auto:false})
           location.reload()

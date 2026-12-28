@@ -1,6 +1,14 @@
-# YESS 4.0 · Alpha 15.1.1
+# YESS 4.0 · Alpha 15.2
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
+
+## Alpha 15.2 · Historial de cambios y recuperación
+
+Abre **Configuración → Datos y respaldos → Historial de cambios** o entra desde **Diagnóstico**. El filtro **Eliminados** muestra las operaciones en las que se quitó al menos un movimiento. Elige una tarjeta para consultar el antes y el después, los saldos que cambiarían y el disponible resultante. **Confirmar y deshacer** revierte toda la operación seleccionada. Puedes deshacer la recuperación desde la nueva tarjeta.
+
+Por ejemplo, si eliminaste un gasto de transporte de $10 y luego recibiste $50, recuperarlo conserva el ingreso posterior. El disponible baja $10. Si intentas quitar un préstamo que ya tiene abonos, primero tendrás que revisar los abonos. Una modificación posterior en el mismo movimiento o sección puede impedir la recuperación.
+
+El historial conserva los últimos 50 cambios de contenido de cada libro guardado, a partir de esta versión. Permanece en IndexedDB de este navegador. Incluye datos de los registros eliminados hasta que salgan del historial. No se exporta, copia ni sincroniza. Si deshaces algo, el saldo y los movimientos resultantes sí forman parte del libro normal. Las copias temporales, preferencias visuales y confirmaciones del diagnóstico quedan fuera. **Borrar historial local** requiere confirmación y conserva los datos actuales. Mantén los respaldos habituales.
 
 ## Alpha 15.1.1 · Confirmar movimientos legítimos
 
@@ -250,7 +258,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha15.1.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha15.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

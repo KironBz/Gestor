@@ -154,3 +154,7 @@ El bloque de Balance se puede mover u ocultar. Configuración mantiene un acceso
 ## Alpha 15.1.1 · Duplicados
 
 «Conservar ambos» o «Conservar todos» resuelve el caso y lo retira del informe. «Eliminar duplicado» abre la vista previa. Solo «Revisar en 7 días» y «Desactivar detección» se muestran en avisos ocultos. Si aparece otra copia, la tarjeta indica cuántos movimientos ya se confirmaron.
+
+## Alpha 15.2 · Historial
+
+Configuración y Diagnóstico abren el mismo historial local. Las tarjetas presentan el cambio más reciente primero, con fecha de guardado, tipo e importe cuando procede. El filtro Eliminados considera los movimientos retirados. El detalle distingue el antes y el después del efecto que tendría deshacer ahora. Cuando hay conflicto se explica el motivo y se omite la confirmación. La vista respeta la preferencia de ocultar importes. Borrar el historial requiere una segunda acción explícita.

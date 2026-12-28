@@ -1,0 +1,18 @@
+#backupDue{margin-top:14px;width:100%;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--blue) 10%,transparent);color:var(--blue);padding:10px 12px}
+#backupInfo,#exportSource{padding:5px 0;overflow-wrap:anywhere}
+#exportPanel{width:min(520px,96vw)}
+#exportPanel .fields{padding-top:12px}
+#exportPanel input[type=date]{width:100%;min-width:0}
+#exportPanel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#exportRanges{display:flex;gap:14px;font-size:13px;color:var(--blue);flex-wrap:wrap}
+#exportDetailField{display:flex;gap:9px;align-items:center}
+#exportDetail{width:18px;height:18px;margin:0}
+#exportPreview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+#exportPreview>div{padding:13px;background:color-mix(in srgb,var(--blue) 8%,transparent);border-radius:14px;overflow-wrap:anywhere}
+#exportPreview strong{display:block;margin-top:3px;font-size:18px}
+#exportPreview>small{grid-column:1/-1}
+#exportNow{width:100%}
+#exportNow:disabled{opacity:.45}
+#exportResult{color:var(--blue);font-size:14px}
+#exportReminder{padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:380px){#exportPanel .grid{grid-template-columns:1fr}#exportRanges{gap:8px}#exportPreview strong{font-size:15px}}

@@ -4,15 +4,18 @@ import {$,input,pesos,safe} from '../components/ui'
 import schema from '../core/book.schema.json' with {type:'json'}
 
 export function download(value:unknown,name:string){
+  saveFile(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),name+'.json')
+}
+export function saveFile(blob:Blob,name:string){
   const a=document.createElement('a')
-  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}))
+  const url=URL.createObjectURL(blob)
   a.href=url
-  a.download=name+'.json'
+  a.download=name
   a.click()
   setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 const slot='yess.v4.alpha52.import'
-export function mountReader(get:()=>Book,swap:(b?:Book)=>void,refresh:()=>void){
+export function mountReader(get:()=>Book,swap:(b?:Book)=>void,refresh:()=>void,backup:()=>void){
   const reader=$<HTMLDialogElement>('reader')
   let sequence=0,temporary=false,dirty=false
   function controls(){
@@ -33,7 +36,7 @@ export function mountReader(get:()=>Book,swap:(b?:Book)=>void,refresh:()=>void){
   window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=true}})
   $('review').onclick=$('trial').onclick=()=>{controls();reader.showModal()}
   $('exportBook').onclick=()=>{
-    try{download(native(JSON.parse(JSON.stringify(get()))),'YESS-v4-'+today());dirty=false;controls()}
+    try{backup();dirty=false;controls()}
     catch(err){$('report').textContent=err instanceof Error?err.message:'Revisa el libro antes de exportar.'}
   }
   $('schema').onclick=()=>download(schema,'YESS-v4-esquema')
@@ -86,5 +89,5 @@ export function mountReader(get:()=>Book,swap:(b?:Book)=>void,refresh:()=>void){
       $('convert').onclick=()=>download(b,'YESS-migracion-'+today())
     }catch(err){if(sequence===current)$('report').textContent=err instanceof SyntaxError?'JSON no válido. Revisa comas y comillas.':err instanceof Error?err.message:'No se pudo leer el respaldo.'}
   }
-  return {saved:()=>{dirty=false},temporary:()=>temporary,changed(){dirty=true;controls()}}
+  return {saved:()=>{dirty=false;controls()},temporary:()=>temporary,changed(){dirty=true;controls()}}
 }

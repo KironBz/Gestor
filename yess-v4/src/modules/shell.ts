@@ -11,7 +11,7 @@ const labels:Record<string,string>={
   calendarHome:'Calendario',reportsHome:'Balance y gráficas',forecastHome:'Proyecciones'
 }
 const tabs:Record<string,string>={activityBlock:'moves',loanHome:'loans',budgetHome:'bags'}
-const styles={blue:'Azul',forest:'Bosque',mix:'Azul y morado',violet:'Violeta',red:'Carmesí'}
+const styles={blue:'Azul',forest:'Bosque'}
 export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
   const nav=$('nav'),first=nav.querySelector('button')!
   const mobile=matchMedia('(max-width:640px), (pointer:coarse)').matches
@@ -29,7 +29,9 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
     btn.onclick=()=>{savePref('style',style);appearance(style)}
     $('palette').append(btn)
   }
-  appearance(readPref('style')||'blue')
+  const chosen=readPref('style')
+  if(chosen&&chosen!=='forest'&&chosen!=='blue')savePref('style','blue')
+  appearance(chosen==='forest'?'forest':'blue')
   for(const key of ['weekStart','dateStyle','keyboardMode']){
     const pref=key==='keyboardMode'?keyboard:key
     input(key).value=readPref(pref)??(key==='keyboardMode'?(mobile?'pad':'system'):key==='weekStart'?'Domingo':'YYYY/MM/DD')

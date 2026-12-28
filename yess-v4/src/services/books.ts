@@ -1,15 +1,15 @@
-import {demo,validate,type Book} from '../core/ledger'
+import {demo,validate,today,type Book} from '../core/ledger'
 import {key as legacyKey} from './local'
 
-export type RecordBook={id:string,name:string,data:Book,stamp:string,updated:number}
+export type RecordBook={id:string,name:string,data:Book,stamp:string,updated:number,created?:string}
 export function blank():Book{
   const b=demo()
   b.items=b.items.filter(a=>a.id===b.primary||a.type==='category'&&!a.parent)
   b.items.find(a=>a.id===b.primary)!.initial=0
   return validate(b)
 }
-function record(name:string,data:Book,id=crypto.randomUUID() as string):RecordBook{
-  return {id,name,data:validate(data),updated:Date.now(),stamp:crypto.randomUUID()}
+function record(name:string,data:Book,id=crypto.randomUUID() as string,created=today()):RecordBook{
+  return {id,name,created,data:validate(data),updated:Date.now(),stamp:crypto.randomUUID()}
 }
 const conflict='Otra pestaña modificó el libro. Recarga para ver la última versión.'
 function check(current:RecordBook|undefined,expected:RecordBook){
@@ -58,6 +58,11 @@ export async function library(){
     if(rows.length){
       const r=rows.find(x=>x.id===active)??rows[0]!
       validate(r.data)
+      if(!r.created){
+        const date=new Date(r.updated)
+        r.created=new Date(date.valueOf()-date.getTimezoneOffset()*60000).toISOString().slice(0,10)
+        s.put(r)
+      }
       return r
     }
     const raw=localStorage.getItem(legacyKey)
@@ -76,7 +81,7 @@ export async function library(){
     get current(){return current},
     list:()=>catalog(rows=>rows,'readonly'),
     async save(data:Book){
-      const before=current,next=record(before.name,data,before.id)
+      const before=current,next=record(before.name,data,before.id,before.created)
       // Delete by the expected version, then add under the unique identity.
       // If another tab saved first the previous stamp is absent, so add aborts.
       // Both requests can be committed before returning control to the browser.
@@ -104,7 +109,7 @@ export async function library(){
     async rename(name:string){
       current=await catalog((rows,s)=>{
         check(rows.find(x=>x.id===current.id),current)
-        const r=record(unique(name,rows.filter(x=>x.id!==current.id)),current.data,current.id)
+        const r=record(unique(name,rows.filter(x=>x.id!==current.id)),current.data,current.id,current.created)
         s.delete(current.stamp);s.add(r)
         return r
       })

@@ -3,7 +3,7 @@
 <body inert><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><button id="bookSwitch" aria-haspopup="dialog">Personal</button>
 <nav id="destinations"><button id="balanceNav"><i data-lucide="layout-dashboard"></i>Balance</button><button id="movesNav"><i data-lucide="arrow-right-left"></i>Movimientos</button><button id="loansNav"><i data-lucide="hand-coins"></i>Préstamos</button><button id="bagsNav"><i data-lucide="mail"></i>Sobres</button><button id="moreNav"><i data-lucide="grid-2x2"></i>Más</button></nav><button id="gear" aria-label="Configuración"><i data-lucide="settings"></i></button><button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 </div></header>
-<main class="wrap"><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
+<main class="wrap"><button id="backupDue" hidden></button><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
 <section class="hero"><div><button id="view">Disponible ▾</button><h2 id="total"></h2><div id="stats"></div></div>
 <svg class="scene" viewBox="0 0 460 200" aria-hidden="true">
 <circle cx="307" cy="94" r="83" fill="#ffd891"/>
@@ -29,7 +29,7 @@
 <section hidden id="settingsPage"><h1>Configuración</h1><div class="prefs">
 <section class="panel"><h3>Mi libro</h3><button id="booksSettings">Administrar libros</button><button id="manageTags">Etiquetas ›</button><button id="manageTemplates">Plantillas ›</button>
 <label>Cuenta predeterminada<select id="defaultAccount"></select></label>
-<h3>Datos y respaldos</h3><button id="review"><i data-lucide="file-search"></i> Abrir, guardar o exportar JSON</button><p class="help">Libro local · MXN · Sin sincronización externa</p></section>
+<h3>Datos y respaldos</h3><button id="exportHub">Exportar y respaldar ›</button><small id="backupInfo"></small><button id="review"><i data-lucide="file-search"></i> Importar JSON y gestionar copias</button><p class="help">Libro local · MXN · Sin sincronización externa</p></section>
 <section class="panel"><h3>Apariencia</h3>
 <label>Tema<select id="themeMode"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Sistema</option></select></label>
 <div id="palette"></div>
@@ -45,7 +45,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 14.2 · <span id="saveStatus" role="status">Abriendo libro…</span> · Sin sincronización externa.</footer>
+<footer>Alpha 14.3 · <span id="saveStatus" role="status">Abriendo libro…</span> · Sin sincronización externa.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -275,9 +275,31 @@
 <p class="help">El guardado local depende del navegador y del perfil. Exporta un JSON antes de borrar los datos del sitio o cambiar de dispositivo.</p>
 </div></dialog>
 <dialog id="saveFailure"><div class="fields"><h3>Cambios sin guardar</h3><p id="reason"></p><p>Exporta los cambios de esta pestaña antes de recargar. El archivo conservará esta versión por separado.</p><button id="rescue" class="primary">Exportar cambios</button><button id="restart">Recargar</button></div></dialog>
+<dialog id="exportPanel" aria-labelledby="exportTitle">
+<div class="top"><h3 id="exportTitle">Exportar y respaldar</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<small id="exportSource"></small>
+<label>Formato<select id="exportFormat">
+<option value="full">Respaldo completo · JSON v4</option>
+<option value="ai">Resumen para IA · JSON</option>
+<option value="simple">Movimientos simplificados · JSON</option>
+<option value="xlsx">Excel · XLSX</option>
+<option value="csv">Movimientos · CSV</option>
+</select></label>
+<div id="exportPeriod" hidden>
+<div class="grid"><label>Desde<input id="exportFrom" type="date"></label><label>Hasta<input id="exportTo" type="date"></label></div>
+<div id="exportRanges"><button data-range="month">Mes actual</button><button data-range="semester">Semestre</button><button data-range="all">Todo</button></div>
+<label id="exportDetailField"><input type="checkbox" id="exportDetail"> Incluir concepto, persona y notas</label>
+</div>
+<div id="exportPreview" aria-live="polite"></div>
+<p class="help" id="exportHint"></p>
+<button class="primary" id="exportNow">Descargar respaldo</button>
+<p id="exportResult" role="status"></p>
+<p class="help" id="exportReminder"></p>
+</div></dialog>
 <dialog id="reader"><div class="top"><h3>Datos y migración</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><button id="exportBook" class="outline">Exportar libro actual</button>
-<button id="keepImport" hidden>Guardar como libro nuevo</button><button id="loadCopy" hidden>Abrir copia guardada</button><button id="saveCopy" hidden>Guardar copia en este navegador</button><button id="forgetCopy" hidden>Eliminar copia guardada</button><button id="original" hidden>Volver al libro original</button>
+<button id="reportExport">Otros formatos · Excel, CSV y JSON</button><button id="keepImport" hidden>Guardar como libro nuevo</button><button id="loadCopy" hidden>Abrir copia guardada</button><button id="saveCopy" hidden>Guardar copia en este navegador</button><button id="forgetCopy" hidden>Eliminar copia guardada</button><button id="original" hidden>Volver al libro original</button>
 <h3>Importar JSON</h3><p class="help">Elige un respaldo YESS v2 sin credenciales o un libro v4 de hasta 10 MB. Se procesa en este dispositivo. Abrir una copia no reemplaza tu libro. Exporta o guarda los cambios antes de cerrar.</p>
 <input id="file" type="file" accept=".json,application/json"><div id="report" aria-live="polite"></div>
 <details><summary>Cómo se organiza el JSON</summary><p>version = 4 · revision = número de cambios · primary = ID de la cuenta principal.</p><p>items contiene cuentas, categorías y personas. parent enlaza cada apartado con su grupo. Las tarjetas son cuentas de Crédito con card.</p><p>entries contiene movimientos y préstamos. parts divide compras. policy contiene límites, ponderación y fijos. Importes en centavos enteros y fechas AAAA-MM-DD.</p><button id="schema">Descargar esquema JSON</button></details>

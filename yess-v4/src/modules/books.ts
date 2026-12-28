@@ -1,10 +1,10 @@
 import {demo,type Book} from '../core/ledger'
 import {blank,type Library,type RecordBook} from '../services/books'
 import {$,input} from '../components/ui'
-import {download} from './reader'
+import {saveBackup} from './exportPanel'
 import './books.css'
 
-export function mountBooks(db:Library,flush:()=>Promise<void>,temporary:()=>boolean,get:()=>Book,saved:()=>void){
+export function mountBooks(db:Library,flush:()=>Promise<void>,temporary:()=>boolean,get:()=>Book,saved:()=>void,refresh:()=>void){
   const dialog=$<HTMLDialogElement>('bookManager')
   const field=input('bookName'),error=$('bookError')
   let target:RecordBook|undefined
@@ -51,7 +51,10 @@ export function mountBooks(db:Library,flush:()=>Promise<void>,temporary:()=>bool
         if(!active)button('Abrir',()=>busy(async()=>{await db.select(r);location.reload()}))
         else button('Renombrar',()=>edit('rename'))
       }
-      button('Exportar JSON',()=>download(r.data,'YESS-'+r.name.replace(/[^a-zA-Z0-9áéíóúñ_-]/gi,'-')))
+      button('Exportar JSON',()=>{
+        try{saveBackup(r.data,r);refresh();error.textContent='Descarga solicitada. Verifica el archivo en Descargas.'}
+        catch(e){error.textContent=(e as Error).message}
+      })
       if(!active&&!temporary())button('Eliminar',()=>edit('remove',r))
       $('bookList').append(row)
     }
@@ -73,6 +76,7 @@ export function mountBooks(db:Library,flush:()=>Promise<void>,temporary:()=>bool
         if(field.value!==target!.name)throw Error('El nombre no coincide.')
         const id=target!.id
         await db.remove(target!)
+        try{localStorage.removeItem("yess.backup."+id)}catch{/* Sin preferencias */}
         await show()
         // Only the new books have a private namespace. Older versions keep their own data.
         if(id!=='legacy')try{

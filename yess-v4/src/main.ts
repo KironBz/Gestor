@@ -27,6 +27,7 @@ import {initPreferences} from './components/preferences'
 import {createIcons, LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
 import {balances,validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
 import {library,type Library} from './services/books'
+import {mountExports} from './modules/exportPanel'
 import {mountBooks} from './modules/books'
 import {download} from './modules/reader'
 import {mountReader} from './modules/reader'
@@ -239,7 +240,8 @@ const reader=mountReader(()=>book,next=>{
     input('filter').value=''
     route('balance');render()
   }catch(err){book=previous;render();throw err}
-},()=>heading())
+},()=>{heading();exportsPanel.refresh()},()=>exportsPanel.backup())
+const exportsPanel=mountExports(()=>book,()=>db.current,reader.temporary,reader.saved)
 const tags=mountTags(()=>book,commit,()=>{pageSize=100;render()})
 const scope=()=>reader.temporary()?'temporary.':db.current.id==='legacy'?'':db.current.id+'.'
 mountReports(()=>book,scope)
@@ -262,7 +264,8 @@ async function start(){
   try{
     db=await library()
     book=db.current.data
-    heading=mountBooks(db,flush,reader.temporary,()=>book,reader.saved)
+    heading=mountBooks(db,flush,reader.temporary,()=>book,reader.saved,exportsPanel.refresh)
+    exportsPanel.start()
     render()
     $('saveStatus').textContent='Guardado en este navegador'
   }catch(error){

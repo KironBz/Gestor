@@ -1,6 +1,24 @@
-# YESS 4.0 · Alpha 14.2
+# YESS 4.0 · Alpha 14.3
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
+
+## Alpha 14.3 · Exportar y respaldar
+
+En **Configuración → Datos y respaldos → Exportar y respaldar** revisa el libro de origen y selecciona el formato.
+
+| Formato | Qué contiene | Uso |
+|---|---|---|
+| Respaldo JSON v4 | Todo el libro activo, incluidas personas, notas y operaciones ocultas | Restauración en YESS |
+| Resumen para IA | Ingresos, gastos y diferencias mensuales, con desglose por categoría | Análisis sin nombres de cuentas ni notas |
+| JSON simplificado | Listado con nombres legibles e importes en pesos | Otras herramientas |
+| Excel | Balance mensual, categorías y listado de movimientos | Filtros y análisis en hoja de cálculo |
+| CSV | Listado de movimientos UTF-8 separado por comas | Tratamiento tabular |
+
+Los informes admiten mes actual, semestre natural, todo el historial o dos fechas inclusivas. En los listados puedes incluir concepto, persona y notas. Las etiquetas y nombres de categoría o cuenta podrían identificar a alguien incluso sin marcar esa opción. Revisa el contenido antes de compartirlo. YESS prepara los archivos en el navegador.
+
+El balance incluye solo ingresos y gastos propios según las reglas de Estadísticas. El listado también muestra transferencias, capital de préstamos y dinero ajeno. Los importes se leen junto al tipo y la clasificación. No sumes las filas como si todas fueran gastos.
+
+Cada libro tiene su aviso de respaldo a los siete días. Solo pedir un JSON v4 completo del libro reinicia el plazo. El navegador no comunica a YESS si terminaste la descarga. Verifica el archivo antes de borrar datos. Para recuperarlo usa **Importar JSON y gestionar copias → Abrir copia temporal → Guardar como libro nuevo**. El importador admite hasta 10 MB.
 
 ## Alpha 14.2 · Mis libros
 
@@ -170,7 +188,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha14.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha14.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

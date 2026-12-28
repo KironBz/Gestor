@@ -146,3 +146,7 @@ La exportación con códigos es una opción independiente. Al seleccionarla se d
 ## Alpha 14.5 · Estado de sincronización
 
 El pie y Configuración abren el panel de GitHub Gist. El texto distingue funcionamiento local, bloqueo, cambios pendientes, operación en curso, espera de red, conflicto y coincidencia confirmada. El indicador de color complementa el texto. El panel muestra el libro, la última coincidencia y el tamaño estimado de la copia cifrada. Las versiones se comparan con el mismo formato de privacidad de importes de Balance. Los archivos de recuperación se identifican como JSON sin cifrar.
+
+## Alpha 15.1 · Diagnóstico
+
+El bloque de Balance se puede mover u ocultar. Configuración mantiene un acceso permanente. Solo una revisión manual vigente con errores críticos añade un aviso independiente del bloque. Las tarjetas distinguen severidad con texto, explican qué revisar y respetan la privacidad de importes. Las advertencias se pueden ignorar, posponer siete días o desactivar por regla. La vista previa indica el registro que se quitaría y compara los saldos antes de ofrecer la confirmación. El foco inicial queda en Cancelar.

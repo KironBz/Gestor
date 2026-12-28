@@ -1,0 +1,153 @@
+import {critical,diagnose,hidden,keyOf,previewRemoval,rules,type Filter,type Finding} from '../core/diagnostics'
+import {balances,find,path,type Book} from '../core/ledger'
+import {$,pesos,safe} from '../components/ui'
+import {dateLabel} from '../components/format'
+import './diagnostics.css'
+
+type State={filters:Filter[],scan?:{stamp:string,time:number,items:Finding[]}}
+function load(key:string):State{
+  try{
+    const s=JSON.parse(localStorage.getItem(key)??'null') as State
+    if(s.filters.every(x=>Object.hasOwn(rules,x.rule)&&!critical(x.rule))&&
+      (!s.scan||s.scan.items.every(f=>Object.hasOwn(rules,f.rule)&&Array.isArray(f.ids))))return s
+  }catch{/* Empty or incompatible preferences */}
+  return {filters:[]}
+}
+function label(time:number){
+  const d=new Date(time)
+  return dateLabel(new Date(time-d.getTimezoneOffset()*60000).toISOString().slice(0,10))+
+    ' · '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})
+}
+export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>{id:string,stamp:string},temp:()=>boolean,flush:()=>Promise<void>){
+  const dlg=$<HTMLDialogElement>('diagnostics'),rows=$('diagRows'),summary=$('diagSummary')
+  let storage='',state:State={filters:[]},limit=20,localOnly=false
+  const stamp=()=>temp()?String(get().revision):current().stamp
+  function save(){
+    if(temp())return
+    try{localStorage.setItem(storage,JSON.stringify(state));localOnly=false}catch{localOnly=true}
+  }
+  function refresh(){
+    try{draw()}catch{
+      // A damaged local report must never prevent opening the actual ledger.
+      state={filters:[]}
+      draw()
+    }
+  }
+  function draw(){
+    const key=temp()?'temporary':'yess.diagnostic.'+current().id
+    if(storage!==key){
+      storage=key
+      state=temp()?{filters:[]}:load(key)
+      localOnly=false
+    }
+    state.filters=state.filters.filter(x=>!x.until||x.until>Date.now())
+    const s=state.scan,stale=s&&s.stamp!==stamp()
+    const active=s&&!stale?s.items.filter(f=>!hidden(f,state.filters)):[]
+    const urgent=active.filter(f=>critical(f.rule)).length
+    const count=active.length-urgent
+    const status=!s?'Sin revisar':stale?'Libro modificado · Revisar de nuevo':
+      !active.length?(s.items.length?'Sin avisos visibles':'Sin hallazgos'):
+      [urgent?urgent+(urgent===1?' crítico':' críticos'):'',count?count+(count===1?' advertencia':' advertencias'):''].filter(Boolean).join(' · ')
+    $('diagnosticHome').innerHTML='<strong>Diagnóstico</strong><span>'+status+' ›</span>'
+    $('criticalNotice').hidden=!urgent
+    $('criticalNotice').textContent='Revisa la integridad del libro · Abrir diagnóstico ›'
+    if(!dlg.open)return
+    rows.replaceChildren()
+    $('scanBook').hidden=false
+    $('scanBook').textContent=s?'Volver a revisar':'Revisar libro'
+    summary.innerHTML='<strong>'+status+'</strong><p class="help">'+(s?'Última revisión · '+label(s.time):
+      'Busca movimientos repetidos o pendientes, saldos negativos en efectivo o monederos, diferencias de conciliación, límites excedidos y errores del libro o de las cuotas.')+
+      '</p><small>Revisión manual · Sin cambios automáticos'+(temp()||localOnly?' · Resultados solo en esta sesión':'')+'</small>'
+    const b=get(),entries=new Map((active.length?b.entries:[]).map(e=>[e.id,e]))
+    const name=(id:string)=>path(b,find(b,id))
+    const money=urgent||!active.length?undefined:balances(b)
+    for(const f of active.slice(0,limit)){
+      const box=document.createElement('article'),id=f.ids[0]!,e=entries.get(id)
+      const info=e?[e.kind,e.title||'Movimiento',e.account&&name(e.account),e.to&&'→ '+name(e.to),
+        dateLabel(e.date),pesos(e.cents)].filter(Boolean).join(' · '):''
+      let detail=''
+      switch(f.rule){
+        case 'integrity':detail='Falló la validación. Conserva el original y verifica una copia de respaldo antes de continuar.';break
+        case 'plan':detail=info+'. Revisa las cuotas y el historial del préstamo.';break
+        case 'pending':detail=info+'. Verifica este registro en Movimientos.';break
+        case 'duplicate':detail=info+' · '+f.ids.length+' registros idénticos. Si son operaciones distintas, conserva todas.';break
+        case 'cash':detail=name(id)+(money?' · '+pesos(money.balance[id]!):'')+'. Revisa el saldo inicial o si falta una recarga o entrada.';break
+        case 'limit':detail=name(id)+' · Límite '+pesos(find(b,id).card!.limit)+(money?' · Deuda '+pesos(-money.balance[id]!):'')+'. Comprueba el estado de cuenta.';break
+        case 'difference':{
+          const c=b.checks![b.checks!.length-Number(f.ids[1])]!
+          detail=c.label+' · '+dateLabel(c.date)+' · Libro '+pesos(c.expected)+' · Observado '+pesos(c.observed)+'. Compara de nuevo en Balance patrimonial.'
+        }
+      }
+      box.innerHTML='<small>'+(critical(f.rule)?'Crítico':'Advertencia')+'</small><h4>'+rules[f.rule]+'</h4><p>'+safe(detail)+'</p>'
+      rows.append(box)
+      if(critical(f.rule)){box.className='urgent';continue}
+      if(!urgent&&f.rule==='duplicate'&&e&&![e.account,e.to].some(k=>k&&find(b,k).nature==='Crédito'))
+        action(box,'Vista previa',()=>preview(b,f,info))
+      const hide=(filter:Filter)=>{
+        if(!filter.key)state.filters=state.filters.filter(x=>x.rule!==filter.rule)
+        state.filters.push(filter);save();refresh()
+      }
+      action(box,'Ignorar caso',()=>hide({rule:f.rule,key:keyOf(f)}))
+      action(box,'Posponer 7 días',()=>hide({rule:f.rule,key:keyOf(f),until:Date.now()+604800000}))
+      action(box,'Desactivar regla',()=>hide({rule:f.rule}))
+    }
+    if(active.length>limit)action(rows,'Ver más',()=>{limit+=20;refresh()})
+    if(state.filters.length){
+      const group=document.createElement('details')
+      group.innerHTML='<summary>Avisos ocultos y reglas desactivadas ('+state.filters.length+')</summary>'
+      rows.append(group)
+      for(const x of state.filters){
+        const line=document.createElement('p')
+        line.textContent=rules[x.rule]+' · '+(x.until?'Hasta '+label(x.until):x.key?'Caso ignorado':'Regla desactivada')
+        action(line,'Reactivar',()=>{state.filters=state.filters.filter(y=>y!==x);save();refresh()})
+        group.append(line)
+      }
+    }
+  }
+  function action(el:HTMLElement,title:string,fn:()=>void){
+    const btn=document.createElement('button')
+    btn.textContent=title;btn.onclick=fn;el.append(btn)
+    return btn
+  }
+  function preview(base:Book,f:Finding,info:string){
+    try{
+      const {next,target,before,after}=previewRemoval(base,f),version=stamp()
+      $('scanBook').hidden=true
+      summary.textContent='Vista previa · Eliminar una copia'
+      rows.replaceChildren()
+      const text=document.createElement('article')
+      text.innerHTML='<strong>'+safe(info)+'</strong><p>Se eliminará solo el registro '+safe(target.id)+'. Quedarán '+(f.ids.length-1)+' de '+f.ids.length+'.</p>'
+      for(const id of [target.account,target.to])if(id)
+        text.innerHTML+='<p>'+safe(path(base,find(base,id)))+' · '+pesos(before.balance[id]!)+' → '+pesos(after.balance[id]!)+'</p>'
+      text.innerHTML+='<p>Disponible · '+pesos(before.available)+' → '+pesos(after.available)+'</p>'
+      rows.append(text)
+      action(rows,'Cancelar',refresh)
+      const confirm=action(rows,'Confirmar eliminación',async()=>{
+        confirm.disabled=true
+        try{
+          await flush()
+          if(!dlg.open||!confirm.isConnected)return
+          if(get()!==base||version!==stamp())throw Error('El libro cambió. Vuelve a revisar.')
+          commit(next)
+          await flush()
+          refresh()
+          summary.prepend('Se eliminó una copia. ')
+        }catch(err){refresh();summary.prepend((err as Error).message+' ')}
+      })
+      confirm.className='urgent'
+      summary.scrollIntoView({block:'nearest'})
+      rows.querySelector('button')?.focus({preventScroll:true})
+    }catch(err){summary.textContent=(err as Error).message}
+  }
+  $('scanBook').onclick=async()=>{
+    try{
+      await flush()
+      state.scan={time:Date.now(),stamp:stamp(),items:diagnose(get())}
+      limit=20;save();refresh()
+    }catch(err){summary.textContent=(err as Error).message}
+  }
+  for(const id of ['diagnosticHome','criticalNotice','openDiagnosis'])$(id).onclick=()=>{
+    dlg.showModal();limit=20;refresh()
+  }
+  return {refresh,reset(){storage='';refresh()}}
+}

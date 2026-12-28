@@ -232,3 +232,11 @@ Referencias técnicas
 
 - https://docs.github.com/en/rest/gists/gists
 - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+
+## Alpha 15.1 · Diagnóstico local
+
+El JSON v4 permanece igual. La clave local `yess.diagnostic.<id del libro>` almacena la fecha de la revisión, la versión local del libro, reglas, referencias y preferencias para ignorar, posponer o desactivar advertencias. El informe se invalida al cambiar la versión. El almacenamiento es independiente de la copia financiera y no viaja con los respaldos ni con Gist. En una importación temporal se mantiene en memoria. Al eliminar el libro también se limpia su clave de diagnóstico.
+
+La comparación de movimientos usa tipo, fecha, importe en centavos, origen, destino, categoría, persona, título, nota y etiquetas sin importar su orden. El grupo se identifica por los identificadores de sus miembros. Una tercera captura genera otra coincidencia. La conciliación más reciente se determina por el orden de inserción y distingue cuenta individual de grupo.
+
+La vista previa genera otro libro mediante la operación ordinaria de eliminación y valida sus saldos. La confirmación comprueba que la versión siga vigente y pasa por la misma cola de escritura y detección de conflictos que el resto de movimientos.

@@ -22,7 +22,8 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 12 Estadísticas | Consultar saldos, transporte, endeudamiento normal y real. Comparar seis meses de actividad. | Alpha 12 · Balance general, filtros por mes, categoría y cuenta, barras, pastel, evolución y observaciones opcionales |
 | 13 Catálogos | Categorías y subcategorías, personas, colores y emojis editables con ID estable. | Alpha 13.1 · Favoritos, orden, fichas por persona, archivo reversible y vista previa de fusión. Alpha 13.2 · Hasta dos etiquetas por movimiento, catálogo, asignación y gráficas con filtros cruzados. Alpha 13.3 · Alta desde selectores, sugerencias locales y autocompletado reversible por título y tipo |
 | 14 Configuración | Privacidad, exportación segura, vista previa, migración reversible, sincronización opcional y control de conflictos. | Alpha 14.5 · Gist cifrado por libro, revisión de versiones y reintentos. Ocultación visual de importes y seudonimización de informes. Respaldo JSON v4, resumen para IA, movimientos en JSON y CSV, Excel y aviso semanal. Hasta tres libros locales en IndexedDB, creación desde JSON y control de conflictos entre pestañas. Navegación, configuración y plantillas. Importación de prueba v2 y v4, exportación v4, copia local separada |
-| 15 Auditoría | Seguir cambios, conciliaciones y anulaciones. Investigar relaciones ambiguas antes de importar. | Alertas de vínculos, deuda y transferencias |
+| 15.1 Diagnóstico | Revisión manual, advertencias silenciables, errores críticos visibles y corrección de duplicados con vista previa. | Implementado en Alpha 15.1 |
+| 15.2–15.3 Auditoría | Seguir cambios, conciliaciones y anulaciones. Investigar relaciones ambiguas antes de importar. | Alertas de vínculos, deuda y transferencias |
 
 ## Secuencia de entrega
 

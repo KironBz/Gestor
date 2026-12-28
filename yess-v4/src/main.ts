@@ -1,3 +1,4 @@
+import {mountDiagnostics} from './modules/diagnostics'
 import {mountShell} from './modules/shell'
 import {mountTemplates} from './modules/templates'
 import {mountHabits} from './modules/habits'
@@ -70,7 +71,7 @@ function persist(next:Book){
       pending--
       if(!pending){
         $('saveStatus').textContent=failed?'Sin guardar':'Guardado en este navegador'
-        if(!failed)cloud?.changed()
+        if(!failed){diagnostics.refresh();cloud?.changed()}
       }
     }
   })()
@@ -87,6 +88,7 @@ function commit(next:Book){
   render()
 }
 function render(){
+  diagnostics.refresh()
   drawTemplates()
   draw()
   loans.draw()
@@ -245,7 +247,8 @@ const reader=mountReader(()=>book,next=>{
     input('filter').value=''
     route('balance');render()
   }catch(err){book=previous;render();throw err}
-},()=>{heading();exportsPanel.refresh();cloud?.resume()},()=>exportsPanel.backup())
+},()=>{diagnostics.reset();heading();exportsPanel.refresh();cloud?.resume()},()=>exportsPanel.backup())
+const diagnostics=mountDiagnostics(()=>book,commit,()=>db.current,reader.temporary,flush)
 const exportsPanel=mountExports(()=>book,()=>db.current,reader.temporary,reader.saved)
 const tags=mountTags(()=>book,commit,()=>{pageSize=100;render()})
 const scope=()=>reader.temporary()?'temporary.':db.current.id==='legacy'?'':db.current.id+'.'

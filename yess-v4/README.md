@@ -1,6 +1,22 @@
-# YESS 4.0 · Alpha 14.5
+# YESS 4.0 · Alpha 15.1
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
+
+## Alpha 15.1 · Diagnóstico manual
+
+Abre **Balance → Diagnóstico → Revisar libro**. También puedes entrar desde **Configuración → Datos y respaldos** si ocultaste el bloque. La revisión se ejecuta al pulsar el botón. Al cambiar el libro, el informe se marca como desactualizado.
+
+- **Advertencia** indica algo que conviene comprobar. Dos viajes iguales pueden ser válidos. También se señalan registros pendientes de revisión, efectivo o monederos en negativo, crédito por encima de su límite y diferencias en la última conciliación de cada cuenta o grupo. La diferencia corresponde al momento de la comparación.
+- **Crítico** indica un fallo en la validación del libro o una discrepancia entre el saldo de un préstamo y sus cuotas pendientes. El aviso se mantiene visible en Balance mientras el resultado sea vigente. Los controles de importación siguen rechazando los archivos incompatibles antes de abrirlos.
+- **Ignorar caso** oculta esa coincidencia. **Posponer 7 días** la oculta temporalmente. **Desactivar regla** afecta a toda esa clase de advertencias del mismo libro. Puedes revertir las tres decisiones en **Avisos ocultos y reglas desactivadas**. Los errores críticos siempre se muestran.
+
+### Prueba rápida con el libro de demostración
+
+1. Registra dos gastos de transporte de $10 en efectivo con los mismos datos y fecha. El disponible pasa de $165 a $145.
+2. Revisa el libro. Si fueron dos viajes, ignora el caso. Si duplicaste el registro, abre **Vista previa**. Verás el identificador de la copia, las cuentas afectadas y el cambio de $145 a $155.
+3. **Cancelar** conserva ambos. **Confirmar eliminación** quita únicamente la copia indicada tras validar el resultado. Vuelve a revisar el libro para actualizar el informe.
+
+Las correcciones se limitan a duplicados simples sin crédito ni vínculos especiales. Los préstamos, pagos de suscripciones, cargos financiados y compras divididas o para terceros se gestionan en sus módulos. Haz un respaldo antes de confirmar una eliminación si necesitas poder deshacerla. La revisión no sustituye una conciliación con el banco.
 
 ## Alpha 14.5 · Sincronización opcional con GitHub Gist
 
@@ -228,7 +244,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha14.5.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha15.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

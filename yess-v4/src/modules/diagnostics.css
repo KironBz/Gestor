@@ -1,0 +1,12 @@
+#diagnosticHome,#criticalNotice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:17px;width:100%;border:1px solid var(--line);border-radius:16px}
+#diagnosticHome span,#diagRows small{color:var(--blue)}
+#criticalNotice,#diagRows .urgent,#diagRows .urgent small{color:var(--expense)}
+#criticalNotice[hidden],#diagnosticHome[hidden],.moving #criticalNotice{display:none}
+#diagnostics .fields{overflow:auto;overflow-wrap:anywhere}
+#diagSummary,#diagRows article,#diagRows details{padding:14px 0;line-height:1.45}
+#diagRows article+article,#diagRows details{border-top:1px solid var(--line)}
+#diagRows h4,#diagRows p,#diagSummary p{margin:5px 0 9px}
+#diagRows p,#diagSummary small{color:var(--muted);font-size:.91rem}
+#diagRows button{padding:9px 11px;border:1px solid var(--line);border-radius:12px;margin:3px 5px 3px 0;font-size:.88rem;min-height:40px}
+#diagRows button:first-of-type{color:var(--blue)}
+#diagRows summary{cursor:pointer}

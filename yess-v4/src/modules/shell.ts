@@ -9,7 +9,7 @@ const labels:Record<string,string>={
   quickBlock:'Registro rápido',loanHome:'Préstamos y deudas',activityBlock:'Movimientos',
   accountBlock:'Mis cuentas',budgetHome:'Sobres y reparto',cardHome:'Tarjetas',
   serviceHome:'Suscripciones',savingHome:'Metas y deseos',worthHome:'Balance patrimonial',
-  calendarHome:'Calendario',reportsHome:'Balance y gráficas',forecastHome:'Proyecciones'
+  calendarHome:'Calendario',reportsHome:'Balance y gráficas',forecastHome:'Proyecciones',diagnosticHome:'Diagnóstico'
 }
 const tabs:Record<string,string>={activityBlock:'moves',loanHome:'loans',budgetHome:'bags'}
 const styles={blue:'Azul',walnut:'Nogal'}

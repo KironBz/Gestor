@@ -136,3 +136,9 @@ El engrane reúne los catálogos y las preferencias. Los estilos Azul y Nogal co
 Azul sigue como opción predeterminada. Nogal sustituye a Bosque en el selector y en las preferencias locales. En modo oscuro combina fondo #211712, tarjetas #35251C y acentos #FFC588. En modo claro usa fondo #FAF2E6, tarjetas #FFFDF7 y acentos #90411B. La veta vectorial se limita a la tarjeta de saldo y queda integrada en el HTML para funcionar sin conexión. Los ingresos y gastos conservan sus signos y colores semánticos.
 
 El selector junto a YESS indica el libro abierto o la copia temporal. El gestor muestra el número de libros, cuentas y movimientos, con opciones distintas para el libro actual y los inactivos. El estado de guardado aparece en el pie. Los conflictos de escritura requieren recuperar los cambios o recargar.
+
+## Alpha 14.4 · Controles de privacidad
+
+El ojo en la cabecera y la casilla de Privacidad representan la misma preferencia. Cuatro puntos sustituyen las cantidades sin cambiar los signos ni los colores de ingreso y gasto. Los campos numéricos precargados permanecen ocultos al recibir foco automático. Al tocar el campo se revela su contenido hasta que pierde el foco.
+
+La exportación con códigos es una opción independiente. Al seleccionarla se desactiva la inclusión de texto personal y se informa de los datos que todavía son visibles. El respaldo JSON completo se identifica siempre como restaurable y contiene los datos íntegros.

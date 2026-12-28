@@ -211,3 +211,9 @@ En la primera apertura se valida y copia `yess.v4.alpha3.demo` cuando está disp
 - El JSON para análisis agrega los conceptos de Estadísticas por mes y categoría. Los totales se calculan en centavos antes de expresarse en pesos. También alimentan las dos primeras hojas del XLSX. Las filas no son una reconstrucción del libro.
 - El listado en JSON, CSV y la tercera hoja del XLSX representan una fila por entrada original, incluidas operaciones fuera del balance personal. Los textos se almacenan como cadenas en XLSX. El CSV evita que se interpreten como fórmulas los valores con inicios de fórmula.
 - Cada registro IndexedDB incluye la fecha local de creación. La actualización desde 14.2 utiliza la fecha de la última modificación como referencia inicial. El dato local yess.backup.<id> registra el día en que se solicitó una descarga completa. El aviso compara días del calendario local al iniciar, volver al primer plano y durante el uso. Los informes, las copias temporales y la sincronización no reinician el plazo.
+
+## Alpha 14.4 · Privacidad
+
+La preferencia local `yess.v4.ui.amounts` cambia la presentación de los importes. La clave `yess.v4.ui.coded` preselecciona el uso de códigos en informes nuevos. Ambas preferencias se comparten entre libros del mismo navegador y origen. El esquema financiero y el respaldo JSON v4 permanecen intactos.
+
+Para generar un informe con códigos, el exportador crea un mapa transitorio por tipo de entidad e ID. Un ID de cuenta mantiene el mismo código tanto en origen como en destino de una transferencia. El detalle y las categorías del XLSX usan el mismo mapa. Los códigos se asignan por orden de aparición y pueden cambiar entre archivos. La tabla de correspondencias nunca se exporta. El resultado conserva importes, fechas y clasificaciones, por lo que se trata de seudonimización y existe riesgo de reidentificación.

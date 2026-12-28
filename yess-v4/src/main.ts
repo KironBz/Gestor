@@ -24,16 +24,17 @@ import {$,input,pesos} from './components/ui'
 import './styles/base.css'
 import './styles/preferences.css'
 import {initPreferences} from './components/preferences'
-import {createIcons, LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
+import {createIcons, Eye,EyeOff,LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
 import {balances,validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
 import {library,type Library} from './services/books'
 import {mountExports} from './modules/exportPanel'
+import {mountPrivacy} from './modules/privacy'
 import {mountBooks} from './modules/books'
 import {download} from './modules/reader'
 import {mountReader} from './modules/reader'
 
 const editor=$<HTMLDialogElement>('editor')
-const icons=()=>createIcons({icons:{LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
+const icons=()=>createIcons({icons:{Eye,EyeOff,LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
 let pageSize=100
 let book:Book, editing:string|undefined, kind:Kind, timer:number
 function message(text:string){
@@ -262,6 +263,7 @@ const drawTemplates=mountTemplates(()=>book,commit,e=>{
 },message)
 async function start(){
   try{
+    mountPrivacy(render)
     db=await library()
     book=db.current.data
     heading=mountBooks(db,flush,reader.temporary,()=>book,reader.saved,exportsPanel.refresh)

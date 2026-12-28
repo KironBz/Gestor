@@ -1,6 +1,14 @@
-# YESS 4.0 · Alpha 14.3.1
+# YESS 4.0 · Alpha 14.4
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
+
+## Alpha 14.4 · Privacidad
+
+**Si alguien puede ver tu pantalla**, toca el ojo de la barra. Los importes de consulta se muestran como cuatro puntos. Al editar, toca el campo o pulsa Enter para ver su contenido. Se oculta al salir del campo. Los nombres, textos libres, gráficas, porcentajes y signos siguen visibles. El ocultamiento es visual y los valores originales siguen en el libro.
+
+**Si vas a compartir un informe**, abre Configuración → Exportar y respaldar. Selecciona Resumen para IA, Movimientos simplificados, Excel o CSV y marca **Sustituir nombres por códigos**. En Configuración → Privacidad puedes dejar la casilla preseleccionada. YESS sustituye las cuentas, categorías y etiquetas por códigos, suprime los conceptos, las personas y las notas y utiliza un nombre de archivo genérico. El mismo código se mantiene en todas las hojas de un Excel. Revisa el resultado antes de compartirlo. Las fechas y cantidades reales pueden ayudar a reconocer operaciones.
+
+**Para restaurar el libro** usa el respaldo completo JSON v4. Conserva los nombres, notas e importes originales con independencia del ojo o de las preferencias de informes. Guarda este archivo en privado.
 
 ## Alpha 14.3.1 · Nogal
 
@@ -18,7 +26,7 @@ En **Configuración → Datos y respaldos → Exportar y respaldar** revisa el l
 | Excel | Balance mensual, categorías y listado de movimientos | Filtros y análisis en hoja de cálculo |
 | CSV | Listado de movimientos UTF-8 separado por comas | Tratamiento tabular |
 
-Los informes admiten mes actual, semestre natural, todo el historial o dos fechas inclusivas. En los listados puedes incluir concepto, persona y notas. Las etiquetas y nombres de categoría o cuenta podrían identificar a alguien incluso sin marcar esa opción. Revisa el contenido antes de compartirlo. YESS prepara los archivos en el navegador.
+Los informes admiten mes actual, semestre natural, todo el historial o dos fechas inclusivas. En los listados sin códigos puedes incluir concepto, persona y notas. Las etiquetas y nombres de categoría o cuenta podrían identificar a alguien incluso sin marcar esa opción. Revisa el contenido antes de compartirlo. YESS prepara los archivos en el navegador.
 
 El balance incluye solo ingresos y gastos propios según las reglas de Estadísticas. El listado también muestra transferencias, capital de préstamos y dinero ajeno. Los importes se leen junto al tipo y la clasificación. No sumes las filas como si todas fueran gastos.
 
@@ -192,7 +200,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha14.3.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha14.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

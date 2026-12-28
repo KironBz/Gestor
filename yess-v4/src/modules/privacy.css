@@ -1,0 +1,27 @@
+#eye{width:40px;flex:none;color:var(--blue);border-radius:12px}
+#eye[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+#eye[aria-pressed=true] .lucide-eye,#eye[aria-pressed=false] .lucide-eye-off{display:none}
+#settingsPage .privacyOption,#exportCodeField{display:flex;align-items:center;gap:10px;margin:14px 0 4px;cursor:pointer}
+#settingsPage .privacyOption input,#exportCoded{flex:none;width:18px;height:18px;margin:0;accent-color:var(--blue)}
+#exportCodeField+small{margin:0 0 10px}
+#privacyNote{margin:4px 0 0}
+#exportCaution{border-left:3px solid var(--blue);padding:8px 10px;margin:12px 0;background:color-mix(in srgb,var(--blue) 8%,transparent);font-size:14px}
+:root[data-amounts=hidden] input:is([inputmode=decimal],[inputmode=none],[data-money=yes]):not([data-reveal]){
+  color:transparent!important;-webkit-text-fill-color:transparent;caret-color:transparent;
+  --dot:radial-gradient(circle,var(--muted) 2px,transparent 3px);
+  background-image:var(--dot),var(--dot),var(--dot),var(--dot)!important;
+  background-size:8px 12px!important;background-position:8px center,17px center,26px center,35px center!important;
+  background-repeat:no-repeat!important
+}
+:root[data-amounts=hidden] input:is([inputmode=decimal],[inputmode=none],[data-money=yes]):not([data-reveal])::selection{color:transparent;background:transparent}
+:root[data-amounts=hidden] #total{letter-spacing:3px}
+:root[data-amounts=hidden] #editor .moneyHead label:after{display:block;content:"Toca para ver";font-size:11px;color:var(--muted)}
+@media(min-width:961px) and (max-width:1140px){
+  header .bar{gap:4px}#destinations{gap:3px}.bar #destinations button{padding-inline:6px;gap:5px}
+  .bar #bookSwitch{max-width:108px}
+}
+@media(max-width:460px){
+  header .bar{gap:3px}
+  .bar #eye,.bar #gear,.bar #theme{width:36px}
+  .bar #bookSwitch{min-width:0;max-width:calc(92vw - 207px)}
+}

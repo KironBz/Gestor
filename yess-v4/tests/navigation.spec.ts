@@ -102,3 +102,27 @@ test('Tarjeta con deuda se protege y con historial se archiva',async({page:p})=>
   await p.selectOption('#showState','Archivados')
   await expect(p.locator('#directoryBody')).toContainText('Mi tarjeta')
 })
+
+for(const width of [320,1366]){
+  test('Desplazamiento hasta el final de Tarjetas '+width,async({page:p})=>{
+    await p.setViewportSize({width,height:600})
+    await p.goto('/')
+    await p.click('#loansNav')
+    await p.click('#showCredit')
+    await p.click('#addCard')
+    await p.fill('#itemName','Plata')
+    await p.fill('#creditLine','10000')
+    await p.fill('#cutDay','22')
+    await p.fill('#payDay','22')
+    await p.click('#saveItem')
+    const end=p.locator('#cardBody > :last-child')
+    await expect(end).toBeVisible()
+    await p.click('#editCard')
+    await expect(p.locator('body')).toHaveCSS('overflow-y','hidden')
+    await p.keyboard.press('Escape')
+    await p.mouse.move(Math.round(width*.6),450)
+    await p.mouse.wheel(0,6000)
+    await expect.poll(()=>p.evaluate(()=>window.scrollY),{timeout:2000}).toBeGreaterThan(0)
+    await expect.poll(()=>end.evaluate(el=>el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(width===320?460:600)
+  })
+}

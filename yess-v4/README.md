@@ -1,6 +1,10 @@
-# YESS 4.0 · Alpha 16.1
+# YESS 4.0 · Alpha 16.1.1
 
 ## Alpha 16.1 · Balance y navegación
+
+## Alpha 16.1.1 · Desplazamiento
+
+Tarjetas, Préstamos y Sobres permiten desplazarse hasta el final de la página. Solo se bloquea el fondo cuando se abre una ventana modal, por ejemplo al editar una tarjeta.
 
 Al abrir Balance ves el disponible, el total propio y el resumen de la semana. Toca el importe principal para intercambiar los saldos. Desliza la tarjeta o usa los botones para consultar la semana, el próximo pago o el cambio mensual. La semana empieza el domingo o el lunes según tu configuración y termina hoy. La comparación mensual usa ingresos menos gastos hasta el mismo día del mes anterior, con ajuste al último día si el mes es más corto.
 
@@ -276,7 +280,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.1.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

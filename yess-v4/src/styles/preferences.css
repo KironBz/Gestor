@@ -14,7 +14,7 @@
 :is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad,#simPad) button:last-child{color:var(--blue)}
 :is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad,#simPad) button:active{background:#b9d3f8;transform:scale(.97)}
 #error{margin:0;padding:8px 16px;font-size:14px;font-weight:600}
-body:has(dialog[open]){overflow:hidden}
+body:has(dialog:modal){overflow:hidden}
 [data-theme=dark]{color-scheme:dark;--line:#2a394d;--muted:#a2b5cd;--blue:#98c4ff;--green:#72e4c0}
 [data-theme=dark] body{background:#0c1421;color:#e7eef9}
 [data-theme=dark] :is(header,.quick button,.panel,dialog){background:#141f30}

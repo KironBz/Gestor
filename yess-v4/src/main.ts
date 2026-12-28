@@ -26,7 +26,9 @@ import './styles/preferences.css'
 import {initPreferences} from './components/preferences'
 import {createIcons, LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
 import {balances,validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
-import {read,write} from './services/local'
+import {library,type Library} from './services/books'
+import {mountBooks} from './modules/books'
+import {download} from './modules/reader'
 import {mountReader} from './modules/reader'
 
 const editor=$<HTMLDialogElement>('editor')
@@ -39,10 +41,42 @@ function message(text:string){
   $('message').hidden=false
   timer=window.setTimeout(()=>$('message').hidden=true,3500)
 }
+let db:Library,heading:()=>void
+let queue=Promise.resolve(),pending=0,failed=false
+const failure=$<HTMLDialogElement>('saveFailure')
+failure.oncancel=e=>e.preventDefault()
+$('rescue').onclick=()=>download(unsaved,'YESS-recuperacion-'+today())
+$('restart').onclick=()=>{if(confirm('¿Recargar y descartar los cambios sin guardar de esta pestaña?')){failed=false;location.reload()}}
+let unsaved:Book
+window.addEventListener('beforeunload',event=>{
+  if(pending||failed){event.preventDefault();event.returnValue=true}
+})
+function persist(next:Book){
+  if(failed)throw Error('Hay cambios pendientes de recuperar.')
+  pending++
+  unsaved=next
+  $('saveStatus').textContent='Guardando…'
+  queue=(async()=>{
+    try{
+      await db.save(next)
+    }catch(error){
+      failed=true
+      $('reason').textContent=error instanceof DOMException?'El navegador rechazó el guardado. Comprueba el espacio disponible.':(error as Error).message
+      if(!failure.open)failure.showModal()
+    }finally{
+      pending--
+      if(!pending)$('saveStatus').textContent=failed?'Sin guardar':'Guardado en este navegador'
+    }
+  })()
+}
+async function flush(){
+  await queue
+  if(failed)throw Error('No se guardaron los cambios.')
+}
 function commit(next:Book){
   validate(next)
   if(reader.temporary())reader.changed()
-  else write(localStorage,book,next)
+  else persist(next)
   book=next
   render()
 }
@@ -149,7 +183,8 @@ $('entry').onsubmit=ev=>{
     if(!credit.accept(next,row))return
     commit(next)
     editor.close()
-    message('Movimiento guardado')
+    if(reader.temporary())message('Movimiento añadido a la copia temporal')
+    else void queue.then(()=>{if(!failed)message('Movimiento guardado')})
   }catch(e){fail(e)}
 }
 $('remove').onclick=()=>{
@@ -194,19 +229,21 @@ $('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}
 for(const id of ['divide','forSomeone'])$(id).addEventListener('change',()=>{if(input(id).checked)smart.reset(false)})
 const prepareInput=initPreferences()
 const reader=mountReader(()=>book,next=>{
+  if(pending||failed)throw Error("Espera a que termine el guardado.")
   const previous=book
   try{
-    book=next??read(localStorage)
+    book=next??db.current.data
     pageSize=100
     for(const id of ['account','to','category','person','loanAccount','serviceAccount','serviceCategory'])$(id).replaceChildren()
     tags.reset()
     input('filter').value=''
     route('balance');render()
   }catch(err){book=previous;render();throw err}
-})
+},()=>heading())
 const tags=mountTags(()=>book,commit,()=>{pageSize=100;render()})
-mountReports(()=>book)
-mountProjection(()=>book,reader.temporary)
+const scope=()=>reader.temporary()?'temporary.':db.current.id==='legacy'?'':db.current.id+'.'
+mountReports(()=>book,scope)
+mountProjection(()=>book,reader.temporary,scope)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 const route=mountShell(()=>book,commit,render)
 const drawTemplates=mountTemplates(()=>book,commit,e=>{
@@ -221,6 +258,21 @@ const drawTemplates=mountTemplates(()=>book,commit,e=>{
   syncPicker()
   credit.sync(kind)
 },message)
-try{book=read(localStorage);render()}catch{
-  document.querySelector('main')!.textContent='No se pudo abrir el libro de prueba. Verifica el almacenamiento local. La copia original sigue intacta.'
+async function start(){
+  try{
+    db=await library()
+    book=db.current.data
+    heading=mountBooks(db,flush,reader.temporary,()=>book,reader.saved)
+    render()
+    $('saveStatus').textContent='Guardado en este navegador'
+  }catch(error){
+    const main=document.querySelector('main')!
+    document.querySelector('header')!.hidden=true
+    main.textContent='No se pudo abrir el libro local. Comprueba que el navegador permite IndexedDB y almacenamiento local. Los datos anteriores se conservan. '+(error as Error).message
+    const retry=document.createElement('button')
+    retry.textContent='Reintentar'
+    retry.onclick=()=>location.reload()
+    main.append(retry)
+  }finally{document.body.inert=false}
 }
+void start()

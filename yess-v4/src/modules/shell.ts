@@ -11,7 +11,7 @@ const labels:Record<string,string>={
   calendarHome:'Calendario',reportsHome:'Balance y gráficas',forecastHome:'Proyecciones'
 }
 const tabs:Record<string,string>={activityBlock:'moves',loanHome:'loans',budgetHome:'bags'}
-const styles={blue:'Azul',mix:'Azul y morado',violet:'Violeta',red:'Carmesí'}
+const styles={blue:'Azul',forest:'Bosque',mix:'Azul y morado',violet:'Violeta',red:'Carmesí'}
 export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
   const nav=$('nav'),first=nav.querySelector('button')!
   const mobile=matchMedia('(max-width:640px), (pointer:coarse)').matches

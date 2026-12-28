@@ -3,7 +3,7 @@ import {balances,path,today,type Book} from '../core/ledger'
 import {$,input,pesos,safe} from '../components/ui'
 import schema from '../core/book.schema.json' with {type:'json'}
 
-function download(value:unknown,name:string){
+export function download(value:unknown,name:string){
   const a=document.createElement('a')
   const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}))
   a.href=url
@@ -12,11 +12,11 @@ function download(value:unknown,name:string){
   setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 const slot='yess.v4.alpha52.import'
-export function mountReader(get:()=>Book,swap:(b?:Book)=>void){
+export function mountReader(get:()=>Book,swap:(b?:Book)=>void,refresh:()=>void){
   const reader=$<HTMLDialogElement>('reader')
   let sequence=0,temporary=false,dirty=false
   function controls(){
-    $('original').hidden=$('saveCopy').hidden=$('trial').hidden=!temporary
+    $('keepImport').hidden=$('original').hidden=$('saveCopy').hidden=$('trial').hidden=!temporary
     $('trial').textContent='Copia de prueba · '+(dirty?'Cambios sin guardar':'Sesión temporal')+' · Guardar o exportar en JSON'
     $('forgetCopy').hidden=$('loadCopy').hidden=!localStorage.getItem(slot)
     $('exportBook').textContent=temporary?'Exportar copia como JSON':'Exportar libro actual'
@@ -25,6 +25,7 @@ export function mountReader(get:()=>Book,swap:(b?:Book)=>void){
     if(dirty&&!confirm('Hay cambios sin guardar. ¿Descartarlos y cambiar de libro?'))return
     swap(next)
     temporary=!!next
+    refresh()
     dirty=false
     controls()
     reader.close()
@@ -85,5 +86,5 @@ export function mountReader(get:()=>Book,swap:(b?:Book)=>void){
       $('convert').onclick=()=>download(b,'YESS-migracion-'+today())
     }catch(err){if(sequence===current)$('report').textContent=err instanceof SyntaxError?'JSON no válido. Revisa comas y comillas.':err instanceof Error?err.message:'No se pudo leer el respaldo.'}
   }
-  return {temporary:()=>temporary,changed(){dirty=true;controls()}}
+  return {saved:()=>{dirty=false},temporary:()=>temporary,changed(){dirty=true;controls()}}
 }

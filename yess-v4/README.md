@@ -1,17 +1,25 @@
-# YESS 4.0 · Alpha 14.1
+# YESS 4.0 · Alpha 14.2
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
-La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
+## Alpha 14.2 · Mis libros
+
+- Toca el nombre junto a YESS o entra en **Configuración → Administrar libros**. Al empezar desde cero, Personal tiene una cuenta Efectivo en $0 y categorías básicas. Para seguir los recorridos de prueba de las versiones anteriores crea un libro con **Ejemplo**.
+- Puedes tener hasta tres libros locales. Elige entre un libro en blanco, un ejemplo o un duplicado independiente del actual. El nombre se cambia desde el libro abierto. Para eliminar un libro abre primero otro, exporta el que quieras conservar y confirma escribiendo su nombre.
+- Cada cambio de libro vuelve a cargar la aplicación. Los movimientos, cuentas, etiquetas, plantillas y obligaciones pertenecen al libro abierto. Toca **Configuración → Apariencia → Bosque** para probar la variante verde. Las preferencias de interfaz son comunes a todo el navegador en ese origen.
+- **Antes de cambiar de archivo HTML**, exporta el JSON desde la versión anterior. Si el navegador permite leer el libro local anterior al iniciar la base, se crea Libro anterior sin sobrescribir el original. En otro perfil, dirección o ruta puede aparecer Personal en cero. Para recuperar una exportación abre **Configuración → Datos y respaldos → Importar JSON → Abrir copia temporal**. Revisa los totales, toca el aviso de copia temporal y elige **Guardar como libro nuevo**. La copia manual de prueba de la versión anterior sigue en Abrir copia guardada.
+- El guardado automático es local. La parte inferior indica cuándo terminó. Si dos pestañas cambian el mismo libro, la segunda ofrece descargar su versión antes de recargar. Conserva exportaciones externas, sobre todo antes de limpiar el navegador. Esta versión no sincroniza dispositivos.
+
+[Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
 
 ## Alpha 14.1 · Navegación y configuración
 
 1. **Balance** muestra el disponible, los cuatro últimos movimientos que pasen los filtros y los bloques de resumen. **Movimientos** abre la actividad completa. **Préstamos** y **Sobres** conservan el menú principal durante la consulta.
 2. En **Más** puedes abrir las funciones disponibles. Abre **Configuración** desde ahí o con el engrane. Arriba están Cuentas, Categorías y Personas. En Mi libro encontrarás Etiquetas, Plantillas y la cuenta predeterminada.
 3. En **Organizar Balance** sube y baja los bloques. Visible deja el acceso en Balance, Solo en Más lo retira también de la barra principal y Desactivado lo quita de ambos menús. Los movimientos y los cálculos vinculados siguen disponibles. El disponible permanece arriba.
-4. Prueba los cuatro estilos en oscuro, claro o según el sistema. La fecha por defecto es YYYY/MM/DD y el calendario comienza en domingo. Los controles nativos siguen el formato del sistema. El teclado y el autocompletado se pueden cambiar en Registro.
+4. Prueba los estilos en oscuro, claro o según el sistema. La fecha por defecto es YYYY/MM/DD y el calendario comienza en domingo. Los controles nativos siguen el formato del sistema. El teclado y el autocompletado se pueden cambiar en Registro.
 5. En **Plantillas** puedes fijar ingresos, gastos y transferencias entre cuentas propias sin crédito. Deja el importe vacío para completarlo al registrar. Con importe fijo puedes activar el registro inmediato. Prueba una transferencia de $20 de Efectivo a Mercado Pago › Deudas. El disponible de la demo pasa de $165 a $145. Deshacer registro revierte la operación mientras no haya otro cambio en el libro.
-6. Para probar respaldos usa **Configuración → Datos y respaldos**. Solo se incluye el flujo local de la versión anterior. Una copia importada requiere guardado o exportación manual. La gestión de varios libros y la sincronización siguen pendientes.
+6. Para probar respaldos usa **Configuración → Datos y respaldos**. Una copia temporal requiere guardado o exportación manual.
 
 ## Alpha 13.3.1 · Registro inteligente
 
@@ -162,7 +170,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha14.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha14.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

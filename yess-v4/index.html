@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Balance</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α14.1</span>
+<body inert><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><button id="bookSwitch" aria-haspopup="dialog">Personal</button>
 <nav id="destinations"><button id="balanceNav"><i data-lucide="layout-dashboard"></i>Balance</button><button id="movesNav"><i data-lucide="arrow-right-left"></i>Movimientos</button><button id="loansNav"><i data-lucide="hand-coins"></i>Préstamos</button><button id="bagsNav"><i data-lucide="mail"></i>Sobres</button><button id="moreNav"><i data-lucide="grid-2x2"></i>Más</button></nav><button id="gear" aria-label="Configuración"><i data-lucide="settings"></i></button><button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 </div></header>
 <main class="wrap"><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
@@ -27,7 +27,7 @@
 <p class="help">Toca una cuenta para consultar sus apartados. El dinero ajeno y el crédito quedan fuera de tus totales.</p></aside><button id="worthHome"><span>Balance patrimonial</span><span>Ver desglose ›</span></button><button id="calendarHome"></button><button id="reportsHome">Balance y gráficas ›</button><button id="forecastHome"><span>Proyecciones</span><span>Simular ›</span></button><button id="loanHome"></button><button id="cardHome"></button><button id="serviceHome"></button><button id="budgetHome"></button><button id="savingHome"></button>
 </div></section><section hidden id="morePage"><h1>Más</h1><div id="allLinks"></div><button class="outline" id="moreSettings">Configuración ›</button></section>
 <section hidden id="settingsPage"><h1>Configuración</h1><div class="prefs">
-<section class="panel"><h3>Mi libro</h3><div id="catalogLinks"></div><button id="manageTags">Etiquetas ›</button><button id="manageTemplates">Plantillas ›</button>
+<section class="panel"><h3>Mi libro</h3><button id="booksSettings">Administrar libros</button><button id="manageTags">Etiquetas ›</button><button id="manageTemplates">Plantillas ›</button>
 <label>Cuenta predeterminada<select id="defaultAccount"></select></label>
 <h3>Datos y respaldos</h3><button id="review"><i data-lucide="file-search"></i> Abrir, guardar o exportar JSON</button><p class="help">Libro local · MXN · Sin sincronización externa</p></section>
 <section class="panel"><h3>Apariencia</h3>
@@ -45,7 +45,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 14.1 · Libro local de prueba. No se sincroniza con YESS original.</footer>
+<footer>Alpha 14.2 · <span id="saveStatus" role="status">Abriendo libro…</span> · Sin sincronización externa.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -259,9 +259,25 @@
 <div class="actions"><button type="button" data-close>Cancelar</button><button id="saveRevision" class="primary">Guardar cambios</button></div>
 </form></dialog>
 <dialog id="splitDetail"><div class="top"><h3 id="splitInfo"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields"><div id="splitRows"></div><button class="primary" id="editSplit">Editar reparto</button><button id="deleteSplit">Eliminar compra</button><p role="alert" id="splitError"></p></div></dialog>
+<dialog id="bookManager" aria-labelledby="bookHeading">
+<div class="top"><h3 id="bookHeading">Mis libros</h3><button id="closeBooks" aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<small id="bookCount"></small><div id="bookList"></div>
+<p id="bookTip" class="help"></p><button id="newBook" class="outline">＋ Crear libro</button>
+<form id="bookForm" hidden>
+<label><span id="bookPrompt"></span><input id="bookName" maxlength="35" autocomplete="off" required></label>
+<label id="bookSeedLabel">Contenido inicial<select id="bookSeed">
+<option value="blank">En blanco · Efectivo en $0 y categorías básicas</option>
+<option value="demo">Ejemplo · Saldos ficticios</option>
+<option value="copy">Duplicar libro actual</option></select></label>
+<button class="primary" id="bookSubmit">Crear y abrir</button></form>
+<p id="bookError" role="alert"></p>
+<p class="help">El guardado local depende del navegador y del perfil. Exporta un JSON antes de borrar los datos del sitio o cambiar de dispositivo.</p>
+</div></dialog>
+<dialog id="saveFailure"><div class="fields"><h3>Cambios sin guardar</h3><p id="reason"></p><p>Exporta los cambios de esta pestaña antes de recargar. El archivo conservará esta versión por separado.</p><button id="rescue" class="primary">Exportar cambios</button><button id="restart">Recargar</button></div></dialog>
 <dialog id="reader"><div class="top"><h3>Datos y migración</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><button id="exportBook" class="outline">Exportar libro actual</button>
-<button id="loadCopy" hidden>Abrir copia guardada</button><button id="saveCopy" hidden>Guardar copia en este navegador</button><button id="forgetCopy" hidden>Eliminar copia guardada</button><button id="original" hidden>Volver al libro original</button>
+<button id="keepImport" hidden>Guardar como libro nuevo</button><button id="loadCopy" hidden>Abrir copia guardada</button><button id="saveCopy" hidden>Guardar copia en este navegador</button><button id="forgetCopy" hidden>Eliminar copia guardada</button><button id="original" hidden>Volver al libro original</button>
 <h3>Importar JSON</h3><p class="help">Elige un respaldo YESS v2 sin credenciales o un libro v4 de hasta 10 MB. Se procesa en este dispositivo. Abrir una copia no reemplaza tu libro. Exporta o guarda los cambios antes de cerrar.</p>
 <input id="file" type="file" accept=".json,application/json"><div id="report" aria-live="polite"></div>
 <details><summary>Cómo se organiza el JSON</summary><p>version = 4 · revision = número de cambios · primary = ID de la cuenta principal.</p><p>items contiene cuentas, categorías y personas. parent enlaza cada apartado con su grupo. Las tarjetas son cuentas de Crédito con card.</p><p>entries contiene movimientos y préstamos. parts divide compras. policy contiene límites, ponderación y fijos. Importes en centavos enteros y fechas AAAA-MM-DD.</p><button id="schema">Descargar esquema JSON</button></details>

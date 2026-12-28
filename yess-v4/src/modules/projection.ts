@@ -26,7 +26,7 @@ function plot(days:Day[],base:number[],other:number[],now:string){
     (split&&split<days.length?'<path stroke="var(--muted)" stroke-dasharray="2 4" d="M'+x(split-1)+' 5V138"/>':'')+
     series(other,'#c88ae9',0,true)+series(values.slice(offset),'var(--blue)',offset)+series(base,'#da9946',0,true)+series(values.slice(0,split),'var(--green)')+'</svg>'
 }
-export function mountProjection(get:()=>Book,temporary:()=>boolean){
+export function mountProjection(get:()=>Book,temporary:()=>boolean,scope:()=>string){
   const panel=$<HTMLDialogElement>('forecast'),host=$('simReport')
   let saved:Scenario[]=[],key='',previous:string|null=null,compare=''
   function write(next:Scenario[]){
@@ -54,7 +54,7 @@ export function mountProjection(get:()=>Book,temporary:()=>boolean){
     })
   }
   $('forecastHome').onclick=()=>{
-    key='yess.sim11.'+(temporary()?'import':'demo')
+    key='yess.sim11.'+scope()+(temporary()?'import':'demo')
     previous=localStorage.getItem(key)
     saved=JSON.parse(previous||'[]')
     panel.showModal()

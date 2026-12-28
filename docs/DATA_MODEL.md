@@ -196,3 +196,11 @@ El libro v4 admite una lista opcional `templates`. Si falta, se ofrecen dos acce
 Cada plantilla guarda `id`, `title`, `kind`, `account`, `category`, `cents`, `pin` e `instant`. Admite `to` para transferencias, `person` para ingresos o gastos y hasta dos `tagIds`. Cero centavos indica importe variable y obliga a abrir el editor. El registro inmediato genera un movimiento con fecha local e identificador nuevo. La reversión solo actúa sobre ese movimiento mientras el libro sigue en la misma revisión.
 
 La cuenta predeterminada es `primary`. Las preferencias del navegador usan el prefijo `yess.v4.ui.` y quedan fuera del JSON. Los importes siguen en centavos de MXN y las fechas del libro en YYYY-MM-DD.
+
+## Alpha 14.2 · Persistencia local
+
+La base IndexedDB `yess.v4.library` contiene `books` y `preferences`. La clave `active` recuerda el último libro elegido. Cada registro contiene un ID estable, nombre, fecha de actualización, versión de escritura aleatoria (`stamp`) y `data` con el libro v4. El JSON exportado conserva el formato de `data` y excluye la identidad local. Duplicar asigna otro ID y conserva los vínculos internos.
+
+El guardado retira la versión esperada e inserta la siguiente en una sola transacción con índice único por ID. Si otra pestaña sustituyó esa versión, la inserción falla y toda la transacción se revierte. Se ofrece un JSON de recuperación con los cambios en memoria. Al eliminar un libro queda únicamente una reserva de ID y versión para impedir que una pestaña antigua lo restaure. El índice por nombre excluye estas reservas. La comprobación del máximo de tres y de nombres repetidos se hace dentro de la transacción de creación.
+
+En la primera apertura se valida y copia `yess.v4.alpha3.demo` cuando está disponible. Se conserva esa clave como respaldo para versiones anteriores. La copia manual `yess.v4.alpha52.import` se puede abrir y convertir en otro libro. Las vistas temporales siguen compartiendo un espacio de prueba. Proyecciones y ajustes de transporte se guardan en localStorage bajo un prefijo por libro y quedan fuera del JSON y del duplicado. El libro heredado mantiene sus claves originales. La interfaz comparte preferencias locales entre libros. El almacenamiento local depende del navegador, origen y perfil.

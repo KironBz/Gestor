@@ -1,0 +1,33 @@
+#bookSwitch{max-width:160px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:auto;padding:6px 12px;min-height:34px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-size:14px}
+#bookSwitch:after{content:' ▾'}
+#bookList article{border-bottom:1px solid var(--line);padding:16px 0 2px}
+#bookList strong{display:block;font-size:18px;overflow-wrap:anywhere}
+#bookList button,#restart{margin-right:16px;color:var(--blue);font-size:14px}
+#bookError,#bookList article:not(:first-child) button:nth-of-type(3){color:var(--expense)}
+#bookForm,#restart{margin-top:12px}
+#bookSubmit{margin-top:16px}
+#booksSettings{overflow-wrap:anywhere;text-align:left}
+#saveFailure{z-index:20}
+@media(max-width:1100px){#bookSwitch{max-width:110px}.bar #destinations button{padding-inline:6px}}
+@media(max-width:960px){.bar .logo{margin-right:0}#bookSwitch{max-width:min(38vw,180px)}}
+@media(max-width:380px){#bookSwitch{max-width:30vw;padding:6px;font-size:12px}.bar #theme,.bar #gear{width:36px}}
+
+/* Bosque comparte la composición de Azul. Los colores semánticos se conservan. */
+#palette [data-style=forest]:before{background:linear-gradient(135deg,#24634e 48%,#80dab0 50%)}
+:root[data-style=forest]{--blue:#11664b;--muted:#48685e;--line:#d0e4da;--surface:#fff;--base:#f2f8f5;--soft:#ddefe6;--field:#f8fcfa;--ink:#14382d;--action:#126448;--buttonText:white}
+:root[data-style=forest][data-theme=dark]{--blue:#92dabb;--muted:#a4bfb3;--line:#29473e;--surface:#142923;--base:#0b1c18;--soft:#203e34;--field:#0e211b;--ink:#e5f4ed;--action:#8bdbb5;--buttonText:#0d3025}
+:root[data-style=forest] body{background:var(--base);color:var(--ink)}
+:root[data-style=forest] :is(header,.quick button,.panel,dialog,#destinations){background:var(--surface);color:var(--ink)}
+:root[data-style=forest] .hero{background:linear-gradient(110deg,#123e32,#206047);border-color:#32725b}
+:root[data-style=forest] .hero span{color:#d3efdf}
+[data-style=forest] .scene [fill="#698bb8"]{fill:#78a992}
+[data-style=forest] .scene [fill="#446e99"]{fill:#448567}
+[data-style=forest] .scene [fill="#28476c"]{fill:#285c49}
+[data-style=forest] .scene [fill="#122a49"]{fill:#102f26}
+[data-style=forest] .scene [fill="#183654"]{fill:#174534}
+:root[data-style=forest] :is(.outline,.quick b,.empty svg:not(.scene),#theme:hover,#types [aria-pressed=true],.movement b){background-color:var(--soft);color:var(--blue)}
+:root[data-style=forest] :is(input:not(#amount),select,textarea,.moneyBox,#types){background-color:var(--field);border-color:var(--line)}
+:root[data-style=forest] :is(#pad,#loanPad,#servicePad,#budgetPad,#savingPad,#auditPad,#simPad) button{background:var(--soft)}
+:root[data-style=forest] .primary{background:var(--action);color:var(--buttonText)}
+:root[data-style=forest] #undoBar{background:#18543e}
+:root[data-style=forest] #message{background:var(--ink);color:var(--base)}

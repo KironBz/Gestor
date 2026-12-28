@@ -37,7 +37,7 @@ function pie(b:Book,rows:Fact[],income:boolean,byChild:boolean){
   return '<div class="pieBody"><div class="pieWheel" role="img" aria-label="Distribución por categoría" style="background:conic-gradient('+segments.join(',')+')"></div><div>'+
     groups.map(([id,n],i)=>'<button class="piePart" data-slice="'+i+'"><i style="background:'+color(i)+'"></i><span>'+safe(categoryName(b,id))+'<em>'+percent(n,total)+'</em></span><strong>'+pesos(n)+'</strong></button>').join('')+'</div></div>'
 }
-export function mountReports(get:()=>Book){
+export function mountReports(get:()=>Book,scope:()=>string){
   const panel=$<HTMLDialogElement>('reports'),category=$<HTMLSelectElement>('reportCategory'),account=$<HTMLSelectElement>('reportAccount')
   const tag=$<HTMLSelectElement>('chartTag'),both=$<HTMLSelectElement>('chartTag2')
   function syncTags(){
@@ -103,7 +103,7 @@ export function mountReports(get:()=>Book){
       row('Pagos totales',payments)+row('Ingresos registrados',state.income)+
       '<label>Transporte fijo del mes · MXN<input id="fixedRide" inputmode="decimal" placeholder="0 si lo cubre la beca"></label>'+
       '<div id="ratioValues" aria-live="polite"></div><em>Normal = pagos / ingresos. Real = pagos / (ingresos − transporte fijo). Los cargos de tarjeta se incluyen en sus cuotas. Se usa el importe completo, sin ponderar.</em></div>'
-    const key='yess.transport.v12.'+b.primary
+    const key='yess.transport.v12.'+scope()+b.primary
     const rideKey=key+'.fixed.'+m
     const fixed=input('fixedRide')
     try{fixed.value=localStorage.getItem(rideKey)??''}catch{fixed.value=''}

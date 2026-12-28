@@ -150,3 +150,7 @@ El pie y Configuración abren el panel de GitHub Gist. El texto distingue funcio
 ## Alpha 15.1 · Diagnóstico
 
 El bloque de Balance se puede mover u ocultar. Configuración mantiene un acceso permanente. Solo una revisión manual vigente con errores críticos añade un aviso independiente del bloque. Las tarjetas distinguen severidad con texto, explican qué revisar y respetan la privacidad de importes. Las advertencias se pueden ignorar, posponer siete días o desactivar por regla. La vista previa indica el registro que se quitaría y compara los saldos antes de ofrecer la confirmación. El foco inicial queda en Cancelar.
+
+## Alpha 15.1.1 · Duplicados
+
+«Conservar ambos» o «Conservar todos» resuelve el caso y lo retira del informe. «Eliminar duplicado» abre la vista previa. Solo «Revisar en 7 días» y «Desactivar detección» se muestran en avisos ocultos. Si aparece otra copia, la tarjeta indica cuántos movimientos ya se confirmaron.

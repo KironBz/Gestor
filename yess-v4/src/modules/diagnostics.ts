@@ -1,13 +1,16 @@
-import {critical,diagnose,hidden,keyOf,previewRemoval,rules,type Filter,type Finding} from '../core/diagnostics'
+import {critical,approve,review,unchanged,type Approval,hidden,keyOf,previewRemoval,rules,type Filter,type Finding} from '../core/diagnostics'
 import {balances,find,path,type Book} from '../core/ledger'
 import {$,pesos,safe} from '../components/ui'
 import {dateLabel} from '../components/format'
 import './diagnostics.css'
 
-type State={filters:Filter[],scan?:{stamp:string,time:number,items:Finding[]}}
+type State={approved?:Approval[],filters:Filter[],scan?:{stamp:string,time:number,items:Finding[]}}
 function load(key:string):State{
   try{
     const s=JSON.parse(localStorage.getItem(key)??'null') as State
+    // An ignored case in 15.1 was never explicitly confirmed as legitimate.
+    s.filters=s.filters.filter(x=>x.rule!=='duplicate'||!x.key||x.until)
+    if(!Array.isArray(s.approved)||!s.approved.every(x=>Array.isArray(x)&&x.length===2&&x.every(v=>typeof v==='string')))s.approved=[]
     if(s.filters.every(x=>Object.hasOwn(rules,x.rule)&&!critical(x.rule))&&
       (!s.scan||s.scan.items.every(f=>Object.hasOwn(rules,f.rule)&&Array.isArray(f.ids))))return s
   }catch{/* Empty or incompatible preferences */}
@@ -70,7 +73,12 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
         case 'integrity':detail='Falló la validación. Conserva el original y verifica una copia de respaldo antes de continuar.';break
         case 'plan':detail=info+'. Revisa las cuotas y el historial del préstamo.';break
         case 'pending':detail=info+'. Verifica este registro en Movimientos.';break
-        case 'duplicate':detail=info+' · '+f.ids.length+' registros idénticos. Si son operaciones distintas, conserva todas.';break
+        case 'duplicate':{
+          const kept=f.protectedIds?.length??0
+          detail=info+' · '+f.ids.length+' registros idénticos. '+(kept?
+            'Ya confirmaste '+kept+'. Falta revisar '+(f.ids.length-kept)+'.':'Si son operaciones distintas, consérvalas.')
+          break
+        }
         case 'cash':detail=name(id)+(money?' · '+pesos(money.balance[id]!):'')+'. Revisa el saldo inicial o si falta una recarga o entrada.';break
         case 'limit':detail=name(id)+' · Límite '+pesos(find(b,id).card!.limit)+(money?' · Deuda '+pesos(-money.balance[id]!):'')+'. Comprueba el estado de cuenta.';break
         case 'difference':{
@@ -81,15 +89,31 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
       box.innerHTML='<small>'+(critical(f.rule)?'Crítico':'Advertencia')+'</small><h4>'+rules[f.rule]+'</h4><p>'+safe(detail)+'</p>'
       rows.append(box)
       if(critical(f.rule)){box.className='urgent';continue}
-      if(!urgent&&f.rule==='duplicate'&&e&&![e.account,e.to].some(k=>k&&find(b,k).nature==='Crédito'))
-        action(box,'Vista previa',()=>preview(b,f,info))
+      const duplicate=f.rule==='duplicate'
+      if(duplicate){
+        const keep=action(box,f.ids.length===2?'Conservar ambos':'Conservar todos',async()=>{
+          keep.disabled=true
+          try{
+            const report=state.scan!
+            const approved=await approve(b,f,state.approved??[])
+            if(!keep.isConnected||get()!==b||report!==state.scan||report.stamp!==stamp())return
+            state.approved=approved
+            report.items=report.items.filter(item=>item!==f)
+            state.filters=state.filters.filter(x=>x.key!==keyOf(f))
+            save();refresh()
+            summary.prepend('Movimientos conservados. ')
+          }catch{keep.disabled=false;summary.textContent='No se pudo confirmar la coincidencia. Vuelve a revisar.'}
+        })
+        if(!urgent&&e&&![e.account,e.to].some(k=>k&&find(b,k).nature==='Crédito'))
+          action(box,'Eliminar duplicado',()=>preview(b,f,info))
+      }
       const hide=(filter:Filter)=>{
         if(!filter.key)state.filters=state.filters.filter(x=>x.rule!==filter.rule)
         state.filters.push(filter);save();refresh()
       }
-      action(box,'Ignorar caso',()=>hide({rule:f.rule,key:keyOf(f)}))
-      action(box,'Posponer 7 días',()=>hide({rule:f.rule,key:keyOf(f),until:Date.now()+604800000}))
-      action(box,'Desactivar regla',()=>hide({rule:f.rule}))
+      if(!duplicate)action(box,'Ignorar caso',()=>hide({rule:f.rule,key:keyOf(f)}))
+      action(box,duplicate?'Revisar en 7 días':'Posponer 7 días',()=>hide({rule:f.rule,key:keyOf(f),until:Date.now()+604800000}))
+      action(box,duplicate?'Desactivar detección':'Desactivar regla',()=>hide({rule:f.rule}))
     }
     if(active.length>limit)action(rows,'Ver más',()=>{limit+=20;refresh()})
     if(state.filters.length){
@@ -142,12 +166,22 @@ export function mountDiagnostics(get:()=>Book,commit:(b:Book)=>void,current:()=>
   $('scanBook').onclick=async()=>{
     try{
       await flush()
-      state.scan={time:Date.now(),stamp:stamp(),items:diagnose(get())}
+      const base=get(),version=stamp(),previous=state.approved
+      const {items,approved}=await review(base,previous??[])
+      if(base!==get()||version!==stamp()||previous!==state.approved)return
+      state.approved=approved
+      state.filters=state.filters.filter(x=>x.rule!=='duplicate'||!x.key||items.some(f=>keyOf(f)===x.key))
+      state.scan={time:Date.now(),stamp:version,items}
       limit=20;save();refresh()
     }catch(err){summary.textContent=(err as Error).message}
   }
   for(const id of ['diagnosticHome','criticalNotice','openDiagnosis'])$(id).onclick=()=>{
     dlg.showModal();limit=20;refresh()
   }
-  return {refresh,reset(){storage='';refresh()}}
+  function changed(before:Book,after:Book){
+    if(!state.approved?.length)return
+    const kept=unchanged(before,after,state.approved)
+    if(kept.length!==state.approved.length){state.approved=kept;save()}
+  }
+  return {refresh,changed,reset(){storage='';refresh()}}
 }

@@ -84,6 +84,7 @@ function commit(next:Book){
   validate(next)
   if(reader.temporary())reader.changed()
   else persist(next)
+  diagnostics.changed(book,next)
   book=next
   render()
 }

@@ -240,3 +240,7 @@ El JSON v4 permanece igual. La clave local `yess.diagnostic.<id del libro>` alma
 La comparación de movimientos usa tipo, fecha, importe en centavos, origen, destino, categoría, persona, título, nota y etiquetas sin importar su orden. El grupo se identifica por los identificadores de sus miembros. Una tercera captura genera otra coincidencia. La conciliación más reciente se determina por el orden de inserción y distingue cuenta individual de grupo.
 
 La vista previa genera otro libro mediante la operación ordinaria de eliminación y valida sus saldos. La confirmación comprueba que la versión siga vigente y pasa por la misma cola de escritura y detección de conflictos que el resto de movimientos.
+
+## Alpha 15.1.1 · Confirmaciones de duplicados
+
+El diagnóstico local guarda en `approved` pares de identificador y huella SHA-256 de los campos comparados. Al editar o eliminar una entrada se descarta su confirmación. Cada revisión manual comprueba las huellas y excluye los grupos totalmente confirmados. Si solo una parte está confirmada, la vista previa excluye esas entradas de la selección de la copia a eliminar. La decisión no altera el JSON del libro. Las exclusiones individuales indefinidas de duplicados de la versión anterior se descartan al cargar, respetando las pospuestas y las reglas desactivadas.

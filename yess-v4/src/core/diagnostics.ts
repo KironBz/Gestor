@@ -7,7 +7,7 @@ export const rules={
   cash:'Saldo negativo en efectivo o monedero',limit:'Límite de crédito excedido',difference:'Diferencia en la última conciliación'
 }
 export type Rule=keyof typeof rules
-export type Finding={rule:Rule,ids:string[]}
+export type Finding={rule:Rule,ids:string[],protectedIds?:string[]}
 export const critical=(rule:Rule)=>rule==='integrity'||rule==='plan'
 export const keyOf=(f:Finding)=>JSON.stringify([f.rule,...f.ids.slice().sort()])
 export type Filter={rule:Rule,key?:string,until?:number}
@@ -55,9 +55,50 @@ export function diagnose(b:Book):Finding[]{
     return out.sort((a,b)=>Number(critical(b.rule))-Number(critical(a.rule)))
   }catch{return [{rule:'integrity',ids:[]}]}
 }
+// Remember the exact entries, independently of the order of the ledger.
+// Only identifiers and a digest of the comparison fields are stored locally.
+export type Approval=[string,string]
+async function signature(e:Entry){
+  const data=fingerprint(e)
+  if(!data)return ''
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data))
+  return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')
+}
+export async function approve(b:Book,f:Finding,prior:Approval[]){
+  const ids=new Set(f.ids)
+  const entries=b.entries.filter(e=>ids.has(e.id))
+  const key=entries[0]&&fingerprint(entries[0])
+  if(f.rule!=='duplicate'||!key||entries.length<2||entries.length!==ids.size||
+    entries.some(e=>fingerprint(e)!==key))throw Error('Revisa el libro de nuevo.')
+  const digest=await signature(entries[0]!)
+  return [...prior.filter(([id])=>!ids.has(id)),...f.ids.map((id):Approval=>[id,digest])]
+}
+export function unchanged(before:Book,after:Book,prior:Approval[]){
+  if(!prior.length||before.entries===after.entries)return prior
+  const old=new Map(before.entries.map(e=>[e.id,e]))
+  const next=new Map(after.entries.map(e=>[e.id,e]))
+  return prior.filter(([id])=>old.has(id)&&next.has(id)&&fingerprint(old.get(id)!)===fingerprint(next.get(id)!))
+}
+export async function review(b:Book,prior:Approval[]){
+  const items=diagnose(b)
+  if(!prior.length||items.some(f=>critical(f.rule)))return {items,approved:prior}
+  const entries=new Map(b.entries.map(e=>[e.id,e]))
+  const valid=new Set<string>()
+  await Promise.all(prior.map(async([id,digest])=>{
+    const e=entries.get(id)
+    if(e&&digest&&await signature(e)===digest)valid.add(id)
+  }))
+  const pending:Finding[]=[]
+  for(const f of items){
+    if(f.rule!=='duplicate'){pending.push(f);continue}
+    const protectedIds=f.ids.filter(id=>valid.has(id))
+    if(protectedIds.length<f.ids.length)pending.push({...f,protectedIds})
+  }
+  return {items:pending,approved:prior.filter(([id])=>valid.has(id))}
+}
 export function previewRemoval(b:Book,f:Finding){
   const entries=b.entries.filter(e=>f.ids.includes(e.id))
-  const target=entries[0],key=target&&fingerprint(target)
+  const target=entries.find(e=>!f.protectedIds?.includes(e.id)),key=target&&fingerprint(target)
   if(f.rule!=='duplicate'||!target||!key||entries.length<2||entries.some(e=>fingerprint(e)!==key)||
     [target.account,target.to].some(id=>id&&find(b,id).nature==='Crédito'))
     throw Error('Revisa los movimientos desde su módulo de origen.')

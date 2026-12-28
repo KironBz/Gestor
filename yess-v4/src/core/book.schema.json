@@ -12,12 +12,45 @@
       "maximum": 999999999999
     },
     "tags": {
-      "type":"array",
-      "items":{"type":"object","additionalProperties":false,
-        "properties":{"id":{"type":"string"},"name":{"type":"string"},"emoji":{"type":"string"},"color":{"type":"string","pattern":"^#[a-fA-F0-9]{6}$"},"archived":{"type":"boolean"}},
-        "required":["id","name","emoji","color"]}
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "emoji": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "emoji",
+          "color"
+        ]
+      }
     },
-    "catalogOrder": {"type":"string","enum":["smart","name","usage","manual"]},
+    "catalogOrder": {
+      "type": "string",
+      "enum": [
+        "smart",
+        "name",
+        "usage",
+        "manual"
+      ]
+    },
     "primary": {
       "type": "string",
       "pattern": "^\\S(?:.*\\S)?$"
@@ -98,11 +131,21 @@
           "envelope": {
             "type": "string"
           },
-          "favorite": {"type":"boolean"},
-          "description": {"type":"string"},
-          "relation": {"type":"string"},
-          "hideHistory": {"type":"boolean"},
-          "archivedBy": {"type":"string"},
+          "favorite": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "hideHistory": {
+            "type": "boolean"
+          },
+          "archivedBy": {
+            "type": "string"
+          },
           "alias": {
             "type": "string"
           },
@@ -370,7 +413,14 @@
             ],
             "additionalProperties": false
           },
-          "tagIds": {"type":"array","maxItems":2,"uniqueItems":true,"items":{"type":"string"}},
+          "tagIds": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
           "review": {
             "type": "string",
             "pattern": "^\\S(?:.*\\S)?$"
@@ -808,6 +858,70 @@
             "type": "integer"
           }
         }
+      }
+    },
+    "templates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "account": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "person": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "Ingreso",
+              "Gasto",
+              "Transferencia"
+            ]
+          },
+          "cents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999
+          },
+          "pin": {
+            "type": "boolean"
+          },
+          "instant": {
+            "type": "boolean"
+          },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "account",
+          "category",
+          "cents",
+          "pin",
+          "instant"
+        ],
+        "additionalProperties": false
       }
     }
   },

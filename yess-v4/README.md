@@ -1,12 +1,21 @@
-# YESS 4.0 · Alpha 13.3.1
+# YESS 4.0 · Alpha 14.1
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
 
 La demo conserva la clave de Alpha 3. Abre JSON para revisar una copia YESS v2 o v4, comprobar saldos y exportar el borrador en v4. Las copias importadas se editan en memoria. El guardado manual usa otra clave. [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
 
+## Alpha 14.1 · Navegación y configuración
+
+1. **Balance** muestra el disponible, los cuatro últimos movimientos que pasen los filtros y los bloques de resumen. **Movimientos** abre la actividad completa. **Préstamos** y **Sobres** conservan el menú principal durante la consulta.
+2. En **Más** puedes abrir las funciones disponibles. Abre **Configuración** desde ahí o con el engrane. Arriba están Cuentas, Categorías y Personas. En Mi libro encontrarás Etiquetas, Plantillas y la cuenta predeterminada.
+3. En **Organizar Balance** sube y baja los bloques. Visible deja el acceso en Balance, Solo en Más lo retira también de la barra principal y Desactivado lo quita de ambos menús. Los movimientos y los cálculos vinculados siguen disponibles. El disponible permanece arriba.
+4. Prueba los cuatro estilos en oscuro, claro o según el sistema. La fecha por defecto es YYYY/MM/DD y el calendario comienza en domingo. Los controles nativos siguen el formato del sistema. El teclado y el autocompletado se pueden cambiar en Registro.
+5. En **Plantillas** puedes fijar ingresos, gastos y transferencias entre cuentas propias sin crédito. Deja el importe vacío para completarlo al registrar. Con importe fijo puedes activar el registro inmediato. Prueba una transferencia de $20 de Efectivo a Mercado Pago › Deudas. El disponible de la demo pasa de $165 a $145. Deshacer registro revierte la operación mientras no haya otro cambio en el libro.
+6. Para probar respaldos usa **Configuración → Datos y respaldos**. Solo se incluye el flujo local de la versión anterior. Una copia importada requiere guardado o exportación manual. La gestión de varios libros y la sincronización siguen pendientes.
+
 ## Alpha 13.3.1 · Registro inteligente
 
-En **Mi día → + Movimiento** el título opcional está sobre el importe. Escribe dos o más caracteres para buscar títulos anteriores. Al elegir o completar un título, YESS consulta hasta diez coincidencias recientes del mismo tipo. Con uno o dos ejemplos ofrece botones para elegir los datos. Desde tres registros, completa cuentas y categorías con al menos 80 % de coincidencia y persona con unanimidad. El importe se rellena si los tres últimos importes coinciden. Cuando varían, aparecen hasta dos importes recientes para elegir. Si borras el importe a mano, queda vacío hasta que escribas o elijas una sugerencia.
+En **Balance → + Movimiento** el título opcional está sobre el importe. Escribe dos o más caracteres para buscar títulos anteriores. Al elegir o completar un título, YESS consulta hasta diez coincidencias recientes del mismo tipo. Con uno o dos ejemplos ofrece botones para elegir los datos. Desde tres registros, completa cuentas y categorías con al menos 80 % de coincidencia y persona con unanimidad. El importe se rellena si los tres últimos importes coinciden. Cuando varían, aparecen hasta dos importes recientes para elegir. Si borras el importe a mano, queda vacío hasta que escribas o elijas una sugerencia.
 
 **Deshacer** revierte lo que YESS rellenó y conserva los cambios manuales. **✦ Auto** activa o desactiva la función en este navegador. Revisa la propuesta y pulsa Guardar. Los accesos de importe fijo, la edición de registros, transferencias y flujos especializados conservan su captura propia.
 
@@ -16,7 +25,7 @@ En los selectores de cuenta y categoría pulsa **+ Crear**, o busca un nombre y 
 
 ## Alpha 13.2 · Etiquetas
 
-- **Mi día → Actividad → Etiquetas** abre el catálogo. Crea etiquetas con nombre, emoji y color. Puedes cambiar su posición, archivarlas y restaurarlas.
+- **Balance → Actividad → Etiquetas** abre el catálogo. Crea etiquetas con nombre, emoji y color. Puedes cambiar su posición, archivarlas y restaurarlas.
 - En un movimiento abre **Título, notas y etiquetas**. Elige cero, una o dos etiquetas. Si creas una ahí, se guarda en el catálogo aunque canceles el movimiento.
 - Para registros anteriores, crea primero una etiqueta. En **Actividad → Asignar** toca los movimientos que quieres clasificar. Confirma cada cambio con **Aplicar** y sal con **Listo**. Funciona también para pagos, renovaciones y compras divididas visibles en Actividad.
 - Cada tarjeta de etiqueta muestra ingresos, gastos y neto propios desde el primer registro. **Ver actividad** filtra la lista habitual. **Gráficas** abre el último mes con importe económico para esa etiqueta. Puedes cruzarla con otra en **También contiene**, además de elegir cuenta, categoría y mes. Las archivadas siguen disponibles en las consultas.
@@ -29,12 +38,12 @@ Usa **Cuentas**, **Categorías** o **Personas**. Abre el grupo y luego el regist
 
 - **Orden** se comparte entre catálogos y selectores principales. Inicia con favoritos y frecuencia de uso. También permite frecuencia, alfabético o personalizado. En personalizado arrastra entre elementos del mismo grupo o usa Subir y Bajar.
 - **Personas → Ficha · Historial** reúne préstamos y deudas con su saldo, resguardos, importes prestados, recuperados y condonados e historial cronológico. La ponderación se aplica a compras bancarias, sin reducir lo que la persona debe.
-- **Editar → Archivar** permite ocultar los movimientos en Mi día. Para verlos elige **Actividad → Ocultos**. El historial, las gráficas y los saldos conservan sus importes. Vuelve a **Archivados → Gestionar → Restaurar** para reactivar. Una cuenta debe estar en cero y otra debe ser la principal. Una persona con resguardos vinculados debe mantenerse activa.
+- **Editar → Archivar** permite ocultar los movimientos en Balance. Para verlos elige **Actividad → Ocultos**. El historial, las gráficas y los saldos conservan sus importes. Vuelve a **Archivados → Gestionar → Restaurar** para reactivar. Una cuenta debe estar en cero y otra debe ser la principal. Una persona con resguardos vinculados debe mantenerse activa.
 - **Fusionar** combina dos elementos activos del mismo grupo. Conserva el segundo o escribe un nuevo nombre para heredar la configuración del primero. Revisa el destino, las referencias y el saldo antes de confirmar. Es permanente. Exporta una copia si quieres conservar la organización anterior. Las tarjetas, las transferencias entre los dos orígenes, las cuentas conciliadas o ligadas a metas o planes y los resguardos incompatibles tienen protecciones.
 
 ## Alpha 12 · Balance y gráficas
 
-En Mi día abre **Balance y gráficas**. El balance reúne los saldos directos, el patrimonio, las deudas y los cobros pendientes. El dinero ajeno se muestra aparte. En **Elegir cuentas de transporte** marca Monedero, Metro, Metro 2 y, cuando exista, Mercado Pago › Transporte. Ese subtotal ya forma parte de tu dinero.
+En Balance abre **Balance y gráficas**. El balance reúne los saldos directos, el patrimonio, las deudas y los cobros pendientes. El dinero ajeno se muestra aparte. En **Elegir cuentas de transporte** marca Monedero, Metro, Metro 2 y, cuando exista, Mercado Pago › Transporte. Ese subtotal ya forma parte de tu dinero.
 
 En Endeudamiento escribe cuánto gastarás en transporte este mes de tus ingresos ordinarios. Si lo cubre por completo la beca, escribe 0. Con $1,000 registrados de ingresos, $500 de pagos y $200 de transporte fijo, el normal marca 50 % y el real 62.5 %. Los porcentajes cambian a medida que registras ingresos.
 
@@ -42,7 +51,7 @@ En **Gráficas**, cambia de mes y filtra por categoría o cuenta. Las barras y l
 
 ## Alpha 11 · Proyecciones
 
-1. Desde Mi día abre Proyecciones → + Nuevo. Elige el primer mes y una duración de uno, seis o doce meses. El semestre inicial propone $50 de lunes a viernes durante 16 semanas. Ajusta el inicio de clases y pulsa 16 semanas para recalcular el último día.
+1. Desde Balance abre Proyecciones → + Nuevo. Elige el primer mes y una duración de uno, seis o doce meses. El semestre inicial propone $50 de lunes a viernes durante 16 semanas. Ajusta el inicio de clases y pulsa 16 semanas para recalcular el último día.
 2. Usa transporte diario de $0 con beca o escribe el importe que pagas. Elige los días hábiles. Para excluir festivos o faltas añade Vacaciones con el mismo inicio y fin. Un cambio de ingreso reemplaza la cantidad diaria desde su fecha.
 3. Elige qué proporción esperas recuperar. Para incluir préstamos sin fecha y cobros vencidos indica una fecha hipotética futura. Los gastos hormiga se prorratean por día, con importe manual o promedio de los tres meses completos anteriores.
 4. Añade compras, préstamos recibidos o suscripciones. Una compra puede tomar el precio de una meta. Para pagos a meses revisa el primer vencimiento, número de cuotas e importe total si hay intereses. Guarda el escenario para congelar la primera línea de saldos.
@@ -53,7 +62,7 @@ Los escenarios quedan en el navegador, separados del JSON. Las copias importadas
 
 ## Alpha 10 · Calendario financiero
 
-1. En Mi día abre Calendario financiero, debajo del balance. La agenda cubre hoy y los 29 días siguientes. Despliega Fechas anteriores para revisar pendientes previos.
+1. En Balance abre Calendario financiero, debajo del balance. La agenda cubre hoy y los 29 días siguientes. Despliega Fechas anteriores para revisar pendientes previos.
 2. Selecciona Mes para explorar una fecha. Los puntos indican pagos, cobros y otros eventos. Elige un día para limitar la lista y los importes, o vuelve al mes completo. El filtro permite ver solo pagos, cobros, cortes, renovaciones o metas.
 3. Toca un evento para ir a su módulo. Al confirmar una renovación, hacer un abono o cobrar una cuota, la agenda se actualiza. Consulta Actividad para revisar operaciones ya registradas.
 4. Prueba con una suscripción de $99. Su próxima renovación aparece como previsión independiente. Al registrarla con tarjeta, el cargo queda incluido en la deuda bancaria que corresponda al corte. Una nueva renovación puede coincidir con ese vencimiento.
@@ -62,7 +71,7 @@ Los recordatorios son internos. El calendario no genera pagos, edita fechas ni e
 
 ## Alpha 9 · Balance patrimonial
 
-1. Desde Mi día pulsa Balance patrimonial bajo el disponible. Despliega los importes para ver las ubicaciones y los préstamos. Toca una obligación para consultar su historial.
+1. Desde Balance pulsa Balance patrimonial bajo el disponible. Despliega los importes para ver las ubicaciones y los préstamos. Toca una obligación para consultar su historial.
 2. En la demo, Mercado Pago tiene $65 propios y $35 en resguardo. Efectivo aporta $100 propios. El disponible inicial es $165. Reservar $50 del efectivo deja $115 disponibles y conserva el total propio de $165.
 3. En Comparar con saldo real elige Mercado Pago. La cuenta completa incluye los $35 ajenos para comparar los $100 físicos o bancarios. Si el banco muestra $95, YESS indica una diferencia de $5. Elige Solo la cuenta principal si la cifra del banco excluye los apartados.
 4. Guarda la revisión para consultarla más adelante. Si hay diferencia, busca movimientos faltantes o duplicados antes de corregir el registro. En tarjetas compara la deuda total o el saldo a favor, sin usar el límite de crédito.
@@ -71,7 +80,7 @@ El balance refleja el libro completo, incluidos movimientos futuros que ya esté
 
 ## Alpha 8 · Metas y deseos
 
-1. En Mi día → Metas y deseos → + Deseo escribe un nombre y elige Compra, Ahorro o Fondo de emergencia. Puedes añadir precio u objetivo, fecha deseada y notas. La prioridad 1 aparece primero.
+1. En Balance → Metas y deseos → + Deseo escribe un nombre y elige Compra, Ahorro o Fondo de emergencia. Puedes añadir precio u objetivo, fecha deseada y notas. La prioridad 1 aparece primero.
 2. Al decidir ahorrar, captura el objetivo y pulsa Activar. Se admiten hasta cinco metas activas. Pausar la devuelve a Deseos. El archivo permite recuperar metas cumplidas o archivadas.
 3. Manual permite registrar aportes o retiros sin mover saldos. Si eliges un destino de Mi reparto, sus avances desde el mes indicado se suman a tus aportes manuales. Registra cada aporte por una sola vía. Para corregir una marca usa Mi reparto.
 4. Si seleccionas una subcuenta propia, su saldo completo es el avance. Transferir abre el formulario habitual. Si además elegiste un destino del reparto, sus marcas quedan como referencia. Usa una subcuenta dedicada por meta.
@@ -79,7 +88,7 @@ El balance refleja el libro completo, incluidos movimientos futuros que ya esté
 
 ## Alpha 7.1 · Mi reparto
 
-1. Abre Mi día → Presupuestos y sobres → Mi reparto → Crear plantilla. Ajusta el ejemplo de $250 a tus prioridades. Usa ↑ para subir un destino o × para quitarlo.
+1. Abre Balance → Presupuestos y sobres → Mi reparto → Crear plantilla. Ajusta el ejemplo de $250 a tus prioridades. Usa ↑ para subir un destino o × para quitarlo.
 2. Elige R1, R2, R3 o R4. Cada ronda es independiente. Toca el cuadro para completar la meta. Para registrar avances parciales toca el importe y elige sumar, cambiar el total o retirar.
 3. Desmarcar devuelve todo el importe al reparto. Para reasignarlo, toca el importe de otro destino y suma lo que corresponda. Se permite superar un objetivo individual dentro del total de la ronda. Al gastar dinero ya reunido puedes mantener la marca.
 4. Despliega Mes para consultar los acumulados. Al cambiar de mes se propone la plantilla de la última ronda guardada con avances en cero. Ajusta las deudas en R1 antes de empezar. Si cambian a mitad de mes, editar desde R3 modifica R3 y R4. Los importes anteriores se conservan.
@@ -95,7 +104,7 @@ El balance refleja el libro completo, incluidos movimientos futuros que ya esté
 
 ## Alpha 6 · Suscripciones
 
-1. En Mi día abre Suscripciones → + Servicio. Meli+ propone Ocio con Disney+ incluido. Google IA Pro propone Educación. Captura el precio y primer cobro. Ninguna plantilla trae precios o pagos reales.
+1. En Balance abre Suscripciones → + Servicio. Meli+ propone Ocio con Disney+ incluido. Google IA Pro propone Educación. Captura el precio y primer cobro. Ninguna plantilla trae precios o pagos reales.
 2. Revisa el mes con las flechas. El importe previsto se incorpora al límite mensual. Confirma el cargo cuando ocurra. Si ya existe un gasto personal simple con igual fecha, cuenta e importe, puedes vincularlo sin mover dinero otra vez.
 3. Elige quién lo cubre en cada renovación. Si adelantas el dinero, abre Ver cobro para registrar una devolución en Préstamos. Volver a elegir Yo el mes siguiente conserva el cobro previo.
 4. Omite un periodo, reactívalo o finaliza el seguimiento. Edita desde una renovación pendiente para cambiar las condiciones futuras. Para corregir un cargo confirmado, deshaz primero sus abonos y luego revierte el cargo. Desvincular conserva el gasto personal.
@@ -124,7 +133,7 @@ En un gasto nuevo pulsa Dividir compra. Añade dos o más conceptos con importe,
 
 ## Recorrido de Alpha 5.0
 
-1. En Mi día abre Tarjetas de crédito → + Tarjeta. Prueba con una línea de $10,000 y corte y pago el día 22. El saldo inicial es cero salvo que indiques una deuda anterior con signo negativo. Para configurar una cuenta de crédito previa, entra en Cuentas → Crédito → Editar.
+1. En Balance abre Tarjetas de crédito → + Tarjeta. Prueba con una línea de $10,000 y corte y pago el día 22. El saldo inicial es cero salvo que indiques una deuda anterior con signo negativo. Para configurar una cuenta de crédito previa, entra en Cuentas → Crédito → Editar.
 2. En Comprar elige la categoría, registra $6,000 y selecciona Meses sin intereses con 12 meses. La deuda aumenta $6,000. Disponible en efectivo conserva su valor y el crédito disponible baja a $4,000. Abre Mensualidades futuras para ver el detalle por compra.
 3. Prueba Pagar con $100 desde Efectivo. La deuda baja a $5,900 y se liberan $100 de línea. Los pagos también pueden registrarse como transferencias hacia la tarjeta.
 4. Para diferir una compra de contado sin abonos, abre el movimiento en la tarjeta y cambia la modalidad. Introduce el total pactado si incluye intereses. El nuevo plan inicia en la fecha de la conversión.
@@ -135,8 +144,8 @@ La versión trabaja con movimientos registrados localmente. El cálculo del pago
 
 ## Recorrido
 
-1. En Mi día hay $165 disponibles. Mercado Pago presenta $65 y Efectivo $100. En Cuentas, desplegar Mercado Pago y pulsar Conciliar saldo completo. Sus $100 físicos incluyen $35 bajo resguardo de Mamá. Buscar Mamá en Cuentas permite localizar el dinero por ubicación.
-2. En Mi día, transferir $20 de Mercado Pago a Mercado Pago › Deudas. El saldo disponible global queda en $145. Pulsar el texto Disponible para ver los $165 propios. Revisar Sobre 120 en Cuentas. Agrupa los apartados con el mismo nombre de sobre, sin sumar dos veces el dinero.
+1. En Balance hay $165 disponibles. Mercado Pago presenta $65 y Efectivo $100. En Cuentas, desplegar Mercado Pago y pulsar Conciliar saldo completo. Sus $100 físicos incluyen $35 bajo resguardo de Mamá. Buscar Mamá en Cuentas permite localizar el dinero por ubicación.
+2. En Balance, transferir $20 de Mercado Pago a Mercado Pago › Deudas. El saldo disponible global queda en $145. Pulsar el texto Disponible para ver los $165 propios. Revisar Sobre 120 en Cuentas. Agrupa los apartados con el mismo nombre de sobre, sin sumar dos veces el dinero.
 3. Crear subcuentas dentro de un grupo. Si el dinero ya estaba registrado como saldo inicial, dejar marcada la opción de separarlo. Desmarcarla solo para importes adicionales. Para fondos recibidos más adelante, utilizar Transferir entre cuentas del mismo dueño. Para registrar resguardos nuevos, crear primero la persona y seleccionar esa persona como dueña de la subcuenta.
 4. Pulsar la fila con tres puntos para editar, archivar, consultar operaciones o cambiar el orden. Elegir una nueva cuenta principal desde Editar. Solo se archivan cuentas a cero y sin descendientes activos. Se conservan los enlaces históricos.
 5. Desde Categorías añadir una subcategoría y desde Personas probar el apodo opcional. Crear un gasto vinculado y comprobar ambos historiales. Los conteos por categoría son directos. El historial de una persona incluye sus resguardos.
@@ -153,13 +162,13 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha13.3.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha14.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 
 ## Recorrido de Alpha 4
 
-1. En Mi día pulsa Préstamos y deudas. También se abre desde Movimiento → Préstamos y abonos. Usa + Préstamo y elige una persona o registra una institución.
+1. En Balance pulsa Préstamos y deudas. También se abre desde Movimiento → Préstamos y abonos. Usa + Préstamo y elige una persona o registra una institución.
 2. Prueba Me prestaron con $1,000 el 31 de enero de un año pasado. Deja vacío el total y elige Pagos libres. Registra un abono de $500 el 15 de febrero del mismo año.
 3. Cambia el mes y abre Desglose del mes. Con el libro vacío, enero tiene $1,000 de financiamiento recibido, flujo de +$1,000 y $1,000 por pagar al cierre. Febrero muestra $500 de capital devuelto, flujo de −$500 y $500 por pagar. Ingresos y gastos ordinarios quedan en cero en ambos meses. Las tarjetas de préstamos muestran el estado actual.
 4. Prueba $500 en cinco cuotas fijas. Abona $40 y luego $160. La primera cuota queda parcial y después aparecen dos cubiertas. Toca un movimiento en Actividad para abrir su historial. Para corregirlo, deshaz los abonos desde el último en orden inverso. Solo se puede eliminar un origen sin abonos.

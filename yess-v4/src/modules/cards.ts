@@ -1,3 +1,4 @@
+import {dateLabel} from '../components/format'
 import {amount,enabled,find,today,type Book,type Entry,type Kind} from '../core/ledger'
 import {exposure,reduction,cards,installments,related,statement,type Card} from '../core/cards'
 import {exceeds,policy} from '../core/loans'
@@ -7,7 +8,7 @@ import './cards.css'
 
 const value=(id:string)=>input(id).value.trim()
 const fmt=(c:number)=>(c/100).toFixed(2)
-const date=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+const date=(d:string)=>dateLabel(d)
 const line=(label:string,v:string)=>'<div class="loanLine"><span>'+safe(label)+'</span><strong>'+safe(v)+'</strong></div>'
 
 export function fillCard(c?:Card){

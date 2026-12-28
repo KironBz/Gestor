@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Mi día</title></head>
-<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α13.3.1</span>
-<button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
-<button id="review"><i data-lucide="file-search"></i> JSON</button></div></header>
-<main class="wrap"><button id="trial" class="outline" hidden></button><nav id="nav"><button>Mi día</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1>Mi día</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
+<html lang="es-MX" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YESS · Balance</title></head>
+<body><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><span class="tag">4.0 · α14.1</span>
+<nav id="destinations"><button id="balanceNav"><i data-lucide="layout-dashboard"></i>Balance</button><button id="movesNav"><i data-lucide="arrow-right-left"></i>Movimientos</button><button id="loansNav"><i data-lucide="hand-coins"></i>Préstamos</button><button id="bagsNav"><i data-lucide="mail"></i>Sobres</button><button id="moreNav"><i data-lucide="grid-2x2"></i>Más</button></nav><button id="gear" aria-label="Configuración"><i data-lucide="settings"></i></button><button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
+</div></header>
+<main class="wrap"><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
 <section class="hero"><div><button id="view">Disponible ▾</button><h2 id="total"></h2><div id="stats"></div></div>
 <svg class="scene" viewBox="0 0 460 200" aria-hidden="true">
 <circle cx="307" cy="94" r="83" fill="#ffd891"/>
@@ -19,18 +19,25 @@
 <path fill="#e5f6eb" d="M241 115H279V148H241ZM367 115H405V148H367Z"/><path fill="#193456" d="M245 121H258V136H245ZM263 121H278V136H263ZM371 121H384V136H371ZM389 121H404V136H389Z"/>
 <path stroke="#20baaa" stroke-width="5" d="M241 140H279M367 140H405"/></g>
 <path fill="#122a49" d="M15 205L460 135V210Z"/><path d="M129 47l8 4 8-6m17-15 6 4 7-6m207 8 8 4 7-7" fill="none" stroke="#daeaea" stroke-width="2"/></svg></section>
-<button id="worthHome"><span>Balance patrimonial</span><span>Ver desglose ›</span></button><button id="calendarHome"></button><div id="analysisLinks"><button id="reportsHome">Balance y gráficas ›</button><button id="forecastHome"><span>Proyecciones</span><span>Simular ›</span></button></div><div class="layout"><div>
-<h3>Registro rápido</h3><div class="quick">
-<button id="income"><b>🚇</b><span>Transporte<em>Ingreso</em></span><strong>+$50</strong></button>
-<button id="expense"><b>🚇</b><span>Transporte<em>Gasto</em></span><strong>−$10</strong></button></div>
-<button id="loanHome"></button><button id="cardHome"></button><button id="serviceHome"></button><button id="budgetHome"></button><button id="savingHome"></button>
-<div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ocultos</option></select></div>
+<div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ocultos</option></select></div>
 <div class="tagTools"><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
 <p class="help" id="assignHint" hidden>Toca un movimiento para cambiar sus etiquetas sin editar los importes.</p>
-<div class="panel" id="activity"></div><button id="moreActivity" class="outline" hidden>Mostrar 100 más</button></div>
-<aside><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
+<div class="panel" id="activity"></div><button id="moreActivity" class="outline" hidden>Mostrar 100 más</button><button id="allMoves">Ver movimientos ›</button></section><aside id="accountBlock"><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
 <button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
-<p class="help">Toca una cuenta para consultar sus apartados. El dinero ajeno y el crédito quedan fuera de tus totales.</p></aside></div></section>
+<p class="help">Toca una cuenta para consultar sus apartados. El dinero ajeno y el crédito quedan fuera de tus totales.</p></aside><button id="worthHome"><span>Balance patrimonial</span><span>Ver desglose ›</span></button><button id="calendarHome"></button><button id="reportsHome">Balance y gráficas ›</button><button id="forecastHome"><span>Proyecciones</span><span>Simular ›</span></button><button id="loanHome"></button><button id="cardHome"></button><button id="serviceHome"></button><button id="budgetHome"></button><button id="savingHome"></button>
+</div></section><section hidden id="morePage"><h1>Más</h1><div id="allLinks"></div><button class="outline" id="moreSettings">Configuración ›</button></section>
+<section hidden id="settingsPage"><h1>Configuración</h1><div class="prefs">
+<section class="panel"><h3>Mi libro</h3><div id="catalogLinks"></div><button id="manageTags">Etiquetas ›</button><button id="manageTemplates">Plantillas ›</button>
+<label>Cuenta predeterminada<select id="defaultAccount"></select></label>
+<h3>Datos y respaldos</h3><button id="review"><i data-lucide="file-search"></i> Abrir, guardar o exportar JSON</button><p class="help">Libro local · MXN · Sin sincronización externa</p></section>
+<section class="panel"><h3>Apariencia</h3>
+<label>Tema<select id="themeMode"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Sistema</option></select></label>
+<div id="palette"></div>
+<label>Fecha<select id="dateStyle"><option>YYYY/MM/DD</option><option>DD/MM/YYYY</option><option>Texto corto</option></select></label>
+<label>Inicio de semana<select id="weekStart"><option>Domingo</option><option>Lunes</option></select></label>
+<h3>Registro</h3><label>Teclado de este dispositivo<select id="keyboardMode"><option value="pad">Integrado</option><option value="system">Del sistema</option></select></label>
+<label><input type="checkbox" id="autoMode"> Autocompletado adaptativo</label></section></div>
+<h3>Organizar Balance</h3><p class="help">Usa las flechas para cambiar el orden. Desactivar oculta los accesos y conserva el historial y los cálculos.</p><div class="panel" id="blockList"></div></section><div id="screenSlot"></div>
 <section id="directory" hidden>
 <div class="heading"><h1 id="pageTitle">Cuentas</h1><button class="primary" id="addItem">+ Cuenta</button></div>
 <div class="inline tools"><input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar"><select id="showState" aria-label="Estado"><option>Activos</option><option>Archivados</option></select></div>
@@ -38,7 +45,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 13.3.1 · Libro local de prueba. No se sincroniza con YESS original.</footer>
+<footer>Alpha 14.1 · Libro local de prueba. No se sincroniza con YESS original.</footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -63,7 +70,7 @@
 <p class="help" id="openingHint">Solo el saldo de esta parte. Para separar dinero ya registrado, inicia en cero y usa Transferir.</p>
 <label>Dueño del dinero<select id="owner"></select></label>
 <div id="personalFields">
-<label class="tick" id="hideRow"><input id="hide" type="checkbox"> Ocultar grupo en Mi día</label>
+<label class="tick" id="hideRow"><input id="hide" type="checkbox"> Ocultar grupo en Balance</label>
 <label class="tick"><input id="reserved" type="checkbox"> Excluir del disponible</label>
 <label id="linkEnv">Sobre compartido (opcional)<input id="envelope" list="envelopes" maxlength="40" placeholder="Ej. Sobre 120"><datalist id="envelopes"></datalist></label>
 <label class="tick"><input id="primary" type="checkbox"> Usar como cuenta principal</label></div></div>

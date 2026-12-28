@@ -37,7 +37,7 @@ for(const width of [320,390,768,1366]){
 test('respaldo de solo lectura y nombres tratados como texto',async({page})=>{
   await page.goto('/')
   const original=await page.evaluate(()=>JSON.stringify(localStorage))
-  await page.click('#review')
+  await page.click('#gear');await page.click('#review')
   const d={__metadata:{schemaVersion:2,appName:'yess'},cuentas:[{id:'c',nombre:'<b>Banco</b>',saldoInicial:100}],movimientos:[],categorias:[],personas:[],metas:[]}
   await page.setInputFiles('#file',{name:'demo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(d))})
   await expect(page.locator('#report')).toContainText('0 movimientos')
@@ -136,19 +136,19 @@ test('crear subcuenta, elegir como principal, recargar y editar',async({page})=>
 test('catálogos y persona vinculada',async({page})=>{
   await page.goto('/')
   for(const [tab,name] of [['Personas','Ana'],['Categorías','Salud']] as const){
-    await page.getByRole('button',{name:tab,exact:true}).click()
+    await page.click('#gear');await page.getByRole('button',{name:tab,exact:true}).click()
     await page.click('#addItem')
     await page.fill('#itemName',name)
     await page.click('#saveItem')
     await expect(page.locator('#directoryBody')).toContainText(name)
   }
-  await page.getByRole('button',{name:'Mi día'}).click()
+  await page.click('#balanceNav')
   await page.click('#expense')
   await page.selectOption('#person',{label:'🙂 Ana'})
   await page.click('#pick-category')
   await page.locator('#pickList button').filter({hasText:'Salud'}).click()
   await page.click('#save')
-  await page.getByRole('button',{name:'Personas'}).click()
+  await page.click('#gear');await page.getByRole('button',{name:'Personas'}).click()
   await page.locator('#directory .item summary').filter({hasText:'Ana'}).click()
   await page.getByRole('button',{name:'Historial (1)'}).click()
   await expect(page.locator('#historyBody')).toContainText('$10.00')

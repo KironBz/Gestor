@@ -79,6 +79,11 @@ export function merge(b:Book,source:string[],target:string,name?:string){
       throw Error('Hay conciliaciones, metas o presupuestos vinculados. Conserva estas cuentas por separado.')
     next.primary=map(next.primary)
   }
+  for(const t of next.templates??[]){
+    t.account=map(t.account)
+    if(t.to)t.to=map(t.to);else t.category=map(t.category)
+    if(t.person)t.person=map(t.person)
+  }
   const result={...dest,favorite:group.some(a=>a.favorite)}
   if(dest.type==='account')result.initial=group.slice(1).reduce((n,a)=>n+a.initial!,name===undefined?dest.initial!:0)
   if(dest.type==='category'&&group.some(x=>x.scope!==dest.scope))result.scope='Ambos'

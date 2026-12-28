@@ -1,3 +1,4 @@
+import {dateLabel} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,enabled,find,own,today,type Book,type Entry} from '../core/ledger'
 import {forgive,weightFor} from '../core/thirdParty'
@@ -6,7 +7,7 @@ import {options} from './directory'
 import './loans.css'
 
 const val=(id:string)=>input(id).value.trim()
-const shortDate=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+const shortDate=(d:string)=>dateLabel(d)
 const num=(n:number)=>(n/100).toFixed(2)
 const cash=(id:string)=>amount(val(id))
 const opt=(a:string[])=>a.map(x=>'<option>'+safe(x)+'</option>').join('')
@@ -124,7 +125,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
 
     const all=starts(get()),e=all.find(x=>x.id===id)
     input('statusLoan').value=e&&!progress(get(),e).remaining?'Liquidados':'Activos'
-    panel.showModal()
+    if(!panel.open){if(panel.parentElement?.id==='screenSlot')panel.show();else panel.showModal()}
     draw()
     panel.querySelector('.fields')!.scrollTop=0
     if(e){

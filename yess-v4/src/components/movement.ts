@@ -2,7 +2,7 @@ import {chips} from './tags'
 import {find,path,type Book,type Entry} from '../core/ledger'
 import {pesos,safe} from './ui'
 
-const dateFormat=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',year:'numeric'})
+import {dateLabel} from './format'
 
 export function movement(book:Book,e:Entry){
   if(e.loan){
@@ -12,12 +12,12 @@ export function movement(book:Book,e:Entry){
     const target=e.account?path(book,find(book,e.account)):'Sin flujo de efectivo'
     const title=action+' · '+who+(action===e.title?'':' · '+e.title)
     const sign=!e.account?'':e.kind==='Ingreso'?'+':'−'
-    return '<button class="row movement"><b>🤝</b><span>'+safe(title)+'<em>'+safe(target)+' · '+dateFormat.format(new Date(e.date+'T12:00:00'))+'</em>'+chips(book,e.tagIds)+'</span><strong data-kind="Financiamiento">'+sign+pesos(e.cents)+'</strong><i>›</i></button>'
+    return '<button class="row movement"><b>🤝</b><span>'+safe(title)+'<em>'+safe(target)+' · '+dateLabel(e.date)+'</em>'+chips(book,e.tagIds)+'</span><strong data-kind="Financiamiento">'+sign+pesos(e.cents)+'</strong><i>›</i></button>'
   }
   const category=e.to?undefined:find(book,e.category)
   const label=e.parts?'Compra dividida · '+e.parts.length+' partes':category?path(book,category):'Transferencia'
   const account=path(book,find(book,e.account))+(e.to?' → '+path(book,find(book,e.to)):'')
-  const date=dateFormat.format(new Date(e.date+'T12:00:00'))
+  const date=dateLabel(e.date)
   const sign=e.kind==='Ingreso'?'+':e.kind==='Gasto'?'−':''
   const link=e.parts?'<em>'+safe(e.parts.map(p=>p.title||find(book,p.category).name).join(' · '))+'</em>':e.review?'<em>Revisar · '+safe(e.review)+'</em>':e.claim?'<em>Para '+safe(find(book,e.person!).name)+' · '+e.claim.weight+' % inicial</em>':''
   const plan=e.terms?'<em>'+e.terms.count+(e.terms.fee?' meses · total '+pesos(e.cents+e.terms.fee):' MSI')+(e.terms.from!==e.date?' · Diferida':'')+'</em>':''

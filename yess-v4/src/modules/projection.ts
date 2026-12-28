@@ -1,3 +1,4 @@
+import {dateLabel} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {today,type Book} from '../core/ledger'
 import {last,project,schoolTotal,snapshot,type Day,type Plan,type Scenario} from '../core/projection'
@@ -5,7 +6,7 @@ import {month,moveMonth} from '../core/subscriptions'
 import {editPlan} from './simForm'
 import './projection.css'
 
-const fmt=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+const fmt=(d:string)=>dateLabel(d)
 const caption=(m:string)=>new Date(m+'-01T12:00:00').toLocaleDateString('es-MX',{month:'short',year:'2-digit'})
 const line=(label:string,n:number)=>'<div class="loanLine"><span>'+safe(label)+'</span><strong>'+pesos(n)+'</strong></div>'
 const end=(days:Day[])=>days[days.length-1]!.close

@@ -1,3 +1,5 @@
+import {mountShell} from './modules/shell'
+import {mountTemplates} from './modules/templates'
 import {mountHabits} from './modules/habits'
 import {mountTags} from './modules/tags'
 import {matchesTags} from './core/tags'
@@ -22,13 +24,13 @@ import {$,input,pesos} from './components/ui'
 import './styles/base.css'
 import './styles/preferences.css'
 import {initPreferences} from './components/preferences'
-import {createIcons, Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
+import {createIcons, LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
 import {balances,validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
 import {read,write} from './services/local'
 import {mountReader} from './modules/reader'
 
 const editor=$<HTMLDialogElement>('editor')
-const icons=()=>createIcons({icons:{Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
+const icons=()=>createIcons({icons:{LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete}})
 let pageSize=100
 let book:Book, editing:string|undefined, kind:Kind, timer:number
 function message(text:string){
@@ -45,6 +47,7 @@ function commit(next:Book){
   render()
 }
 function render(){
+  drawTemplates()
   draw()
   loans.draw()
   services.draw()
@@ -60,11 +63,6 @@ function render(){
   tags.sync()
   const hidden=hiddenMovements(book),onlyHidden=input('filter').value==='Ocultos'
   const list=book.entries.filter(e=>hidden(e)===onlyHidden&&matchesTags(e,input('activityTag').value)).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
-  const transport=book.items.find(x=>x.type==='category'&&x.name==='Transporte'&&enabled(book,x))
-  for(const id of ['income','expense']){
-    $(id).querySelector('b')!.textContent=transport?.emoji||'🏷️'
-    $(id).querySelector('span')!.firstChild!.textContent=transport?.name||'Otro'
-  }
   $('moreActivity').hidden=list.length<=pageSize
   $('activity').innerHTML=list.slice(0,pageSize).map(e=>movement(book,e)).join('')||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
   $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{if(!tags.intercept(list[i]!))openEntry(list[i]!.kind,list[i])})
@@ -162,8 +160,6 @@ $('remove').onclick=()=>{
 $('types').innerHTML=kinds.map(k=>'<button type="button">'+k+'</button>').join('')
 $('types').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{smart.undo();setKind(kinds[i]!);smart.draw()})
 
-$('income').onclick=()=>openEntry('Ingreso',undefined,'50')
-$('expense').onclick=()=>openEntry('Gasto',undefined,'10')
 $('transfer').onclick=()=>openEntry('Transferencia')
 $('new').onclick=()=>openEntry('Gasto')
 $('filter').onchange=()=>{pageSize=100;render()}
@@ -205,13 +201,26 @@ const reader=mountReader(()=>book,next=>{
     for(const id of ['account','to','category','person','loanAccount','serviceAccount','serviceCategory'])$(id).replaceChildren()
     tags.reset()
     input('filter').value=''
-    $('nav').querySelector('button')!.click()
+    route('balance');render()
   }catch(err){book=previous;render();throw err}
 })
 const tags=mountTags(()=>book,commit,()=>{pageSize=100;render()})
 mountReports(()=>book)
 mountProjection(()=>book,reader.temporary)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
+const route=mountShell(()=>book,commit,render)
+const drawTemplates=mountTemplates(()=>book,commit,e=>{
+  openEntry(e.kind,undefined,e.cents?String(e.cents/100):'')
+  smart.reset(false)
+  input('account').value=e.account
+  targets(e.to)
+  if(!e.to)input('category').value=e.category
+  input('person').value=e.person??''
+  input('title').value=e.title
+  tags.prepare(e)
+  syncPicker()
+  credit.sync(kind)
+},message)
 try{book=read(localStorage);render()}catch{
   document.querySelector('main')!.textContent='No se pudo abrir el libro de prueba. Verifica el almacenamiento local. La copia original sigue intacta.'
 }

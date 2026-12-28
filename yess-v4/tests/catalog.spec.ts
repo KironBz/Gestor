@@ -2,7 +2,7 @@ import {expect,test} from '@playwright/test'
 for(const width of [320,1366])test('Ficha, archivo, recuperación y fusión '+width,async({page:p})=>{
   await p.setViewportSize({width,height:760})
   await p.goto('/')
-  const nav=(name:string)=>p.locator('#nav').getByText(name,{exact:true}).click()
+  const nav=async(name:string)=>{await p.click('#gear');await p.locator('#nav').getByText(name,{exact:true}).click()}
   const card=async(name:string)=>{
     const group=p.locator('#directoryBody .group').filter({hasText:name}).first()
     if(!await group.evaluate(x=>x.hasAttribute('open')))await group.locator(':scope > summary').click()
@@ -26,7 +26,7 @@ for(const width of [320,1366])test('Ficha, archivo, recuperación y fusión '+wi
   await p.click('#archive')
   await p.check('#hideHistory')
   await p.click('#archive')
-  await nav('Mi día')
+  await p.click('#balanceNav')
   await expect(p.locator('#activity .movement')).toHaveCount(0)
   await p.selectOption('#filter','Ocultos')
   await expect(p.locator('#activity .movement')).toHaveCount(1)
@@ -49,13 +49,13 @@ for(const width of [320,1366])test('Ficha, archivo, recuperación y fusión '+wi
 })
 test('el orden manual por arrastre persiste al recargar',async({page:p})=>{
   await p.goto('/')
-  await p.locator('#nav').getByText('Categorías').click()
+  await p.click('#gear');await p.locator('#nav').getByText('Categorías').click()
   await p.selectOption('#catalogOrder','manual')
   const rows=p.locator('#directoryBody .group > summary')
   await rows.nth(1).dragTo(rows.first())
   await expect(rows.first()).toContainText('Comida')
   await p.reload()
-  await p.locator('#nav').getByText('Categorías').click()
+  await p.click('#gear');await p.locator('#nav').getByText('Categorías').click()
   await expect(rows.first()).toContainText('Comida')
   await expect(p.locator('#catalogOrder')).toHaveValue('manual')
 })

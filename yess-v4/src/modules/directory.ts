@@ -34,6 +34,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     $('directoryBody').replaceChildren()
     $('directory').hidden=!i
     $('home').hidden=!!i
+    if(i)nav[0]!.parentElement!.dispatchEvent(new Event('directory'))
     $('pageTitle').textContent=nav[i]!.textContent
     $('addItem').textContent='+ '+label[type]
     input('search').value=''

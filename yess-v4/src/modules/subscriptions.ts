@@ -1,3 +1,4 @@
+import {dateLabel} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,enabled,find,own,path,today,update,validate,type Book} from '../core/ledger'
 import {exceeds,monthly,policy,undo} from '../core/loans'
@@ -7,7 +8,7 @@ import './subscriptions.css'
 
 const val=(id:string)=>input(id).value.trim()
 const current=()=>month(today())
-const fmt=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{month:'short',day:'numeric',year:'numeric'})
+const fmt=(d:string)=>dateLabel(d)
 const frequency=['','Mensual','Bimestral','Trimestral','','','Semestral','','','','','','Anual']
 function totals(b:Book,m:string){
   let paid=0,pending=0

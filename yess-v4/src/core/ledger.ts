@@ -1,3 +1,4 @@
+import {validateTemplates,type Template} from './templates'
 import {validateTags,type Tag} from './tags'
 import {validateLoans,type Link,type Policy} from './loans'
 import {validateCards,type Card,type Terms} from './cards'
@@ -58,6 +59,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  templates?:Template[]
   tags?:Tag[]
   catalogOrder?:'smart'|'name'|'usage'|'manual'
   checks?:Checkpoint[]
@@ -187,6 +189,7 @@ export function validate(book:Book){
     ids.add(e.id)
   }
   validateTags(book)
+  validateTemplates(book)
   validateLoans(book)
   validateCards(book)
   validateServices(book)

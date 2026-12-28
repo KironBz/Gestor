@@ -188,3 +188,11 @@ La etiqueta cubre el movimiento completo. Cada concepto económico hereda las re
 La captura consulta el libro activo sin generar un perfil adicional. El interruptor local yess.v4.ui.auto se guarda por navegador y queda fuera del JSON. Se normalizan espacios, mayúsculas y acentos. Las entradas de Transporte sin título se reconocen por categoría. Se separan ingresos y gastos y se excluyen transferencias, préstamos, compras divididas, resguardos, crédito, renovaciones, planes, cuentas por cobrar, registros en revisión y elementos archivados.
 
 Las propuestas usan hasta diez registros en orden descendente de fecha. Para aplicar un valor hacen falta al menos tres coincidencias exactas de título y tipo. Se exige una frecuencia mínima del 80 % para cuenta y categoría y del 100 % para persona. El importe usa únicamente las tres coincidencias más recientes. Si las tres son iguales, se completa ese valor aunque haya otros más antiguos. De lo contrario, se sugieren hasta dos valores distintos en orden de recencia. A igualdad de fecha se respeta el orden del libro, donde las altas nuevas se insertan al inicio. El usuario conserva el control de los campos que modifica. Las sugerencias no cambian el libro. El alta rápida se valida y guarda en una revisión independiente, con el mismo formato v4 de los catálogos.
+
+## Alpha 14.1 · Plantillas
+
+El libro v4 admite una lista opcional `templates`. Si falta, se ofrecen dos accesos de transporte según el catálogo y la cuenta principal. Una lista vacía indica que se retiraron todos. El primer cambio guarda la lista y fija las cuentas de cada plantilla. Una fusión de catálogo actualiza los identificadores. Si dejaría una transferencia con origen y destino iguales, se rechaza.
+
+Cada plantilla guarda `id`, `title`, `kind`, `account`, `category`, `cents`, `pin` e `instant`. Admite `to` para transferencias, `person` para ingresos o gastos y hasta dos `tagIds`. Cero centavos indica importe variable y obliga a abrir el editor. El registro inmediato genera un movimiento con fecha local e identificador nuevo. La reversión solo actúa sobre ese movimiento mientras el libro sigue en la misma revisión.
+
+La cuenta predeterminada es `primary`. Las preferencias del navegador usan el prefijo `yess.v4.ui.` y quedan fuera del JSON. Los importes siguen en centavos de MXN y las fechas del libro en YYYY-MM-DD.

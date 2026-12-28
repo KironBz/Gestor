@@ -10,7 +10,7 @@ export function mountBudgets(get:()=>Book,commit:(b:Book)=>void,entry:(from:stri
   const rounds=mountRounds(get,commit,form)
   $('budgetHome').onclick=()=>{
     rounds.reset()
-    panel.showModal()
+    if(!panel.open){if(panel.parentElement?.id==='screenSlot')panel.show();else panel.showModal()}
     draw()
   }
   function form(title:string,html:string,save:()=>void){

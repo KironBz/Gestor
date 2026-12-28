@@ -15,10 +15,15 @@ export function initPreferences(){
     $('theme').setAttribute('aria-label',label)
     $('theme').title=label
   }
-  setTheme(preference('theme')!=='light')
+  const media=matchMedia('(prefers-color-scheme: dark)')
+  function apply(){setTheme(preference('theme')==='auto'?media.matches:preference('theme')!=='light')}
+  media.onchange=apply
+  apply()
+  input('themeMode').onchange=()=>{remember('theme',input('themeMode').value);apply()}
   $('theme').onclick=()=>{
     const dark=document.documentElement.dataset.theme!=='dark'
     setTheme(dark)
+    input('themeMode').value=dark?'dark':'light'
     remember('theme',dark?'dark':'light')
   }
 

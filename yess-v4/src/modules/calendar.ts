@@ -1,3 +1,4 @@
+import {readPref,dateLabel} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {today,type Book} from '../core/ledger'
 import {calendar,totals,type Reminder} from '../core/calendar'
@@ -8,7 +9,7 @@ import './calendar.css'
 
 const labels={pay:'Pago',collect:'Cobro',renew:'Renovación',cut:'Corte',goal:'Meta'}
 const local=(d:string)=>new Date(d+'T12:00:00')
-const fmt=(d:string)=>local(d).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+const fmt=dateLabel
 const relative=(d:string,now:string)=>d===now?'Hoy':d===shift(now,1)?'Mañana':fmt(d)
 const amount=(e:Reminder)=>e.cents?pesos(e.cents):''
 export function mountCalendar(get:()=>Book,open:(e:Reminder)=>void){
@@ -53,8 +54,9 @@ export function mountCalendar(get:()=>Book,open:(e:Reminder)=>void){
     $('calPeriod').textContent=monthly?selected?fmt(selected):'Todo el mes':'Próximos 30 días'
     if(monthly){
       const grid=$('calGrid')
-      grid.innerHTML=['L','M','M','J','V','S','D'].map(day=>'<span>'+day+'</span>').join('')
-      const offset=(local(m+'-01').getDay()+6)%7
+      const monday=readPref('weekStart')==='Lunes'
+      grid.innerHTML=(monday?'LMMJVSD':'DLMMJVS').split('').map(day=>'<span>'+day+'</span>').join('')
+      const offset=(local(m+'-01').getDay()+(monday?6:0))%7
       for(let i=1;i<=Number(onDay(m,31).slice(-2));i++){
         const date=m+'-'+String(i).padStart(2,'0'),button=document.createElement('button')
         const events=entries.filter(e=>e.date===date)

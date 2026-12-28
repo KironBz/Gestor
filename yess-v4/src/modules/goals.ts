@@ -1,10 +1,11 @@
+import {dateLabel} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,enabled,find,own,path,today,type Book} from '../core/ledger'
 import {active,contribute,report,saveGoal,types,type SavingGoal} from '../core/goals'
 import './goals.css'
 
 const val=(id:string)=>input(id).value.trim()
-const fmt=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+const fmt=(d:string)=>dateLabel(d)
 const raw=(n:number)=>(n/100).toFixed(2)
 const icon=(g:SavingGoal)=>g.type==='Ahorro'?'🐷':g.type==='Fondo de emergencia'?'🛟':'🛍️'
 const tabFor=(g:SavingGoal)=>g.completed||g.archived?2:active(g)?0:1

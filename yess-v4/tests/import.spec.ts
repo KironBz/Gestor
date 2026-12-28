@@ -5,7 +5,7 @@ import {monthly} from '../src/core/loans'
 
 test('abrir, modificar, guardar y restaurar un libro sin cambiar el original',async({page})=>{
   await page.goto('/')
-  await page.click('#review')
+  await page.click('#gear');await page.click('#review')
   await page.setInputFiles('#file','examples/YESS-Ejemplo-v4.json')
   await expect(page.locator('#report')).toContainText('7 movimientos')
   await page.click('#activate')
@@ -22,7 +22,7 @@ test('abrir, modificar, guardar y restaurar un libro sin cambiar el original',as
   await page.click('#original')
   await expect(page.locator('#total')).toHaveText('$165.00')
   await page.reload()
-  await page.click('#review')
+  await page.click('#gear');await page.click('#review')
   await page.click('#loadCopy')
   await expect(page.locator('#total')).toHaveText('$295.00')
   await page.click('#trial')
@@ -34,7 +34,7 @@ test('abrir, modificar, guardar y restaurar un libro sin cambiar el original',as
 })
 test('v2 sin IDs de demo, conciliación y archivo rechazado',async({page})=>{
   await page.goto('/')
-  await page.click('#review')
+  await page.click('#gear');await page.click('#review')
   const data={__metadata:{schemaVersion:2,appName:'yess'},cuentas:[{id:'1',nombre:'Mi ahorro',saldoInicial:75}],personas:[],movimientos:[],categorias:[],metas:[]}
   await page.setInputFiles('#file',{name:'viejo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
   await page.click('#activate')

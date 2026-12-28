@@ -124,3 +124,9 @@ El catálogo muestra las cifras históricas de cada etiqueta. Las gráficas cons
 El título opcional y el interruptor Auto se sitúan antes del importe. Las sugerencias se presentan como botones. Los valores aplicados llevan contorno de color, un resumen de campos y la acción Deshacer. El teclado integrado conserva el foco inicial en el importe. Las notas y etiquetas permanecen plegadas.
 
 Los selectores conservan la navegación por dos niveles. El botón inferior refleja la búsqueda. Cuando no hay coincidencias, Enter abre la creación con el nombre propuesto. El diálogo reducido permite confirmar o cancelar sin descartar la captura. Para las tarjetas se conserva el alta completa.
+
+## Alpha 14.1 · Menú principal
+
+Balance, Movimientos, Préstamos, Sobres y Más comparten barra superior en escritorio e inferior hasta 960 px. Balance mantiene el disponible como referencia y permite ordenar los demás bloques. Los estados Visible, Solo en Más y Desactivado afectan los accesos. Los flujos que dependen de registros existentes mantienen sus vínculos.
+
+El engrane reúne los catálogos y las preferencias. Los estilos Azul, Azul y morado (#A76FC7), Violeta y Carmesí conservan el verde de ingresos y el rojo de gastos. La selección de tema admite el sistema. El autocompletado sigue siendo adaptativo con un interruptor general.

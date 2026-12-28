@@ -76,6 +76,7 @@ export function mountBooks(db:Library,flush:()=>Promise<void>,temporary:()=>bool
         if(field.value!==target!.name)throw Error('El nombre no coincide.')
         const id=target!.id
         await db.remove(target!)
+        try{localStorage.removeItem("yess.gist.v1."+id)}catch{/* Sin almacenamiento */}
         try{localStorage.removeItem("yess.backup."+id)}catch{/* Sin preferencias */}
         await show()
         // Only the new books have a private namespace. Older versions keep their own data.

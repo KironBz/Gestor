@@ -29,6 +29,7 @@ import {balances,validate,find,path,enabled,kinds,amount,update,today,type Book,
 import {library,type Library} from './services/books'
 import {mountExports} from './modules/exportPanel'
 import {mountPrivacy} from './modules/privacy'
+import {mountCloud} from './modules/cloud'
 import {mountBooks} from './modules/books'
 import {download} from './modules/reader'
 import {mountReader} from './modules/reader'
@@ -43,7 +44,7 @@ function message(text:string){
   $('message').hidden=false
   timer=window.setTimeout(()=>$('message').hidden=true,3500)
 }
-let db:Library,heading:()=>void
+let db:Library,heading:()=>void,cloud:ReturnType<typeof mountCloud>|undefined
 let queue=Promise.resolve(),pending=0,failed=false
 const failure=$<HTMLDialogElement>('saveFailure')
 failure.oncancel=e=>e.preventDefault()
@@ -67,7 +68,10 @@ function persist(next:Book){
       if(!failure.open)failure.showModal()
     }finally{
       pending--
-      if(!pending)$('saveStatus').textContent=failed?'Sin guardar':'Guardado en este navegador'
+      if(!pending){
+        $('saveStatus').textContent=failed?'Sin guardar':'Guardado en este navegador'
+        if(!failed)cloud?.changed()
+      }
     }
   })()
 }
@@ -241,7 +245,7 @@ const reader=mountReader(()=>book,next=>{
     input('filter').value=''
     route('balance');render()
   }catch(err){book=previous;render();throw err}
-},()=>{heading();exportsPanel.refresh()},()=>exportsPanel.backup())
+},()=>{heading();exportsPanel.refresh();cloud?.resume()},()=>exportsPanel.backup())
 const exportsPanel=mountExports(()=>book,()=>db.current,reader.temporary,reader.saved)
 const tags=mountTags(()=>book,commit,()=>{pageSize=100;render()})
 const scope=()=>reader.temporary()?'temporary.':db.current.id==='legacy'?'':db.current.id+'.'
@@ -268,6 +272,7 @@ async function start(){
     book=db.current.data
     heading=mountBooks(db,flush,reader.temporary,()=>book,reader.saved,exportsPanel.refresh)
     exportsPanel.start()
+    cloud=mountCloud(db,flush,reader.temporary)
     render()
     $('saveStatus').textContent='Guardado en este navegador'
   }catch(error){

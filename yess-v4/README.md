@@ -1,6 +1,34 @@
-# YESS 4.0 · Alpha 14.4
+# YESS 4.0 · Alpha 14.5
 
 [Alcance](../docs/MASTER_SPEC.md) · [Datos](../docs/DATA_MODEL.md) · [Interfaz](../docs/DESIGN_SYSTEM.md)
+
+## Alpha 14.5 · Sincronización opcional con GitHub Gist
+
+La app funciona sin conexión. La sincronización está desactivada hasta que la configures. Haz la primera prueba con un libro de ejemplo. Antes de conectar un libro importante, exporta el JSON completo en ambos dispositivos.
+
+### Primer dispositivo
+
+1. Abre **Configuración → Datos y respaldos → Sincronización · GitHub Gist**. Comprueba el nombre del libro.
+2. En GitHub crea un token personal con acceso de lectura y escritura a Gists. Pégalo solo en YESS. Usa **Probar conexión** para verificar la cuenta. La prueba de identidad no comprueba la escritura hasta crear o actualizar un Gist.
+3. Selecciona **Crear un Gist secreto nuevo**. Escribe dos veces una frase larga, única y diferente del token. Guárdala en un gestor de contraseñas. Quien pierda la frase necesitará el libro local o un JSON anterior para crear otra conexión.
+4. Pulsa **Crear y subir copia cifrada** y espera la confirmación. Copia el ID. Usa un Gist distinto por libro. Esta versión evita escribir sobre Gists de YESS antiguo o que contengan archivos ajenos.
+
+### Segundo dispositivo
+
+1. Crea un libro en blanco y abre la misma pantalla. Elige **Vincular uno de YESS 14.5**.
+2. Introduce el ID, un token autorizado y la misma frase. Revisa el saldo, los movimientos y la revisión antes de elegir **Usar esta versión en el dispositivo**. YESS solicita una descarga JSON sin cifrar de la versión local previa. Verifica el archivo y guárdalo en privado.
+3. Al recargar, vuelve a desbloquear la conexión. Si guardaste el token en este navegador solo tendrás que ingresar la frase. Al cambiar de dispositivo pulsa **Sincronizar ahora** antes de editar. Los cambios remotos se aplican con confirmación.
+
+### Funcionamiento y límites
+
+- La app guarda primero en IndexedDB. El libro activo y desbloqueado espera un minuto desde la última edición antes de subir cambios. Puedes desactivar la subida automática. Al cerrar la página cesa el temporizador. Las ediciones pendientes se detectan por la versión del libro al volver a abrirlo.
+- Si hay cambios en ambos lados, se detiene la subida. Descarga las versiones que quieras conservar antes de elegir una. La decisión se aplica al libro completo. Los números de revisión sirven como referencia y dos dispositivos pueden tener la misma revisión con movimientos diferentes.
+- Por defecto el token se mantiene en memoria. Recordarlo lo guarda sin cifrar en localStorage. Evita esta opción en equipos compartidos. La frase solo se utiliza en memoria. El contenido del Gist se cifra en el navegador. Cualquier persona con el enlace puede obtener los datos cifrados y consultar los metadatos del Gist.
+- **Bloquear sesión** descarta la frase. **Desvincular** elimina el vínculo y el token guardado de ese libro. El Gist y su historial siguen en GitHub. Si quieres revocar el token, hazlo en GitHub.
+- El límite de esta versión es de 960 KB de contenido cifrado por archivo. Los JSON de respaldo siguen disponibles. Las preferencias, simulaciones, parámetros locales de transporte y copias temporales quedan fuera de la sincronización. El recordatorio semanal sigue siendo independiente.
+- Pruebas automatizadas con API simulada. Queda pendiente una verificación con un Gist de prueba y credenciales reales del titular. Usa un navegador con IndexedDB y Web Crypto. Si el navegador limita el acceso desde archivos locales, utiliza una instalación HTTPS de confianza.
+
+[Documentación de la API de Gists](https://docs.github.com/en/rest/gists/gists) · [Visibilidad de Gists](https://docs.github.com/en/get-started/writing-on-github/editing-and-sharing-content-with-gists/creating-gists)
 
 ## Alpha 14.4 · Privacidad
 
@@ -38,7 +66,7 @@ Cada libro tiene su aviso de respaldo a los siete días. Solo pedir un JSON v4 c
 - Puedes tener hasta tres libros locales. Elige entre un libro en blanco, un ejemplo o un duplicado independiente del actual. El nombre se cambia desde el libro abierto. Para eliminar un libro abre primero otro, exporta el que quieras conservar y confirma escribiendo su nombre.
 - Cada cambio de libro vuelve a cargar la aplicación. Los movimientos, cuentas, etiquetas, plantillas y obligaciones pertenecen al libro abierto. Toca **Configuración → Apariencia → Nogal** para probar la paleta de madera. Las preferencias de interfaz son comunes a todo el navegador en ese origen.
 - **Antes de cambiar de archivo HTML**, exporta el JSON desde la versión anterior. Si el navegador permite leer el libro local anterior al iniciar la base, se crea Libro anterior sin sobrescribir el original. En otro perfil, dirección o ruta puede aparecer Personal en cero. Para recuperar una exportación abre **Configuración → Datos y respaldos → Importar JSON → Abrir copia temporal**. Revisa los totales, toca el aviso de copia temporal y elige **Guardar como libro nuevo**. La copia manual de prueba de la versión anterior sigue en Abrir copia guardada.
-- El guardado automático es local. La parte inferior indica cuándo terminó. Si dos pestañas cambian el mismo libro, la segunda ofrece descargar su versión antes de recargar. Conserva exportaciones externas, sobre todo antes de limpiar el navegador. Esta versión no sincroniza dispositivos.
+- El guardado automático es local. La parte inferior indica cuándo terminó. Si dos pestañas cambian el mismo libro, la segunda ofrece descargar su versión antes de recargar. Conserva exportaciones externas, sobre todo antes de limpiar el navegador. Cada libro puede vincularse por separado a GitHub Gist.
 
 [Guía de migración](../docs/YESS-Migracion-v4.md) · [Plantilla](examples/YESS-Plantilla-v4.json) · [Ejemplo](examples/YESS-Ejemplo-v4.json) · [Esquema](src/core/book.schema.json)
 
@@ -200,7 +228,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha14.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha14.5.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

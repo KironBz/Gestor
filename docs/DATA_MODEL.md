@@ -217,3 +217,18 @@ En la primera apertura se valida y copia `yess.v4.alpha3.demo` cuando está disp
 La preferencia local `yess.v4.ui.amounts` cambia la presentación de los importes. La clave `yess.v4.ui.coded` preselecciona el uso de códigos en informes nuevos. Ambas preferencias se comparten entre libros del mismo navegador y origen. El esquema financiero y el respaldo JSON v4 permanecen intactos.
 
 Para generar un informe con códigos, el exportador crea un mapa transitorio por tipo de entidad e ID. Un ID de cuenta mantiene el mismo código tanto en origen como en destino de una transferencia. El detalle y las categorías del XLSX usan el mismo mapa. Los códigos se asignan por orden de aparición y pueden cambiar entre archivos. La tabla de correspondencias nunca se exporta. El resultado conserva importes, fechas y clasificaciones, por lo que se trata de seudonimización y existe riesgo de reidentificación.
+
+## Alpha 14.5 · Gist por libro
+
+Adaptación de GITHUB_GIST_SYNC_STANDARD.md v1.0. IndexedDB conserva la autoridad local. La clave yess.gist.v1.<id> en localStorage guarda ID de Gist, versión remota confirmada, marca local, fecha de última coincidencia, política automática y token opcional. Si la marca local cambia tras guardar, el libro tiene cambios por enviar. Ninguno de estos valores viaja en el esquema de exportación. Borrar un libro también retira su vínculo local.
+
+El formato remoto yess.gist.v1 encapsula metadatos y un libro v4 validado. El adaptador usa Web Crypto con AES-GCM de 256 bits, IV aleatorio de 12 bytes y clave derivada de la frase con PBKDF2-HMAC-SHA256, 600 000 iteraciones y sal aleatoria de 16 bytes. La versión del formato forma parte de los datos autenticados. La frase y las credenciales quedan fuera de la carga. Un filtro rechaza patrones comunes de credenciales antes de cifrar. El libro local y los JSON descargados permanecen sin cifrar.
+
+La sincronización lee el Gist secreto y comprueba el formato, los límites, la integridad y el esquema nativo. Compara el contenido y la huella del conjunto de archivos con la última versión confirmada. Antes de enviar vuelve a leer el Gist y verifica la marca persistida en IndexedDB. En una actualización se añade un nombre único y solo se retiran las versiones ya observadas. Una lectura posterior confirma el contenido recibido. Si aparecen ramas simultáneas, se requiere elegir la copia y confirmar su publicación. Se admiten hasta ocho versiones simultáneas en un Gist exclusivo de YESS. No se garantiza exclusión mutua entre dispositivos ni se fusionan operaciones automáticamente.
+
+Los fallos temporales reintentan la sincronización tras 7, 15 y 20 segundos, respetando las esperas indicadas al recibir 429. La creación inicial no se reintenta automáticamente para evitar duplicados. Un error 401 descarta el token. Una copia pública, incompleta, desconocida o incompatible detiene el intercambio. La confirmación de coincidencia conserva la referencia a la última versión validada. Los cambios locales posteriores quedan pendientes.
+
+Referencias técnicas
+
+- https://docs.github.com/en/rest/gists/gists
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html

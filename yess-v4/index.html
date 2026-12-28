@@ -3,7 +3,7 @@
 <body inert><header><div class="wrap bar"><strong class="logo"><i data-lucide="layers"></i> YESS</strong><button id="bookSwitch" aria-haspopup="dialog">Personal</button>
 <nav id="destinations"><button id="balanceNav"><i data-lucide="layout-dashboard"></i>Balance</button><button id="movesNav"><i data-lucide="arrow-right-left"></i>Movimientos</button><button id="loansNav"><i data-lucide="hand-coins"></i>Préstamos</button><button id="bagsNav"><i data-lucide="mail"></i>Sobres</button><button id="moreNav"><i data-lucide="grid-2x2"></i>Más</button></nav><button id="eye" aria-label="Ocultar importes" aria-pressed="false"><i data-lucide="eye"></i><i data-lucide="eye-off"></i></button><button id="gear" aria-label="Configuración"><i data-lucide="settings"></i></button><button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 </div></header>
-<main class="wrap"><button id="backupDue" hidden></button><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
+<main class="wrap"><button id="backupDue" hidden></button><button id="syncNotice" hidden></button><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
 <section class="hero"><div><button id="view">Disponible ▾</button><h2 id="total"></h2><div id="stats"></div></div>
 <svg class="scene" viewBox="0 0 460 200" aria-hidden="true">
 <circle cx="307" cy="94" r="83" fill="#ffd891"/>
@@ -34,7 +34,7 @@
 <p class="help" id="privacyNote">El ojo de la barra cambia esta opción. Toca un campo numérico para verlo mientras editas. Los nombres y las gráficas siguen visibles.</p>
 <label class="privacyOption"><input type="checkbox" id="codeReports"> Usar códigos en los informes por defecto</label>
 <p class="help">Sustituye los nombres y omite las notas. Los respaldos para restaurar YESS conservan todos los datos.</p>
-<h3>Datos y respaldos</h3><button id="exportHub">Exportar y respaldar ›</button><small id="backupInfo"></small><button id="review"><i data-lucide="file-search"></i> Importar JSON y gestionar copias</button><p class="help">Libro local · MXN · Sin sincronización externa</p></section>
+<h3>Datos y respaldos</h3><button id="exportHub">Exportar y respaldar ›</button><small id="backupInfo"></small><button id="review"><i data-lucide="file-search"></i> Importar JSON y gestionar copias</button><button id="syncHub">Sincronización · GitHub Gist ›</button><small id="syncInfo">Solo en este dispositivo</small></section>
 <section class="panel"><h3>Apariencia</h3>
 <label>Tema<select id="themeMode"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Sistema</option></select></label>
 <div id="palette"></div>
@@ -50,7 +50,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 14.4 · <span id="saveStatus" role="status">Abriendo libro…</span> · Sin sincronización externa.</footer>
+<footer>Alpha 14.5 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -280,6 +280,47 @@
 <p class="help">El guardado local depende del navegador y del perfil. Exporta un JSON antes de borrar los datos del sitio o cambiar de dispositivo.</p>
 </div></dialog>
 <dialog id="saveFailure"><div class="fields"><h3>Cambios sin guardar</h3><p id="reason"></p><p>Exporta los cambios de esta pestaña antes de recargar. El archivo conservará esta versión por separado.</p><button id="rescue" class="primary">Exportar cambios</button><button id="restart">Recargar</button></div></dialog>
+<dialog id="cloud" aria-labelledby="cloudTitle">
+<div class="top"><h3 id="cloudTitle">Sincronización</h3><button id="closeCloud" data-close aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<section class="cloudSummary"><small id="cloudBook"></small><strong id="cloudState" role="status"></strong><small id="cloudDate"></small></section>
+<p id="cloudHelp" class="help">Cada libro usa su propio Gist secreto. YESS cifra la copia antes de enviarla. Tu libro local funciona sin conexión.</p>
+<fieldset id="cloudActions">
+<div id="cloudConnect">
+<label id="cloudActionLabel">Conexión<select id="cloudAction"><option value="create">Crear un Gist secreto nuevo</option><option value="link">Vincular uno de YESS 14.5</option></select></label>
+<label id="gistLabel" hidden>ID del Gist<input id="gistId" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<div id="cloudAuth">
+<label>Token de GitHub<input id="cloudToken" type="password" autocomplete="off" spellcheck="false" placeholder="Permiso de lectura y escritura de Gists"></label>
+<button id="cloudTest">Probar conexión</button>
+<label class="cloudCheck"><input id="cloudRemember" type="checkbox"> Recordar token en este navegador</label>
+<small>Si lo guardas, quedará en el almacenamiento local sin cifrar. Usa solo un equipo de confianza.</small>
+</div>
+<label>Frase de cifrado<input id="cloudPhrase" type="password" autocomplete="off" placeholder="Al menos 12 caracteres"></label>
+<label id="repeatLabel">Repetir frase<input id="cloudRepeat" type="password" autocomplete="off"></label>
+<p class="help">Conserva la frase fuera de YESS. Se necesita al volver a abrir la app y en el otro dispositivo. Sin ella no podrás recuperar la copia remota.</p>
+<button id="cloudLink" class="primary">Crear y subir copia cifrada</button>
+</div>
+<div id="cloudLinked" hidden>
+<label class="cloudCheck"><input type="checkbox" id="cloudAuto"> Sincronizar tras un minuto sin cambios</label>
+<button class="primary" id="cloudNow">Sincronizar ahora</button>
+<div id="cloudCompare" hidden>
+<h3>Comparar versiones</h3>
+<p class="help">La subida automática está en pausa. Revisa las versiones antes de elegir. Solo se sustituye el libro de esta conexión.</p>
+<div id="cloudVersions"></div>
+<button class="outline" id="cloudPush">Conservar este dispositivo y actualizar Gist</button>
+</div>
+<button id="cloudLock">Bloquear sesión</button>
+</div>
+<div id="cloudConfig" hidden><label>ID para el otro dispositivo<input readonly id="cloudId"></label>
+<button id="cloudCopy">Copiar ID</button><button id="cloudForget">Desvincular de este dispositivo</button></div>
+</fieldset>
+<p id="cloudFeedback" role="status"></p><small id="cloudSize"></small>
+<details><summary>Cómo usarlo en dos dispositivos</summary>
+<p>1. Crea un token personal en GitHub con acceso a Gists. Escribe el token solo aquí. Usa una frase distinta y larga para cifrar.</p>
+<p>2. Crea el Gist en el dispositivo que tiene tus datos. Copia su ID. Cualquier persona con el enlace puede descargar el contenido cifrado.</p>
+<p>3. En el otro dispositivo abre un libro en blanco, elige Vincular y usa el ID, tu token y la misma frase. Revisa el resumen antes de aplicar la copia.</p>
+<p>Las preferencias, los escenarios y el ajuste de transporte permanecen en el dispositivo. Conserva respaldos JSON por separado.</p></details>
+</div></dialog>
 <dialog id="exportPanel" aria-labelledby="exportTitle">
 <div class="top"><h3 id="exportTitle">Exportar y respaldar</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">

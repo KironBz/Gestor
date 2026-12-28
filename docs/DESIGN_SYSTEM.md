@@ -142,3 +142,7 @@ El selector junto a YESS indica el libro abierto o la copia temporal. El gestor 
 El ojo en la cabecera y la casilla de Privacidad representan la misma preferencia. Cuatro puntos sustituyen las cantidades sin cambiar los signos ni los colores de ingreso y gasto. Los campos numéricos precargados permanecen ocultos al recibir foco automático. Al tocar el campo se revela su contenido hasta que pierde el foco.
 
 La exportación con códigos es una opción independiente. Al seleccionarla se desactiva la inclusión de texto personal y se informa de los datos que todavía son visibles. El respaldo JSON completo se identifica siempre como restaurable y contiene los datos íntegros.
+
+## Alpha 14.5 · Estado de sincronización
+
+El pie y Configuración abren el panel de GitHub Gist. El texto distingue funcionamiento local, bloqueo, cambios pendientes, operación en curso, espera de red, conflicto y coincidencia confirmada. El indicador de color complementa el texto. El panel muestra el libro, la última coincidencia y el tamaño estimado de la copia cifrada. Las versiones se comparan con el mismo formato de privacidad de importes de Balance. Los archivos de recuperación se identifican como JSON sin cifrar.

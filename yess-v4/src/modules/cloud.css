@@ -1,0 +1,21 @@
+#cloud{width:min(500px,96vw)}
+#cloud .fields{padding-top:14px}
+#cloudActions{border:0;min-width:0;padding:0;margin:0}
+#cloudActions button{width:100%;color:var(--blue);margin-top:5px}
+#cloudActions .primary{color:white}
+[data-theme=dark] #cloudActions .primary{color:#11243a}
+[data-style=walnut] #cloudActions .primary{color:var(--buttonText)}
+#cloudActions .cloudCheck{display:flex;gap:9px;align-items:center;cursor:pointer}
+#cloud .cloudCheck input{width:19px;height:19px;flex:none;margin:0}
+#cloud .cloudSummary,#cloudVersions article,#syncNotice{border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--blue) 7%,transparent);padding:14px;overflow-wrap:anywhere}
+#cloudState{display:block;margin:6px 0}
+#cloudState:before,#syncStatus:before{content:'';display:inline-block;width:9px;height:9px;background:var(--syncColor,var(--muted));border-radius:50%;margin-right:6px}
+#syncStatus{font-size:13px;gap:0;text-align:left}
+#syncNotice{margin-top:12px;width:100%;color:var(--blue)}
+#syncInfo{margin-top:6px}
+#cloudVersions article{margin:10px 0}
+#cloudFeedback,#cloud details{font-size:14px;overflow-wrap:anywhere}
+#cloudFeedback{color:var(--blue)}
+#cloudActions:disabled{opacity:.65}
+#cloudId{font-family:monospace;font-size:13px}
+#cloud #cloudForget{color:var(--expense)}

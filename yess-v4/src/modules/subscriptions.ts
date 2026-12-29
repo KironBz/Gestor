@@ -1,3 +1,6 @@
+import {mountRenewals} from './renewals'
+import {manualReview,pending as unresolved,timeline} from '../core/renewals'
+import {actions} from '../core/subscriptions'
 import {dateLabel} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,enabled,find,own,path,today,update,validate,type Book} from '../core/ledger'
@@ -46,7 +49,7 @@ function details(s:Service,b:Book){
   return '<details class="svcInfo"><summary>Precios y detalles</summary>'+lines+
     (s.notes?'<p>'+safe(s.notes)+'</p>':'')+(s.link?'<a target="_blank" rel="noopener noreferrer">Administrar servicio ↗</a>':'')+'</details>'
 }
-const setup='<label>Tipo'+menu('svcType',types)+'</label><label>Estado'+menu('svcState',states)+'</label>'+
+const setup='<label>Registro de cada renovación'+menu('svcAction',actions)+'</label><p class="help" id="svcActionHelp"></p><label>Tipo'+menu('svcType',types)+'</label><label>Estado'+menu('svcState',states)+'</label>'+
   '<label>Frecuencia<select id="svcEvery">'+frequency.map((x,i)=>x?'<option value="'+i+'">'+x+'</option>':'').join('')+
   '<option value="week">Semanal</option><option value="half">Quincenal · cada 15 días</option><option value="custom">Personalizada</option></select></label>'+
   '<div id="svcInterval" hidden><label>Cada<input type="number" min="1" id="svcCount" value="1"></label>'+menu('svcUnit',['días','semanas','meses'])+'</div>'+
@@ -61,7 +64,7 @@ const setup='<label>Tipo'+menu('svcType',types)+'</label><label>Estado'+menu('sv
   '<label>Incluye sin costo adicional<input id="svcBenefits" placeholder="Separa los beneficios con comas"></label>'+
   '<label>Emoji<input id="svcEmoji" maxlength="16" placeholder="Usar el de la categoría"></label><label>Color<input type="color" id="svcColor"></label>'+
   '<label>Enlace de administración<input type="url" id="svcLink" placeholder="https://"></label><label>Notas<input id="svcNotes" maxlength="600"></label></details>'
-export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,loan:(id:string)=>void){
+export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,loan:(id:string)=>void,authorize:(id:string)=>void,runAuto:()=>void,authorized:(id:string)=>boolean){
   const panel=$<HTMLDialogElement>('services'),dialog=$<HTMLDialogElement>('serviceDialog')
   const period=()=>val('serviceMonth')||current()
   function show(m=current(),focus?:string){
@@ -71,7 +74,8 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
     panel.querySelector('.fields')!.scrollTop=0
     if(focus)Array.from($('serviceList').children).find(el=>(el as HTMLElement).dataset.service===focus)?.scrollIntoView({block:'start'})
   }
-  $('serviceHome').onclick=()=>show()
+  const renewals=mountRenewals(get,apply,show)
+  $('serviceHome').onclick=()=>{runAuto();show()}
   $('servicePrev').onclick=()=>show(moveMonth(period(),-1))
   $('serviceNext').onclick=()=>show(moveMonth(period(),1))
   input('serviceMonth').onchange=()=>show(period())
@@ -122,13 +126,24 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       return (dates.length?dates:[{date:'',period:m}]).map(x=>({...x,s}))
     }).sort((a,b)=>a.date.localeCompare(b.date))
     const edited=new Set<string>()
+    const histories=new Set<string>()
+    for(const s of services.filter(x=>!x.until)){
+      const overdue=timeline(b,chain(s),today()).filter(r=>r.date<today()&&unresolved(b,r))
+      if(!overdue.length)continue
+      const btn=document.createElement('button')
+      btn.className='svcOverdue'
+      btn.textContent=s.name+' · '+overdue.length+' por confirmar ›'
+      btn.onclick=()=>renewals.history(s,m)
+      $('serviceSummary').append(btn)
+    }
     const latest=new Map(services.filter(x=>!x.until).map(x=>[chain(x),x]))
     for(const {s,period:key,date} of rows){
       const e=receipt(b,s,key),skip=s.skips.includes(key)
       const who=e?e.person:s.person,a=find(b,e?.account||s.account),c=find(b,e?.category||s.category)
       const next=nextDue(s,m+'-01')
       const state=status(s,today())
-      const label=e?'Registrado · '+fmt(e.date):skip?'Omitido':!date?(!s.until&&state==='Activa'&&next&&(!s.end||month(next)<=s.end)?'Próximo · '+fmt(next):'Sin cobro este mes'):(date<today()?'Por confirmar':'Pendiente')+' · '+fmt(date)
+      const exception=s.exceptions?.find(x=>x.period===key)
+      const label=e?'Registrado · '+fmt(e.date):skip?safe((exception?.reason||'Omitido')+(exception?.note?' · '+exception.note:'')):!date?(!s.until&&state==='Activa'&&next&&(!s.end||month(next)<=s.end)?'Próximo · '+fmt(next):'Sin cobro este mes'):(date<today()?'Por confirmar':'Pendiente')+' · '+fmt(date)
       const n=e?.cents??suggested(b,s,date||next||s.start)
       const action=box('<div class="loanLine"><strong>'+safe((s.emoji||c.emoji)+' '+s.name)+'</strong><strong class="'+(income(s)?'income':'')+'">'+(income(s)?'+':'')+pesos(n)+'</strong></div>'+
         '<div class="serviceState">'+label+' · '+cadence(s)+'</div><em>'+state+(s.cancel&&!s.until&&s.state==='Pendiente de cancelar'?' · Cancelar el '+fmt(s.cancel):'')+
@@ -139,21 +154,30 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       el.dataset.service=s.id
       if(s.color)el.style.borderLeft='4px solid '+s.color
       if(s.link)el.querySelector('a')!.href=s.link
+      if(!histories.has(chain(s))){
+        histories.add(chain(s))
+        action('Historial y pendientes',()=>renewals.history(s,m))
+      }
+      if(!e&&!skip&&s.action===actions[2]){
+        const line=document.createElement('em')
+        line.textContent=s.holds?.includes(key)?'Requiere confirmación':authorized(s.id)?'Automático en este dispositivo':'Automático en otro dispositivo'
+        el.querySelector('.serviceState')!.after(line)
+      }
       if(e){
         const claim=e.claim
         if(!s.end||s.end>m)action('Mes siguiente',()=>show(moveMonth(m,1)))
         if(claim)action('Ver cobro',()=>loan(claim.id))
         else action('Desvincular',()=>{
           if(confirm('¿Conservar el movimiento en Actividad y dejar esta renovación pendiente?'))
-            commit(validate({...b,revision:b.revision+1,entries:b.entries.map(x=>x===e?{...x,renewal:undefined}:x)}))
+            commit(manualReview(validate({...b,revision:b.revision+1,entries:b.entries.map(x=>x===e?{...x,renewal:undefined}:x)}),s,key))
         })
         action('Revertir registro',()=>{
           if(confirm('¿Eliminar el movimiento de Actividad y su posible cuenta por cobrar?'))
-            commit(claim?undo(b,b.entries.find(x=>x.id===claim.id)!):update(b,e.id))
+            commit(manualReview(claim?undo(b,b.entries.find(x=>x.id===claim.id)!):update(b,e.id),s,key))
         })
       }else if(date){
-        if(!skip)action(income(s)?'Registrar ingreso':'Registrar cargo',()=>form(s,true,undefined,key),true)
-        action(skip?'Reactivar':s.days?'Omitir fecha':'Omitir este mes',()=>apply(omit(b,s,key)))
+        if(!skip)action(s.action===actions[1]?'Registrar manualmente':income(s)?'Registrar ingreso':'Registrar cargo',()=>form(s,true,undefined,key),true)
+        action(skip?'Reactivar':s.days?'Omitir fecha':'Omitir este mes',()=>skip?apply(manualReview(omit(b,s,key),s,key)):renewals.skip([{service:s,date,period:key}]))
       }
       const target=latest.get(chain(s))
       if(target&&!edited.has(target.id)&&(!s.until||!listForMonth.includes(target))){
@@ -169,7 +193,10 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
         const btn=document.createElement('button')
         btn.textContent=s.name+' · '+status(s,today())+' · Editar'
         btn.onclick=()=>form(s)
-        more.append(btn)
+        const log=document.createElement('button')
+        log.textContent='Historial · '+s.name
+        log.onclick=()=>renewals.history(s,m)
+        more.append(btn,log)
       }
       list.append(more)
     }
@@ -193,18 +220,19 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       '<label><span id="svcAmountLabel">Importe en MXN</span><input id="svcAmount" inputmode="decimal" placeholder="0.00" required></label>'+
       '<label>'+(pay?'Fecha real':s?'Próxima renovación':'Primer cobro')+'<input type="date" id="svcDate" required></label>'+
       (pay?'':setup)+
-      '<label><span id="svcWhoLabel">'+(inc?'Persona relacionada':'¿Quién cubre el gasto?')+'</span><button type="button" class="addPerson" data-people="svcWho">Buscar o crear ＋</button><select id="svcWho"></select></label>'+(pay?'<label id="svcMatch" hidden>Gasto coincidente<select id="svcExisting"></select></label>':'')
+      '<label><span id="svcWhoLabel">'+(inc?'Persona relacionada':'¿Quién cubre el gasto?')+'</span><button type="button" class="addPerson" data-people="svcWho">Buscar o crear ＋</button><select id="svcWho"></select></label>'+(pay?'<label id="svcMatch" hidden>Movimiento coincidente<select id="svcExisting"></select></label>':'')
     options(b,b.items.filter(x=>x.type==='account'&&(own(x)||x.card&&!inc)&&enabled(b,x)),'serviceAccount',s?.account||b.primary)
     options(b,categories,'serviceCategory',s?.category||categories.find(c=>c.name==='Otro')?.id||'')
     options(b,b.items.filter(x=>x.type==='person'&&enabled(b,x)),'svcWho',s?.person)
     const who=$<HTMLSelectElement>('svcWho')
     who.prepend(new Option('Yo',''))
     who.value=s?.person||''
-    input('svcDate').value=first
-    input('svcAmount').value=pay&&s?.mode==='Manual'?'':s?((pay?suggested(b,s,first):price(s,first))/100).toFixed(2):r?(r.cents/100).toFixed(2):''
+    input('svcDate').value=pay&&(first>today()||s?.action===actions[1])?today():first
+    input('svcAmount').value=pay&&(s?.mode==='Manual'||s?.action===actions[1])?'':s?((pay?suggested(b,s,first):price(s,first))/100).toFixed(2):r?(r.cents/100).toFixed(2):''
     if(!pay){
       input('svcName').value=s?.name||r?.name||''
       input('svcBenefits').value=s?.benefits.join(', ')||''
+      input('svcAction').value=s?.action||actions[0]
       input('svcType').value=s?.type||types[0]
       input('svcState').value=s?.state||'Activa'
       input('svcEvery').value=s?.days?s.days===7?'week':s.days===15?'half':'custom':s&&!frequency[s.every]?'custom':String(s?.every||1)
@@ -222,6 +250,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       input('svcNotes').value=s?.notes||''
       input('svcLink').value=s?.link||''
       const refresh=()=>{
+        $('svcActionHelp').textContent=val('svcAction')===actions[2]?'Solo importes fijos. Se registra al abrir YESS en este dispositivo desde hoy. No cobra al banco.':val('svcAction')===actions[1]?'Aviso en YESS. Escribe el importe al registrar.':'Revisa y ajusta los datos antes de confirmar.'
         $('svcAmountLabel').textContent=val('svcKind')==='Fijo'?'Importe en MXN':'Estimación para planear en MXN'
         $('svcInterval').hidden=val('svcEvery')!=='custom'
         $('svcVariable').hidden=val('svcKind')==='Fijo'
@@ -229,7 +258,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
         $('svcEndBox').hidden=!$('svcCancelBox').hidden
       }
       refresh()
-      for(const id of ['svcEvery','svcKind','svcFinish'])$(id).onchange=refresh
+      for(const id of ['svcEvery','svcKind','svcFinish','svcAction'])$(id).onchange=refresh
       $('svcState').onchange=()=>{
         if(val('svcState')==='Pendiente de cancelar'){input('svcFinish').value='Cancelar manualmente';refresh()}
         else input('svcCancel').value=''
@@ -268,14 +297,14 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
         const select=$<HTMLSelectElement>('svcExisting')
         select.replaceChildren()
         $('svcMatch').hidden=true
-        if(who.value||inc)return
+        if(who.value)return
         let cents:number
         try{cents=amount(val('svcAmount'))}catch{return}
-        for(const e of b.entries)if(e.kind==='Gasto'&&!e.person&&!e.claim&&!e.renewal&&!e.loan&&!e.review&&!e.parts&&!e.terms&&e.account===val('serviceAccount')&&e.date===val('svcDate')&&e.cents===cents)
+        for(const e of b.entries)if(e.kind===(inc?'Ingreso':'Gasto')&&!e.adjustment&&!e.batch&&!e.cardAction&&!e.person&&!e.claim&&!e.renewal&&!e.loan&&!e.review&&!e.parts&&!e.terms&&e.account===val('serviceAccount')&&e.date===val('svcDate')&&e.cents===cents)
           select.add(new Option('Vincular · '+(e.title||path(b,find(b,e.category))),e.id))
         if(select.length){
           select.prepend(new Option('Elige cómo registrarlo',''))
-          select.add(new Option('Crear otro gasto','new'))
+          select.add(new Option('Crear otro movimiento','new'))
           select.value=''
           $('svcMatch').hidden=false
         }
@@ -293,8 +322,8 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
         const account=val('serviceAccount'),person=who.value||undefined,start=val('svcDate')
         if(pay){
           const match=val('svcExisting')
-          if(!$('svcMatch').hidden&&!match)throw Error('Elige si quieres vincular el gasto existente.')
-          commit(register(get(),s!,key,start,val('svcAmount'),account,person,match==='new'?undefined:match))
+          if(!$('svcMatch').hidden&&!match)throw Error('Elige si quieres vincular el movimiento existente.')
+          if(!apply(register(get(),s!,key,start,val('svcAmount'),account,person,match==='new'?undefined:match)))return
         }else{
           const cadence=val('svcEvery'),count=Number(val('svcCount')),unit=val('svcUnit')
           const days=cadence==='week'?7:cadence==='half'?15:cadence==='custom'&&unit!=='meses'?count*(unit==='semanas'?7:1):undefined
@@ -309,7 +338,11 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
           const changes=prices.filter(x=>x.from>=start&&x.from!==from)
           if(from)changes.push({from,cents:amount(val('svcPrice'))})
           changes.sort((a,b)=>a.from.localeCompare(b.from))
+          const action=val('svcAction') as Service['action']
+          const auto=action===actions[2]
+          if(auto&&val('svcKind')!=='Fijo')throw Error('Para importes variables elige un registro con confirmación.')
           const draft:Service={
+            action,autoFrom:auto?today():undefined,
             id:crypto.randomUUID(),name:val('svcName'),start,end,finish,account,person,category:val('serviceCategory'),every,days,
             type:val('svcType') as Service['type'],state:val('svcState') as Service['state'],
             mode:val('svcKind')==='Fijo'?'Fijo':val('svcMode') as Service['mode'],
@@ -319,7 +352,11 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
             notes:val('svcNotes'),link:val('svcLink')||undefined,
             anchor:s&&!days&&!s.days&&start===first?s.anchor||Number(s.start.slice(-2)):undefined
           }
-          if(!apply(saveService(get(),draft,s,fixed,first)))return
+          const proposed=saveService(get(),draft,s,fixed,first)
+          if(auto&&!confirm('¿Registrar automáticamente '+draft.name+' en este dispositivo desde hoy? Solo se crearán movimientos en YESS.'))return
+          if(auto)authorize(draft.id)
+          if(!apply(proposed))return
+          if(auto)runAuto()
           show(month(start))
         }
         dialog.close()

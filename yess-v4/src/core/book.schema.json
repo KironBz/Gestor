@@ -689,6 +689,17 @@
         ],
         "additionalProperties": false,
         "properties": {
+          "action": {"type":"string"},
+          "autoFrom": {"type":"string"},
+          "holds": {"type":"array","items":{"type":"string"}},
+          "exceptions": {
+            "type":"array",
+            "items":{
+              "type":"object","additionalProperties":false,
+              "required":["period","reason","note"],
+              "properties":{"period":{"type":"string"},"reason":{"type":"string"},"note":{"type":"string"}}
+            }
+          },
           "id": {
             "type": "string"
           },

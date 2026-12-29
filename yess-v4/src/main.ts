@@ -1,3 +1,4 @@
+import {automatic} from './core/renewals'
 import {setupPwa} from './services/pwa'
 import {compatible,matchesOwner} from './core/custody'
 import {confirmCustody} from './components/custody'
@@ -290,7 +291,20 @@ const credit=mountCards(()=>book,commit,openEntry)
 for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$(id).addEventListener('input',()=>credit.sync(kind))
 $('to').onchange=()=>credit.sync(kind)
 const loans=mountLoans(()=>book,commit,syncPicker,message)
-const services=mountServices(()=>book,commit,syncPicker,loans.show)
+const localRule=(id:string)=>'yess.renewals.'+db.current.id+'.'+id
+const authorized=(id:string)=>localStorage.getItem(localRule(id))==='1'
+function runRenewals(){
+  if(!db||failed||reader.temporary())return
+  try{
+    const result=automatic(book,authorized)
+    if(result.count)commit(result.book)
+    if(result.count||result.review)message('Renovaciones · '+result.count+' registradas · '+result.review+' por revisar')
+  }catch{message('Revisa las renovaciones pendientes en Suscripciones.')}
+}
+const services=mountServices(()=>book,commit,syncPicker,loans.show,id=>{
+  if(reader.temporary())throw Error('Activa el libro antes de habilitar el registro automático.')
+  localStorage.setItem(localRule(id),'1')
+},runRenewals,authorized)
 function pocketEntry(from:string,to?:string,preset?:string){
   openEntry(to?'Transferencia':'Gasto',undefined,preset)
   smart.reset(false)
@@ -382,6 +396,7 @@ async function start(){
     route(['/movimientos','/movimientos/'].includes(location.pathname)?'moves':'balance')
     render()
     $('saveStatus').textContent='Guardado en este navegador'
+    runRenewals()
   }catch(error){
     const main=document.querySelector('main')!
     document.querySelector('header')!.hidden=true

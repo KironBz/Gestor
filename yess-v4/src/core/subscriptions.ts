@@ -3,7 +3,11 @@ import {installments,onDay} from './cards'
 import {purchaseFor,weightFor} from './thirdParty'
 import {policy} from './loans'
 
+export const actions=['Preparar para confirmar','Solo recordar','Registrar automáticamente'] as const
+export const reasons=['Omitido','Pagado externamente','Periodo gratuito o bonificado'] as const
+export type Exception={period:string,reason:typeof reasons[number],note:string}
 export type Service={
+  action?:typeof actions[number],autoFrom?:string,exceptions?:Exception[],holds?:string[]
   id:string,name:string,cents:number,start:string,end?:string,every:number,
   account:string,category:string,person?:string,benefits:string[],skips:string[]
   type?:typeof types[number],state?:typeof states[number],mode?:typeof modes[number]
@@ -96,6 +100,11 @@ export function validateServices(b:Book){
     check(a.type==='account'&&(own(a)||a.card&&!income(s))&&c.type==='category'&&c.scope!==(income(s)?'Gasto':'Ingreso'),'Revisa la cuenta y la categoría del servicio.')
     if(s.person)check(find(b,s.person).type==='person','Responsable no válido.')
     check(s.skips.every(m=>scheduled(s,m)),'Hay una omisión fuera de vigencia.')
+    check(!s.action||actions.includes(s.action),'Modo de registro no válido.')
+    check(!s.autoFrom||validDate(s.autoFrom),'Revisa el inicio automático.')
+    check(s.action!==actions[2]||s.autoFrom&&(!s.mode||s.mode==='Fijo'),'El registro automático requiere importe fijo y fecha de activación.')
+    check(!s.exceptions||s.exceptions.every(x=>s.skips.includes(x.period)&&reasons.includes(x.reason)&&typeof x.note==='string'&&x.note.length<=300)&&new Set(s.exceptions.map(x=>x.period)).size===s.exceptions.length,'Revisa los periodos omitidos.')
+    check(!s.holds||s.holds.every(p=>scheduled(s,p)),'Revisa las renovaciones manuales.')
     services.set(s.id,s)
   }
   const keys=new Set<string>()
@@ -123,9 +132,11 @@ export function saveService(b:Book,draft:Service,previous?:Service,fixed?:number
     const prior=(p:string)=>scheduleDate(previous,p)<cut
     check(!b.entries.some(e=>e.renewal?.service===previous.id&&!prior(e.renewal.period)),'Hay pagos registrados. Elige una fecha posterior al último pago.')
     draft={...draft,series:chain(previous),skips:previous.skips.filter(x=>!prior(x)&&scheduled(draft,x))}
+    draft.exceptions=previous.exceptions?.filter(x=>draft.skips.includes(x.period))
+    draft.holds=previous.holds?.filter(p=>!prior(p)&&scheduled(draft,p))
     if(cut>previous.start){
       const end=cut.endsWith('-01')?moveMonth(cut,-1):month(cut)
-      list.push({...previous,until:cut,end:previous.end&&previous.end<end?previous.end:end,skips:previous.skips.filter(prior)})
+      list.push({...previous,until:cut,end:previous.end&&previous.end<end?previous.end:end,skips:previous.skips.filter(prior),exceptions:previous.exceptions?.filter(x=>prior(x.period)),holds:previous.holds?.filter(prior)})
     }
   }
   const name=draft.name.toLocaleLowerCase().trim()
@@ -140,25 +151,28 @@ export function saveService(b:Book,draft:Service,previous?:Service,fixed?:number
   check(!policy(b).rules.some(r=>r.name.trim().toLocaleLowerCase()===name&&(!r.end||r.end>=m)&&(!draft.end||draft.end>=r.start)),'Ya existe como fijo. Usa «Convertir fijo» para evitar duplicarlo.')
   return revise(b,[...list,draft])
 }
-export function omit(b:Book,s:Service,m:string){
+export function omit(b:Book,s:Service,m:string,reason:Exception['reason']='Omitido',note=''){
   check(!receipt(b,s,m),'Ya hay un cargo registrado.')
   const skips=s.skips.includes(m)?s.skips.filter(x=>x!==m):[...s.skips,m]
-  return revise(b,b.subscriptions!.map(x=>x.id===s.id?{...s,skips}:x))
+  const exceptions=(s.exceptions||[]).filter(x=>x.period!==m)
+  if(skips.includes(m))exceptions.push({period:m,reason,note:note.trim()})
+  return revise(b,b.subscriptions!.map(x=>x.id===s.id?{...s,skips,exceptions}:x))
 }
 export function stopService(b:Book,s:Service,m:string){
   check(!b.entries.some(e=>e.renewal?.service===s.id&&e.renewal.period>=m),'Ya hay un cargo en ese periodo. Elige un mes posterior.')
   const end=moveMonth(m,-1)
-  return revise(b,b.subscriptions!.flatMap(x=>x.id!==s.id?[x]:end<month(s.start)?[]:[{...s,end,skips:s.skips.filter(y=>y<=end)}]))
+  return revise(b,b.subscriptions!.flatMap(x=>x.id!==s.id?[x]:end<month(s.start)?[]:[{...s,end,skips:s.skips.filter(y=>month(y)<=end),exceptions:s.exceptions?.filter(x=>month(x.period)<=end),holds:s.holds?.filter(p=>month(p)<=end)}]))
 }
 export function register(b:Book,s:Service,m:string,date:string,price:string,account:string,person?:string,existing?:string){
   check(!receipt(b,s,m),'Ya registraste el cargo de ese periodo.')
   check(validDate(date)&&date<=today(),'Solo puedes registrar cargos realizados hasta hoy.')
   const a=find(b,account)
   check(enabled(b,a)&&a.type==='account'&&(own(a)||a.card),'Elige una cuenta propia o una tarjeta.')
+  check(!income(s)||own(a),'Elige una cuenta propia para el ingreso.')
   const e:Entry={id:crypto.randomUUID(),kind:income(s)?'Ingreso':'Gasto',account,date,person,cents:amount(price),category:s.category,title:s.name,note:'',renewal:{service:s.id,period:m}}
   if(existing){
     const prev=b.entries.find(x=>x.id===existing)
-    check(prev&&!prev.renewal&&!prev.claim&&!prev.person&&!person&&prev.account===account&&prev.cents===e.cents&&prev.date===date,'El movimiento no corresponde al cargo.')
+    check(prev&&prev.kind===e.kind&&!prev.adjustment&&!prev.batch&&!prev.cardAction&&!prev.renewal&&!prev.claim&&!prev.person&&!person&&prev.account===account&&prev.cents===e.cents&&prev.date===date,'El movimiento no corresponde al cargo.')
     return validate({...b,revision:b.revision+1,entries:b.entries.map(x=>x===prev?{...x,renewal:e.renewal}:x)})
   }
   if(person&&!income(s))return purchaseFor(b,e,{mode:a.card?'inherit':'free'})

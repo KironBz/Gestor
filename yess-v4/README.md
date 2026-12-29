@@ -1,5 +1,16 @@
-# YESS 4.0 · Beta 1.2 · Desarrollo
+# YESS 4.0 · Beta 1.3 · Desarrollo
 
+## Beta 1.3 · 16.4.2 · Renovaciones e historial
+
+En **Más → Suscripciones** abre **Historial y pendientes**. La lista reúne las versiones de un servicio, ordena los pendientes por fecha y distingue la renovación prevista del pago real. Los pagos de tarjeta muestran corte y vencimiento según la fecha de compra. Un pago anticipado o atrasado conserva la próxima fecha de renovación.
+
+- Para pagar varios periodos, márcalos, indica la fecha real y revisa sus importes y cuentas. Se guarda un movimiento por periodo en una misma operación. Si un importe falla, se rechaza todo el conjunto. Para cambiar de cuenta, pagar por otra persona o vincular un movimiento existente, abre el periodo y regístralo individualmente.
+- **Omitir** permite dejar una nota y distinguir omisión, pago externo o periodo gratuito. Se retira la previsión sin generar movimientos. **Reactivar** recupera la previsión y requiere confirmación manual.
+- **Preparar para confirmar** es la opción inicial. **Solo recordar** deja el importe en blanco. Los avisos se ven dentro de la aplicación.
+- **Registrar automáticamente** admite importes fijos con autorización por navegador y libro. Se ejecuta al guardar la regla, al abrir YESS y al entrar en Suscripciones. Solo crea registros locales desde la activación. No ejecuta cobros bancarios. Los posibles duplicados de la misma fecha, cuenta, sentido e importe quedan pendientes. Cada ejecución procesa hasta 60 registros automáticos. Tras revertir o desvincular un movimiento, el periodo queda en revisión manual.
+- La autorización local se guarda fuera del JSON y de Gist. Sincroniza antes de cambiar de equipo. Dos copias desconectadas que se modifican de forma independiente todavía pueden generar conflictos. La prueba de esta versión debe utilizar un libro separado del Gist de producción.
+
+El esquema conserva las claves de renovación existentes. Cada servicio puede incorporar `action`, `autoFrom`, `exceptions` y `holds`. Las notas de omisión se incluyen en el respaldo del libro.
 
 ## Beta 1.2 · 16.4.1 · Administración de suscripciones
 
@@ -14,7 +25,6 @@ En **Más → Suscripciones** elige un mes y pulsa **Editar**. También puedes e
 
 ### Decisiones pendientes de implementación
 
-- **16.4.2** abordará el registro por suscripción, la gestión conjunta de pendientes y los motivos de omisión con nota opcional. Se mantendrá el día original de renovación.
 - **16.4.3** conectará los repartos y compromisos compartidos. Las sugerencias se ofrecerán inicialmente para el mes siguiente y respetarán las rondas en curso.
 - **16.4.4** añadirá los avisos de promoción y cancelación, las vistas, las iniciales y el catálogo de logotipos. El historial diferenciará importes registrados y estimados. No se requiere reconstruir los movimientos anteriores a diciembre.
 
@@ -446,7 +456,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.2-16.4.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.3-16.4.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

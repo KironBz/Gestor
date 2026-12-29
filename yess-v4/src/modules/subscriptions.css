@@ -18,3 +18,13 @@
 #serviceList .loanBox{overflow-wrap:anywhere;touch-action:pan-y}
 #svcColor{padding:5px;height:42px}
 .svcInfo em{display:block;margin-top:8px}
+#renewHistory,#renewReason{width:min(500px,96vw);overflow-wrap:anywhere}
+#renewHistory .fields,#renewReason .fields{min-height:0;overflow-y:auto}
+#renewRows .renewChoice{display:flex;align-items:center;gap:10px;margin-top:12px}
+#renewRows input[type=checkbox]{width:20px;height:20px;margin:0}
+#renewRows em,#renewRows strong{display:block;margin:4px 0}
+#renewRows button{color:var(--blue)}
+#renewActions{flex-wrap:wrap;gap:8px}
+#renewError,#reasonError{color:var(--expense);padding:0 14px}
+#renewDate{max-width:100%;min-width:0}
+.svcOverdue{display:block;width:100%;color:var(--blue);margin-top:8px;overflow-wrap:anywhere}

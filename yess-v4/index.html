@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.2 · 16.4.1 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.3 · 16.4.2 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -222,6 +222,17 @@
 <div role="alert" id="budgetError"></div>
 <div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="saveBudget">Guardar</button></div>
 </form></dialog>
+<dialog id="renewHistory" aria-labelledby="renewTitle">
+<div class="top"><h3 id="renewTitle">Historial</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><p id="renewCaption" class="help"></p><label id="renewDateBox">Fecha real del pago conjunto<input id="renewDate" type="date"></label>
+<div id="renewRows"></div></div>
+<div id="renewError" role="alert"></div>
+<div class="actions" id="renewActions"><button id="renewSkip">Omitir</button><button id="renewConfirm" class="primary">Confirmar</button></div>
+</dialog>
+<dialog id="renewReason" aria-labelledby="reasonTitle"><div class="top"><h3 id="reasonTitle">Omitir periodo</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields"><p id="reasonPeriods"></p><label>Motivo<select id="reasonKind"></select></label>
+<label>Nota opcional<input id="reasonNote" maxlength="300"></label><p class="help">Esta acción retira la previsión sin generar movimientos ni cambiar el saldo. Puedes reactivar el periodo.</p>
+<p role="alert" id="reasonError"></p></div><div class="actions"><button data-close>Volver</button><button id="reasonConfirm" class="primary">Confirmar omisión</button></div></dialog>
 <dialog id="services" aria-labelledby="servicesHeading">
 <div class="top"><h3 id="servicesHeading">Suscripciones</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div class="loanLine"><button id="servicePrev" aria-label="Mes anterior">‹</button><input type="month" id="serviceMonth" aria-label="Mes de renovaciones"><button id="serviceNext" aria-label="Mes siguiente">›</button></div>

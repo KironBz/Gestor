@@ -61,3 +61,7 @@ h3{font-size:18px;margin:19px 0 10px}.inline{margin-top:16px}.row{padding:13px;g
 dialog{margin:auto auto 0;border-radius:20px 20px 0 0}.top,.fields,.actions{padding-left:15px;padding-right:15px}#types button{font-size:13px}
 }
 @media(max-width:370px){.tag{display:none}.bar{justify-content:space-between}.quick button{padding:10px 5px;font-size:13px}.quick b{width:27px}.grid{grid-template-columns:1fr}#types button{padding:0 3px}}
+#yessLogo{border-radius:24%;flex:none}
+#offlineState{display:block;width:100%;font-size:12px}
+#offlineState[hidden]{display:none}
+footer{flex-wrap:wrap}#offlineState{order:2}

@@ -22,6 +22,11 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void,ac
   const mode=(key:string)=>readPref('block.'+key)||'on'
   function appearance(style:string){
     document.documentElement.dataset.style=style
+    const img=$<HTMLImageElement>('yessLogo')
+    const icon=style==='walnut'?'/nogal-192.png':'/zafiro-192.png'
+    img.src=img.dataset[style]||icon
+    $<HTMLLinkElement>('appIcon').href=img.src
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',style==='walnut'?'#33231c':'#10223b')
     for(const btn of $('palette').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.style===style))
   }
   for(const [style,name] of Object.entries(styles)){

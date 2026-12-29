@@ -1,4 +1,16 @@
-# YESS 4.0 · Alpha 16.3.3
+# YESS 4.0 · Beta 1
+
+## Despliegue y uso diario
+
+La rama de producción es `main`. La rama de pruebas es `develop/yess-v4`. Netlify usa la configuración de la raíz, Node 24, base `yess-v4`, comando `npm run build` y carpeta de publicación `dist`. El código Blazor anterior se conserva en `legacy/yess-v3`. Para volver al sitio anterior, restaura un despliegue anterior de Netlify. Conserva por separado las exportaciones de cada versión.
+
+Abre [Balance](https://yessmv.netlify.app/) o [Movimientos](https://yessmv.netlify.app/movimientos). Espera a ver «Disponible sin conexión» antes de desconectarte. Si ya tenías la PWA anterior, cierra todas sus ventanas y vuelve a abrirla con conexión. Las actualizaciones esperan al cierre de las ventanas activas. El icono de instalación usa Zafiro y el logotipo de la interfaz cambia con el tema.
+
+Los libros quedan en IndexedDB por navegador y origen. Un perfil nuevo inicia un libro vacío. Exporta un JSON desde el HTML que usabas antes. Importa el archivo en un libro separado y verifica saldos, préstamos y tarjetas antes de usarlo como principal. Evita borrar el almacenamiento del sitio. La caché de la PWA incluye únicamente la interfaz. Gist necesita conexión. El despliegue no contiene libros personales ni credenciales.
+
+Para validar un cambio ejecuta `npm ci`, `npm run build`, `npm test` y `npm run test:e2e` con Chromium disponible. En producción comprueba también la ruta anterior, la instalación y la recarga sin red.
+
+## Alpha 16.3.3
 
 ## Alpha 16.3.3 · Pagos de tarjeta por periodo
 
@@ -405,7 +417,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.3.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Beta1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

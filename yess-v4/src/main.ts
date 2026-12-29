@@ -1,3 +1,4 @@
+import {setupPwa} from './services/pwa'
 import {compatible,matchesOwner} from './core/custody'
 import {confirmCustody} from './components/custody'
 import {mountAdjustments} from './modules/adjustments'
@@ -378,7 +379,7 @@ async function start(){
     mountJournal(db,()=>book,commit,flush,reader.temporary)
     exportsPanel.start()
     cloud=mountCloud(db,flush,reader.temporary)
-    route('balance')
+    route(['/movimientos','/movimientos/'].includes(location.pathname)?'moves':'balance')
     render()
     $('saveStatus').textContent='Guardado en este navegador'
   }catch(error){
@@ -392,3 +393,5 @@ async function start(){
   }finally{document.body.inert=false}
 }
 void start()
+
+setupPwa()

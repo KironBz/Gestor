@@ -1,4 +1,14 @@
-# YESS 4.0 · Alpha 16.3.2.2
+# YESS 4.0 · Alpha 16.3.2.3
+
+## Alpha 16.3.2.3 · Un movimiento para varios préstamos
+
+En **Deudas → Cobrar o pagar varios** elige la persona y el sentido de la operación. Escribe el importe, la fecha y la cuenta. YESS propone aplicar el dinero por antigüedad. Puedes elegir el menor saldo o escribir los importes a mano. Al modificar una parte pasas al modo manual. Para guardar, al menos dos préstamos deben recibir dinero y las partes deben sumar exactamente el total. Para liquidar uno solo o registrar un excedente utiliza el botón individual.
+
+Si recibes $100 en una transferencia para Pastel, Queso y Comida, puedes repartir $41.28, $20 y $38.72. Movimientos muestra un cobro de $100 y su ficha abre los tres préstamos. Desde cada historial, **Ver reparto** abre la misma ficha. Para corregirlo utiliza **Deshacer reparto completo** y vuelve a capturarlo. Los cobros individuales anteriores conservan su presentación.
+
+**Consolidar** permite elegir dos o más préstamos activos de la misma persona y sentido, ponerles un nombre y consultar el saldo total. Despliega el grupo para abrir sus antecedentes, pagar o cobrar en conjunto o separarlos. Cada deuda mantiene sus condiciones y sus movimientos. Si queda una activa, se paga desde su ficha individual. Puedes buscar los préstamos por el nombre del grupo.
+
+Exporta un respaldo antes de actualizar y utiliza la misma versión en ambos dispositivos.
 
 ## Alpha 16.3.2.2 · Excedentes, ampliaciones e historial
 
@@ -380,7 +390,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.3.2.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.3.2.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

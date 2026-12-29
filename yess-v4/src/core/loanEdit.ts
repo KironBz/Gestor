@@ -45,6 +45,10 @@ export function reviseLoan(b:Book,id:string,c:LoanChanges){
       if(x.claim?.id===id)return {...x,claim:{...x.claim,weight:c.weight}}
       return {...x,parts:x.parts?.map(part=>part.claim?.id===id?{...part,claim:{...part.claim,weight:c.weight!}}:part)}
     }
+    if(x.loan?.shares?.some(part=>part.id===id)){
+      if(c.person!==x.person||c.date>x.date)throw Error('Revisa el movimiento múltiple antes de cambiar la persona o la fecha.')
+      return x
+    }
     if(x.loan?.id!==id)return x
     if(x.date<c.date)throw Error('La fecha de origen no puede ser posterior a un abono.')
     if(x.loan.pair&&c.person!==e.person)throw Error('Deshaz la compensación antes de cambiar de persona.')
@@ -54,7 +58,7 @@ export function reviseLoan(b:Book,id:string,c:LoanChanges){
 }
 export function revisePayment(b:Book,id:string,c?:PaymentChanges){
   const e=b.entries.find(x=>x.id===id),link=e?.loan
-  if(!e||!link||link.opening||link.increase||link.pair||link.waived||!e.account)throw Error('Solo se pueden corregir abonos y cobros individuales.')
+  if(!e||!link||link.shares||link.opening||link.increase||link.pair||link.waived||!e.account)throw Error('Solo se pueden corregir abonos y cobros individuales.')
   const start=b.entries.find(x=>x.id===link.id)!
   if(!c)return finish(b,b.entries.filter(x=>x!==e),start)
   checkDate(c.date)

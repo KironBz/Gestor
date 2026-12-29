@@ -92,6 +92,10 @@ export function exposure(b:Book,slices:Slice[],until:string){
     const {id,weight}=claim
     let collected=0,waived=0
     for(const e of b.entries){
+      if(e.loan?.shares){
+        if(e.date<=until)collected+=e.loan.shares.find(s=>s.id===id)?.cents??0
+        continue
+      }
       if(e.loan?.id!==id||e.loan.opening||e.date>until)continue
       if(e.loan.waived)waived+=e.cents
       else collected+=e.cents-(e.loan.extra||0)

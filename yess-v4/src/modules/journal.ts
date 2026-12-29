@@ -13,10 +13,13 @@ function when(time:number){
 function title(j:Journal){
   if(j.source==='gist')return 'Restauración desde Gist'
   if(j.source==='undo')return 'Se deshizo el cambio #'+j.reverses
+  if(j.rows.length>1&&j.rows.every(r=>r.after?.loan?.bundle&&!r.before?.loan?.bundle))return 'Consolidación de préstamos'
+  if(j.rows.length>1&&j.rows.every(r=>r.before?.loan?.bundle&&!r.after?.loan?.bundle))return 'Separación de préstamos'
   if(j.rows.length>1)return j.rows.length+' movimientos vinculados'
   const r=j.rows[0]
   if(!r)return j.fields.map(k=>sections[k]).join(' · ')||'Orden de movimientos'
   const e=(r.before??r.after)!
+  if(e.loan?.shares)return e.title+(r.after?'':' · Reversión')
   if(e.loan?.increase)return 'Ampliación de préstamo'
   if(r.before?.loan&&r.after?.loan&&r.before.loan.id!==r.after.loan.id)return 'Traslado de abono'
   const label=e.loan?'Préstamo':e.renewal?'Suscripción':e.parts?'Compra dividida':e.kind
@@ -28,6 +31,8 @@ function describe(e:Entry|undefined,b:Book){
   const category=account(e.category)
   return [e.title||e.kind,pesos(e.cents),dateLabel(e.date),account(e.account),e.to&&'→ '+account(e.to),
     category!==e.title&&category,e.person&&account(e.person),...e.tagIds?.map(id=>b.tags?.find(t=>t.id===id)?.name)??[],
+    e.loan?.bundle?.label,
+    e.loan?.shares?.map(s=>(b.entries.find(x=>x.id===s.id)?.title||'Préstamo')+' '+pesos(s.cents)).join(' / '),
     e.loan?.opening&&'Total pactado '+pesos(e.loan.opening.final),
     e.loan?.opening?.deadline&&'Vence '+dateLabel(e.loan.opening.deadline),
     e.loan?.opening?.plan.length?e.loan.opening.plan.length+' cuotas':undefined,
@@ -69,7 +74,7 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
   }
   const error=(e:unknown)=>{status.textContent=(e as Error).message}
   let selected:string|undefined,loan=false
-  const relates=(r:Journal['rows'][number])=>loan?[r.before,r.after].some(e=>e?.loan?.id===selected||e?.claim?.id===selected||e?.parts?.some(p=>p.claim?.id===selected)):r.id===selected
+  const relates=(r:Journal['rows'][number])=>loan?[r.before,r.after].some(e=>e?.loan?.id===selected||e?.loan?.shares?.some(s=>s.id===selected)||e?.claim?.id===selected||e?.parts?.some(p=>p.claim?.id===selected)):r.id===selected
   async function list(message=''){
     reset('Consultando historial…')
     if(temp()){reset('El historial está disponible en libros guardados. La copia temporal no registra cambios.');return}

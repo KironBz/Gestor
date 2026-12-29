@@ -61,7 +61,10 @@ export function movements(b:Book,p:Period,details:boolean,code?:Codes):Table{
     const kind=e.adjustment?'Ajuste · '+e.adjustment.reason:e.review?'En revisión':(e.account&&find(b,e.account).owner||e.to&&find(b,e.to).owner)?'Dinero ajeno':e.loan?'Préstamo':e.claim?'Por cobrar':e.renewal?'Suscripción':e.terms?'A plazos':'Ordinario'
     const tags=(e.tagIds??[]).map(id=>code?code('Etiqueta',id):b.tags?.find(t=>t.id===id)?.name).join(' · ')
     const row=[e.date,e.kind,e.cents/100,label(e.account),label(e.to),category,kind,tags]
-    if(details)row.push(e.title,label(e.person),e.note)
+    if(details){
+      const parts=e.loan?.shares?.map(x=>(b.entries.find(r=>r.id===x.id)?.title||'Préstamo')+' · $'+(x.cents/100).toFixed(2))
+      row.push(e.title,label(e.person),[e.note,parts?.join(' / ')].filter(Boolean).join(' · '))
+    }
     return row
   })
   return {title:'Movimientos',headers,rows}

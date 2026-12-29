@@ -168,6 +168,7 @@ function setKind(k:Kind){
   $('types').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.textContent===k)))
 }
 function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
+  if(e?.loan?.shares)return sheet(e)
   if(e?.parts)return split.show(e)
   if(e?.review&&!confirm('Este apunte requiere conciliación. Al guardar se clasificará como movimiento ordinario. ¿Continuar?'))return
   if(e?.renewal)return services.show(e.renewal.period)
@@ -350,6 +351,10 @@ function prefill(e:Entry){
   credit.sync(kind)
 }
 const drawTemplates=mountTemplates(()=>book,commit,prefill,message,smart.memory)
+$('loans').addEventListener('multi-sheet',ev=>{
+  const row=book.entries.find(x=>x.id===(ev as CustomEvent).detail)
+  if(row)sheet(row)
+})
 const sheet=mountMovementSheet(()=>book,commit,e=>openEntry(e.kind,e),e=>{
   prefill(e)
   $('caption').textContent='Duplicar movimiento'

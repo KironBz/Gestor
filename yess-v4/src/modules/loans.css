@@ -86,3 +86,13 @@ progress::-moz-progress-bar{background:var(--blue)}
 #extraLeft{font-weight:600}
 #allocations label{overflow-wrap:anywhere}
 #extraChoice,#heldChoice,#allocationOrder,#moveTarget{width:100%;min-width:0}
+#multiTools{display:flex;gap:8px;margin:12px 0}
+#multiTools button{flex:auto;font-size:14px;padding:8px}
+#multiRows label{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+#multiRows span,#bundles summary{overflow-wrap:anywhere}
+#multiRows small{display:block;color:var(--muted);margin-top:4px}
+#multiRows input{flex:none;width:36%;text-align:right}
+#multiRows input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+#multiSummary{color:var(--blue);font-weight:600}
+#bundles button{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+#multiWho,#multiOrder{max-width:100%}

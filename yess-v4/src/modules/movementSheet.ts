@@ -1,3 +1,4 @@
+import {validate} from '../core/ledger'
 import {confirmCustody} from '../components/custody'
 import {$,input,pesos} from '../components/ui'
 import {dateLabel} from '../components/format'
@@ -65,8 +66,31 @@ export function mountMovementSheet(get:()=>Book,commit:(b:Book)=>void,edit:(e:En
     if(e.note||editable)field('Notas',e.note,'note')
     if(e.tagIds?.length||editable)field('Etiquetas',e.tagIds?.map(id=>b.tags?.find(t=>t.id===id)?.name).join(' · ')??'','entryTags')
     const ids=new Set([e.claim?.id,e.loan?.id,...e.parts?.map(p=>p.claim?.id)??[]].filter(Boolean))
-    const peers=b.entries.filter(r=>r!==e&&(e.batch&&r.batch===e.batch||r.loan&&ids.has(r.loan.id)||r.claim&&ids.has(r.claim.id)||r.parts?.some(p=>p.claim&&ids.has(p.claim.id))||e.renewal&&e.renewal.service===r.renewal?.service))
-    if(peers.length||e.batch){
+    const peers=b.entries.filter(r=>r!==e&&(e.batch&&r.batch===e.batch||r.loan&&(ids.has(r.loan.id)||r.loan.shares?.some(s=>ids.has(s.id)))||r.claim&&ids.has(r.claim.id)||r.parts?.some(p=>p.claim&&ids.has(p.claim.id))||e.renewal&&e.renewal.service===r.renewal?.service))
+    if(e.loan?.shares){
+      $('sheetHeading').textContent=e.title
+      $('sheetEdit').hidden=true
+      const h=document.createElement('h4')
+      h.textContent='Reparto por préstamo'
+      related.append(h)
+      for(const s of e.loan.shares){
+        const origin=b.entries.find(x=>x.id===s.id)!
+        const btn=document.createElement('button')
+        btn.textContent=origin.title+' · '+dateLabel(origin.date)+' · '+pesos(s.cents)+(s.fee?' (intereses '+pesos(s.fee)+')':'')+' ›'
+        btn.onclick=()=>{sheet.close();edit(origin)}
+        related.append(btn)
+      }
+      const revert=document.createElement('button')
+      revert.textContent='Deshacer reparto completo'
+      revert.onclick=()=>{
+        if(get()!==b||!confirm('¿Revertir '+pesos(e.cents)+' en la cuenta y en todos los préstamos del reparto?'))return
+        try{
+          commit(validate({...b,revision:b.revision+1,entries:b.entries.filter(x=>x.id!==e.id)}))
+          sheet.close()
+        }catch(err){$('sheetError').textContent=(err as Error).message}
+      }
+      related.append(revert)
+    }else if(peers.length||e.batch){
       const heading=document.createElement('h4')
       heading.textContent=e.batchName??'Operaciones relacionadas'
       related.append(heading)

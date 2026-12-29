@@ -1,3 +1,4 @@
+import {mountMulti} from './multi'
 import {increaseLoan,movePayment,targets,Surplus} from '../core/loanActions'
 import {excessBox,mountExcess} from './loanActions'
 import {reviseLoan,revisePayment} from '../core/loanEdit'
@@ -78,6 +79,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     if(!panel.open)notify('Cambios guardados')
     else if(status)panel.querySelector('.fields')!.scrollTop=0
   }
+  const bundles=mountMulti(get,form,next=>store(next,true,'Activos'),show)
   function draw(focus?:string){
     const b=get()
     $('loanHome').innerHTML='<div class="loanLine"><b>Préstamos y deudas</b><span>Ver →</span></div>'+meter(b,today().slice(0,7))
@@ -90,6 +92,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       '<em>Incluye pagos y cuotas de tarjetas. Los fijos son previsiones. Las renovaciones con tarjeta cuentan al vencer el pago. Las deudas libres cuentan cuando pagas.</em></details></div>'
     rememberPanel($('metrics').querySelector('details')!,'loan')
     $('metrics').insertAdjacentHTML('beforeend','<div id="loanSummary" class="loanTotals"></div>')
+    bundles()
     drawList(focus)
   }
   function drawList(focus?:string){
@@ -112,9 +115,10 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
         const event=loanEvent(x)
         return '<div class="loanEvent"><div class="loanLine"><span>'+safe(shortDate(x.date))+' · '+event.label+'</span><strong data-flow="'+event.color+'">'+event.sign+pesos(x.cents)+'</strong></div>'+
         '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.refund?' · Devuelto '+pesos(x.loan!.refund):'')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em></div>'+
-        (x.account&&!x.loan!.opening&&!x.loan!.increase?'<div class="paymentTools"><button data-do="editPay" data-payment="'+i+'">Editar abono</button>'+(!x.loan!.extra&&!x.loan!.refund&&openLoans.some(a=>a!==e&&a.date<=x.date&&a.person===e.person&&a.kind===e.kind)?'<button data-do="movePay" data-payment="'+i+'">Trasladar</button>':'')+'<button data-do="removePay"  data-payment="'+i+'">Eliminar</button></div>':'')+
+        (x.loan!.shares?'<button class="loanChanges" data-do="multi" data-payment="'+i+'">Ver reparto · '+pesos(b.entries.find(r=>r.id===x.id)!.cents)+' ›</button>':'')+
+        (x.account&&!x.loan!.shares&&!x.loan!.opening&&!x.loan!.increase?'<div class="paymentTools"><button data-do="editPay" data-payment="'+i+'">Editar abono</button>'+(!x.loan!.extra&&!x.loan!.refund&&openLoans.some(a=>a!==e&&a.date<=x.date&&a.person===e.person&&a.kind===e.kind)?'<button data-do="movePay" data-payment="'+i+'">Trasladar</button>':'')+'<button data-do="removePay"  data-payment="'+i+'">Eliminar</button></div>':'')+
         (i===0&&!(part&&x===e)&&(x.loan!.opening||x.loan!.increase||!x.account)?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.increase?'Deshacer ampliación':x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')}).join('')
-      return '<article class="loanBox" data-row="'+i+'"><em>'+safe(s.loan.type)+(grouped?'':' · '+safe(name(b,e)))+' · '+safe(shortDate(e.date))+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
+      return '<article class="loanBox" data-row="'+i+'"><em>'+safe(s.loan.type)+(grouped?'':' · '+safe(name(b,e)))+' · '+safe(shortDate(e.date))+(e.loan!.bundle?' · '+safe(e.loan!.bundle.label):'')+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
         '<progress max="'+s.loan.final+'" value="'+s.paid+'"></progress><em>'+status+'</em>'+link+(s.waived?line('Condonado',pesos(s.waived)):'')+
         (date&&s.remaining?'<em>'+(date<today()?'Venció':'Siguiente pago')+' · '+shortDate(date)+' · '+pesos(next?.remaining??s.remaining)+'</em>':'')+
         '<details><summary>Detalle e historial</summary><button class="outline" data-do="editLoan">Editar préstamo</button>'+
@@ -145,6 +149,11 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       detail.open=details.has(e.id)
       detail.ontoggle=()=>{if(detail.isConnected)detail.open?details.add(e.id):details.delete(e.id)}
       el.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+        if(btn.dataset.do==='multi'){
+          const x=s.events[Number(btn.dataset.payment)]!
+          panel.dispatchEvent(new CustomEvent('multi-sheet',{detail:x.id}))
+          return
+        }
         if(btn.dataset.do==='history'){
           $('journal').dispatchEvent(new CustomEvent('loan-history',{detail:e.id}))
           return

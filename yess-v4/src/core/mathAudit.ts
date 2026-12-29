@@ -28,8 +28,12 @@ export function mathAudit(b:Book,m:string){
   let flow=0n,income=0n,expense=0n,paid=0n,pending=0n,regular=0n
   for(const e of b.entries){
     if(e.loan&&!e.loan.opening){
+      if(e.loan.shares){
+        for(const p of e.loan.shares)loans.set(p.id,(loans.get(p.id)??0n)+BigInt(p.cents))
+      }else{
       const id=e.loan.id
       loans.set(id,(loans.get(id)??0n)+BigInt(e.loan.increase?-e.cents:e.cents)-BigInt(e.loan.extra??0))
+      }
     }
     if(!e.account)continue
     const amount=BigInt(e.cents),delta=e.kind==='Ingreso'?amount:-amount-BigInt(e.terms?.fee??0)

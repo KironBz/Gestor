@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 16.3.2.2 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 16.3.2.3 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -253,6 +253,8 @@
 <div class="loanLine"><input type="month" aria-label="Mes del resumen" id="period"><button id="configure">Límite y fijos</button></div>
 <div id="metrics"></div>
 <div class="loanLine"><select id="statusLoan" aria-label="Estado del préstamo"><option>Activos</option><option>Por pagar</option><option>Por cobrar</option><option>Liquidados</option></select><button id="addLoan" class="primary">+ Préstamo</button></div>
+<div id="multiTools"><button id="multiStart" class="outline">Cobrar o pagar varios</button><button id="combineStart" class="outline">Consolidar</button></div>
+<div id="bundles"></div>
 <div id="loanTools">
 <input id="loanSearch" type="search" aria-label="Buscar préstamos" placeholder="Persona, concepto, tipo o importe" autocomplete="off">
 <select id="loanOrder" aria-label="Ordenar préstamos"><option value="recent">Más recientes</option><option value="old">Más antiguos</option><option value="high">Mayor saldo</option><option value="low">Menor saldo</option><option value="due">Próximo vencimiento</option><option value="name">Persona A–Z</option></select>

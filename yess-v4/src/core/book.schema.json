@@ -319,6 +319,8 @@
           "loan": {
             "type": "object",
             "properties": {
+              "bundle":{"type":"object","required":["id","label"],"additionalProperties":false,"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1,"maxLength":60}}},
+              "shares":{"type":"array","minItems":2,"items":{"type":"object","required":["id","cents","fee"],"additionalProperties":false,"properties":{"id":{"type":"string"},"cents":{"type":"integer","minimum":1},"fee":{"type":"integer","minimum":0}}}},
               "increase":{"type":"boolean"},
               "refund":{"type":"integer","minimum":1},
               "id": {

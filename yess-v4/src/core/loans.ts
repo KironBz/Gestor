@@ -6,7 +6,8 @@ export const types=['Yo presté','Me prestaron','Pagué por alguien','Pagaron po
 export type LoanType=typeof types[number]
 export type Due={date:string,cents:number}
 export type Loan={purchase?:string,type:LoanType,final:number,plan:Due[],deadline?:string}
-export type Link={increase?:boolean,refund?:number,waived?:boolean,id:string,opening?:Loan,fee:number,pair?:string,extra?:number}
+import {portion} from './multi'
+export type Link={shares?:{id:string,cents:number,fee:number}[],bundle?:{id:string,label:string},increase?:boolean,refund?:number,waived?:boolean,id:string,opening?:Loan,fee:number,pair?:string,extra?:number}
 export type Rule={name:string,cents:number,start:string,end?:string}
 export type Policy={weight?:number,limit:number,mode:'Informativo'|'Preventivo'|'Restrictivo',rules:Rule[]}
 export const policy=(b:Book):Policy=>b.policy??{limit:50000,mode:'Informativo',rules:[]}
@@ -33,7 +34,7 @@ export function schedule(total:number,count:number,date:string,freq:string,first
 }
 export function progress(b:Book,start:Entry,until='9999-12-31'){
   const origin=start.loan!.opening!
-  const events=b.entries.filter(e=>e.loan?.id===start.id&&!e.loan.opening&&e.date<=until).sort((a,b)=>b.date.localeCompare(a.date))
+  const events=b.entries.map(e=>e.date<=until?portion(e,start.id):undefined).filter((x):x is Entry=>!!x).sort((a,b)=>b.date.localeCompare(a.date))
   const payments=events.filter(e=>!e.loan!.increase)
   const added=events.reduce((n,e)=>n+(e.loan!.increase?e.cents:0),0)
   const loan=added?{...origin,final:origin.final+added,plan:origin.plan.map((d,i)=>i===origin.plan.length-1?{...d,cents:d.cents+added}:d)}:origin
@@ -64,7 +65,21 @@ export function validateLoans(b:Book){
     const start=b.entries.find(x=>x.id===id)
     const l=start?.loan?.opening
     check(start&&l&&start.person&&start.person===e.person&&e.date>=start.date&&!e.to,'Revisa la persona y fecha del préstamo.')
-    const {increase,refund}=e.loan
+    const {increase,refund,bundle,shares}=e.loan
+    if(bundle!==undefined){
+      const members=b.entries.filter(x=>x.loan?.bundle?.id===bundle.id)
+      check(opening&&typeof bundle.id==='string'&&bundle.id&&typeof bundle.label==='string'&&bundle.label.trim()&&bundle.label.length<=60&&members.length>=2&&members.every(x=>x.person===e.person&&x.kind===e.kind&&x.loan!.bundle!.label===bundle.label),'Consolidado incompatible. Separa el grupo antes de cambiar de persona o eliminar un préstamo.')
+    }
+    if(shares!==undefined){
+      check(!opening&&!pair&&!increase&&!refund&&!extra&&!e.loan.waived&&Array.isArray(shares)&&shares.length>=2&&shares[0]?.id===id&&new Set(shares.map(s=>s.id)).size===shares.length,'Reparto múltiple inválido.')
+      let total=0,fees=0
+      for(const part of shares){
+        const source=b.entries.find(x=>x.id===part.id)
+        check(source?.loan?.opening&&source.person===e.person&&source.kind===start.kind&&source.date<=e.date&&money(part.cents)&&Number.isSafeInteger(part.fee)&&part.fee>=0&&part.fee<=part.cents,'Préstamo incompatible con el reparto.')
+        total+=part.cents;fees+=part.fee
+      }
+      check(total===e.cents&&fees===fee,'Las partes deben sumar el movimiento.')
+    }
     if(increase!==undefined)check(increase===true&&!opening&&!pair&&!extra&&!fee&&!e.loan.waived&&!l.purchase&&['Yo presté','Me prestaron'].includes(l.type),'Ampliación incompatible.')
     if(refund!==undefined)check(money(refund)&&!opening&&!increase&&!pair&&!e.loan.waived&&!extra&&!owed(l),'Devolución incompatible.')
     check(e.kind===((opening||increase?owed(l):!owed(l))?'Ingreso':'Gasto'),'Sentido incorrecto.')
@@ -125,6 +140,7 @@ export function settle(b:Book,start:Entry,date:string,cents:number,account:strin
 export function undo(b:Book,e:Entry){
   const origin=b.entries.find(x=>x.id===e.loan?.id)
   check(e.loan&&origin?.loan?.opening&&(progress(b,origin).events[0]??origin).id===e.id,'Deshaz primero el último abono.')
+  check(!e.loan.bundle,'Separa el consolidado antes de eliminar el préstamo.')
   const purchase=e.loan.opening?.purchase
   check(!purchase||!b.entries.find(x=>x.id===purchase)?.parts,'Elimina la compra dividida desde Actividad.')
   return validate({...b,entries:b.entries.filter(x=>x.id!==e.id&&x.id!==e.loan!.pair&&x.id!==purchase),revision:b.revision+1})

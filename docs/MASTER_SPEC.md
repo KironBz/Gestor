@@ -34,10 +34,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 16.3.1 Préstamos | Buscar, ordenar y agrupar por persona. Historial con signos según el flujo real. | [Guía](../yess-v4/README.md) |
 | 16.3.2.1 Edición individual | Corrección del origen, calendario, abonos históricos y pagos individuales con vista previa. | [Guía](../yess-v4/README.md) |
 | 16.3.2.2 Excedentes | Ampliar capital, trasladar abonos compatibles, consultar cambios y distribuir el excedente con movimientos por préstamo. | [Guía](../yess-v4/README.md) |
-
-### Decisiones pendientes de implementar en 16.3.2
-
-- 16.3.2.3. Cobro o pago múltiple con un movimiento bancario y desglose por préstamo consultable en ambos sentidos. Orden configurable por antigüedad o saldo menor y reparto manual. Consolidación con antecedentes.
+| 16.3.2.3 Operación múltiple | Movimiento único con reparto automático o manual y consulta bidireccional. Consolidación reversible con antecedentes y plazos originales. | [Guía](../yess-v4/README.md) |
 
 ## Decisiones para tarjetas en 16.3 · Pendiente de implementación
 

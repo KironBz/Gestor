@@ -1,3 +1,4 @@
+import {portion} from './multi'
 import {enabled,find,own,update,validate,type Book,type Entry} from './ledger'
 import {installments,type Slice} from './cards'
 import {percent,weightFor} from './thirdParty'
@@ -82,7 +83,13 @@ function build(b:Book,row:Entry,drafts:Draft[],editing:boolean){
   })
   const replacements=new Map(children.map(e=>[e.id,e]))
   for(const id of oldIds){
-    const history=b.entries.filter(x=>x.loan?.id===id&&!x.loan.opening)
+    const history=b.entries.map(x=>portion(x,id)).filter((x):x is Entry=>!!x)
+    const bundle=b.entries.find(x=>x.id===id)?.loan?.bundle
+    if(bundle){
+      const row=replacements.get(id)
+      if(!row)throw Error('Separa el consolidado antes de eliminar esta parte.')
+      row.loan!.bundle=bundle
+    }
     if(!history.length)continue
     const revised=replacements.get(id)
     if(!revised||revised.person!==history[0]!.person)

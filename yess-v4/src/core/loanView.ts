@@ -20,7 +20,7 @@ export function loanView(b:Book,status:string,order:string,search:string,showMon
   const terms=fold(search.trim()).replace(/[$,]/g,'').split(/\s+/).filter(Boolean)
   const list=rows.filter(({e,s,out,person})=>{
     if(status==='Liquidados'?s.remaining!==0:!s.remaining||status!=='Activos'&&status!==(out?'Por pagar':'Por cobrar'))return false
-    const fields=fold([person.name,e.title,s.loan.type,out?'por pagar':'por cobrar'].join(' ')).replace(/[$,]/g,'')
+    const fields=fold([person.name,e.loan?.bundle?.label,e.title,s.loan.type,out?'por pagar':'por cobrar'].join(' ')).replace(/[$,]/g,'')
     const amounts=showMoney?[s.remaining,e.cents,s.loan.final].map(n=>(n/100).toFixed(2)):[]
     return terms.every(q=>fields.includes(q)||amounts.some(n=>n.startsWith(q)))
   })

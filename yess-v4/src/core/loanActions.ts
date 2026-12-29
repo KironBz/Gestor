@@ -24,7 +24,7 @@ export function targets(b:Book,origin:Entry,date:string){
 }
 export function movePayment(b:Book,x:Entry,to:string){
   const link=x.loan
-  if(!link||link.opening||link.pair||link.increase||link.waived||link.extra||link.refund||!x.account)throw Error('Elige un abono individual sin excedente.')
+  if(!link||link.shares||link.opening||link.pair||link.increase||link.waived||link.extra||link.refund||!x.account)throw Error('Elige un abono individual sin excedente.')
   const origin=b.entries.find(e=>e.id===link.id)!
   const dest=targets(b,origin,x.date).find(r=>r.e.id===to)
   if(!dest||dest.s.remaining<x.cents)throw Error('El destino debe ser de la misma persona y sentido, con saldo suficiente en la fecha del abono.')
@@ -95,7 +95,7 @@ export function checkSurplus(b:Book,start:Entry,preferred?:string){
   if(s.remaining>=0||owed(s.loan))return
   const item=s.payments.find(x=>!preferred||x.id===preferred)
   const extra=-s.remaining
-  if(!item?.account||item.loan?.extra||item.loan?.refund||item.cents<=extra)return
+  if(!item?.account||item.loan?.shares||item.loan?.extra||item.loan?.refund||item.cents<=extra)return
   const paid={...item,cents:item.cents-extra,loan:{...item.loan!,fee:item.loan!.fee+s.fees}}
   if(paid.loan.fee<0||paid.loan.fee>paid.cents)return
   const base=validate({...b,entries:b.entries.map(x=>x===item?paid:x)})

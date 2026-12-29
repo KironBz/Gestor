@@ -13,7 +13,7 @@ export function movement(book:Book,e:Entry,grouped=false){
     const action=l.increase?'Ampliación':l.waived?'Condonación':l.pair?'Compensación':l.opening?l.opening.type:e.kind==='Ingreso'?'Cobro':'Abono'
     const who=find(book,e.person!).name
     const target=e.account?path(book,find(book,e.account)):'Sin flujo de efectivo'
-    const title=action+' · '+who+(action===e.title?'':' · '+e.title)
+    const title=l.shares?e.title+' · '+who:action+' · '+who+(action===e.title?'':' · '+e.title)
     const sign=!e.account?'':e.kind==='Ingreso'?'+':'−'
     return '<button class="row movement"><b>🤝</b><span>'+safe(title)+'<em>'+safe(target)+stamp+'</em>'+chips(book,e.tagIds)+'</span><strong data-kind="Financiamiento">'+sign+pesos(e.cents)+'</strong><i>›</i></button>'
   }

@@ -11,7 +11,7 @@ export function patterns(b:Book,memory:Memory,day?:string){
   const items=new Map(b.items.map(a=>[a.id,a])),validTags=new Set(b.tags?.filter(t=>!t.archived).map(t=>t.id))
   const skip=new Set(memory.excluded),groups=new Map<string,Pattern>()
   for(const e of b.entries){
-    if(skip.has(e.id)||e.kind==='Transferencia'||e.to||e.loan||e.review||e.renewal||e.claim||e.parts||e.terms)continue
+    if(skip.has(e.id)||e.kind==='Transferencia'||e.to||e.loan||e.adjustment||e.review||e.renewal||e.claim||e.parts||e.terms)continue
     const a=items.get(e.account),cat=items.get(e.category)
     if(!a||!cat||!['Ambos',e.kind].includes(cat.scope??'')||!own(a)||!enabled(b,a)||!enabled(b,cat)||e.person&&items.get(e.person)?.archived)continue
     const title=e.title.trim()||cat.name

@@ -13,7 +13,7 @@ export function ordered(b:Book,items:Item[]){
   if(b.catalogOrder==='name')return [...items].sort((x,y)=>x.name.localeCompare(y.name,'es',{numeric:true}))
   const counts=new Map<string,number>(),byId=new Map(b.items.map(x=>[x.id,x]))
   for(const e of b.entries){
-    if(e.loan?.opening?.purchase)continue
+    if(e.adjustment||e.loan?.opening?.purchase)continue
     const ids=links(e)
     for(const id of ids){
       const a=id&&byId.get(id)

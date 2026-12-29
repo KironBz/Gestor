@@ -20,7 +20,7 @@ export function frequentRoots(b:Book,roots:Item[],category:boolean,kind?:Kind){
   const map=new Map(b.items.map(a=>[a.id,a.parent??a.id]))
   const hits=new Map<string,number>()
   for(const e of b.entries){
-    if(kind&&kind!==e.kind||e.loan?.opening?.purchase)continue
+    if(e.adjustment||kind&&kind!==e.kind||e.loan?.opening?.purchase)continue
     const ids=category?e.parts?e.parts.map(p=>p.category):e.loan||e.to?[]:[e.category]:[e.account,e.to]
     for(const id of new Set(ids.map(x=>x&&map.get(x))))if(id)hits.set(id,(hits.get(id)??0)+1)
   }

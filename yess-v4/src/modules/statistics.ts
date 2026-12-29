@@ -51,6 +51,7 @@ export function mountReports(get:()=>Book,scope:()=>string){
   function tab(charts:boolean){
     $('generalTab').setAttribute('aria-pressed',String(!charts))
     $('chartTab').setAttribute('aria-pressed',String(charts))
+    $('adjustReportTab').hidden=charts
     $('reportGeneral').hidden=charts
     $('reportCharts').hidden=!charts
     if(charts)draw()

@@ -188,18 +188,29 @@ export function mountCapture(kind:()=>Kind,open:(k:Kind)=>void,scope:()=>string,
   const math=$<HTMLDialogElement>('mathOptions')
   let original=0
   function preview(){
-    input('roundMoney').disabled=original<50||Math.round(original/100)*100>999999999999
+    const unit=Number(value('roundUnit'))
+    for(const [key,label,round] of [['roundDown','Hacia abajo',Math.floor],['roundMoney','Más cercano',Math.round],['roundUp','Hacia arriba',Math.ceil]] as const){
+      const n=round(original/unit)*unit
+      input(key).disabled=n<=0||n>999999999999
+      $(key).textContent=label+' · '+pesos(n)
+      $(key).onclick=()=>use(n)
+    }
     const count=Number(value('divisor')),valid=Number.isInteger(count)&&count>=2&&count<=999&&original>=count
     input('useShare').disabled=!valid
-    $('sharePreview').textContent=valid?'Por persona ≈ '+pesos(Math.round(original/count)):'Revisa el número de personas.'
+    const base=Math.floor(original/count),extra=original%count
+    $('extraCent').hidden=!valid||!extra
+    $('sharePreview').textContent=valid?pesos(original)+' = '+(count-extra)+' × '+pesos(base)+(extra?' + '+extra+' × '+pesos(base+1):''):'Revisa el número de personas.'
+    $('useShare').textContent=valid?'Usar mi parte · '+pesos(base):'Usar mi parte'
+    $('extraCent').textContent='Asumir 1 ¢ extra · '+pesos(base+1)
   }
+  input('roundUnit').onchange=preview
   $('special').onclick=()=>{
     try{original=calculate(cash.value);preview();math.showModal()}catch(e){$('error').textContent=(e as Error).message}
   }
   input('divisor').oninput=preview
   function use(n:number){math.close();cash.value=(n/100).toFixed(2);signal('amount')}
-  $('useShare').onclick=()=>use(Math.round(original/Number(value('divisor'))))
-  $('roundMoney').onclick=()=>use(Math.round(original/100)*100)
+  $('useShare').onclick=()=>use(Math.floor(original/Number(value('divisor'))))
+  $('extraCent').onclick=()=>use(Math.ceil(original/Number(value('divisor'))))
   return {launch,reset,normalize,refresh,finish(){
     const more=active&&(again||input('repeatEntry').checked),date=value('date'),account=value('account'),repeat=input('repeatEntry').checked,k=kind()
     if(active)clear()

@@ -184,3 +184,7 @@ La vista previa de saldo de Movimiento usa centavos y excluye los saldos de otro
 ## Alpha 16.2.3 · Captura por plantilla
 
 La plantilla individual distingue guardado inmediato, captura de campos pendientes y revisión completa. Una selección múltiple presenta casillas, fecha común, importes editables y neto. La ficha de un movimiento ordinario permite abrir el editor desde el dato elegido. Para movimientos vinculados se mantiene el acceso a la operación de origen.
+
+## Alpha 16.2.4 · Conciliación
+
+La vista previa diferencia saldo registrado, faltante o sobrante y saldo final mediante texto y signo. La confirmación identifica la cuenta y ambos saldos. El análisis muestra faltantes y sobrantes por separado, con el detalle por cuenta desplegable. La división muestra el reparto exacto y el redondeo anticipa el resultado de cada botón.

@@ -248,6 +248,11 @@
           "account": {
             "type": "string"
           },
+          "adjustment": {
+            "type":"object","required":["before","after","mode","reason"],
+            "properties":{"before":{"type":"integer"},"after":{"type":"integer"},
+              "mode":{"type":"string","enum":["real","add","subtract"]},"reason":{"type":"string","enum":["Desconocido","Apertura","Corrección"]}}
+          },
           "batch": {"type":"string"},
           "batchName": {"type":"string"},
           "time": {"type":"string","pattern":"^([01][0-9]|2[0-3]):[0-5][0-9]$"},

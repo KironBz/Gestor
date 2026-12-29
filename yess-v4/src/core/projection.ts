@@ -18,7 +18,7 @@ export function historic(b:Book,now:string){
   const first=moveMonth(now,-3)
   const transport=new Set(b.items.filter(a=>a.type==='category'&&a.name.trim().toLowerCase()==='transporte').map(a=>a.id))
   const items=b.entries.filter(e=>month(e.date)>=first&&month(e.date)<month(now)&&e.account&&e.kind==='Gasto'&&
-    !e.loan&&!e.terms&&!e.parts&&!e.claim&&!e.renewal&&!e.review&&e.cents<=5000&&own(find(b,e.account))&&
+    !e.loan&&!e.terms&&!e.parts&&!e.claim&&!e.renewal&&!e.adjustment&&!e.review&&e.cents<=5000&&own(find(b,e.account))&&
     !transport.has(e.category)&&!transport.has(find(b,e.category).parent??''))
   return Math.round(items.reduce((n,x)=>n+x.cents,0)/3)
 }

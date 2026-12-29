@@ -1,0 +1,16 @@
+#adjustHome{color:var(--blue);font-size:14px;margin-block:4px;min-height:40px}
+#adjustFields,#diffDialog .fields,#mathOptions .fields{min-height:0;overflow-y:auto;overflow-wrap:anywhere}
+#adjustPreview p{color:var(--muted);font-size:14px}
+#adjustPreview .loanLine:last-child{font-weight:700;color:var(--blue)}
+#adjustKeyboard{padding:0 12px 8px;text-align:right}
+#adjustKeyboard #adjustPad button{min-height:clamp(30px,5dvh,44px)}
+#adjustDialog .actions{gap:6px}
+#adjustDialog .actions button{padding-inline:10px}
+#adjustSave:disabled{opacity:.5}
+#adjustReportTab,#auditAdjust{width:100%;margin:8px auto}
+#diffReport summary{cursor:pointer;color:var(--blue)}
+#diffReport .loanLine{flex-wrap:wrap}
+#diffReport .loanLine strong{margin-left:auto}
+#diffReport details{margin-top:20px}
+#mathOptions .outline{width:100%;margin-block:3px}
+@media(max-height:550px){#adjustKeyboard #adjustPad{grid-template-columns:repeat(6,1fr)}}

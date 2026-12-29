@@ -1,3 +1,4 @@
+import {mountAdjustments} from './modules/adjustments'
 import {mountMovementSheet} from './modules/movementSheet'
 import {mountCapture} from './components/capture'
 import {mountOverview} from './modules/overview'
@@ -116,7 +117,7 @@ function renderActivity(){
   const grouped=$('home').classList.contains('moving')
   const month=$<HTMLSelectElement>('activityMonth')
   const hidden=hiddenMovements(book),onlyHidden=input('filter').value==='Ocultos'
-  const filtered=book.entries.filter(e=>hidden(e)===onlyHidden&&matchesTags(e,input('activityTag').value)).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
+  const filtered=book.entries.filter(e=>hidden(e)===onlyHidden&&matchesTags(e,input('activityTag').value)).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.adjustment?'Ajustes':e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
   if(grouped){
     const last=month.value
     const months=[...new Set(filtered.map(e=>e.date.slice(0,7)))]
@@ -284,6 +285,7 @@ function pocketEntry(from:string,to?:string,preset?:string){
   syncPicker()
 }
 const budgets=mountBudgets(()=>book,commit,pocketEntry)
+mountAdjustments(()=>book,commit,message)
 const worth=mountWorth(()=>book,commit,loans.show)
 const savings=mountSavings(()=>book,commit,pocketEntry)
 const agenda=mountCalendar(()=>book,e=>{

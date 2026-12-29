@@ -8,7 +8,7 @@ export const special={fee:'fee',finance:'finance'}
 export function facts(b:Book){
   const rows:Fact[]=[]
   for(const e of b.entries){
-    if(e.to||e.review||e.account&&find(b,e.account).owner)continue
+    if(e.to||e.adjustment||e.review||e.account&&find(b,e.account).owner)continue
     const add=(amount:number,category:string,label:string,date=e.date,income=false)=>{
       if(!amount)return
       const a=category.startsWith('cat:')?find(b,category.slice(4)):undefined

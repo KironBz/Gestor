@@ -286,3 +286,9 @@ El navegador guarda localmente los identificadores de registros olvidados y las 
 El libro v4 admite los campos opcionales complete, note y rules en cada plantilla, además de instant. Las reglas por campo son fixed, ask, auto y empty. El arreglo opcional bundles guarda id, title, pin y lines. Cada línea refiere a una plantilla individual por ref y conserva su selección inicial en include. Para borrar una plantilla primero hay que quitar sus referencias.
 
 Cada ejecución múltiple asigna un nuevo batch y guarda batchName en los movimientos creados. Editar la plantilla después deja intactas las ejecuciones anteriores. El historial registra una única modificación del libro por ejecución. Las versiones anteriores pueden perder estos campos al guardar.
+
+## Alpha 16.2.4 · Diferencias de saldo
+
+El campo opcional `Entry.adjustment` incluye `before` y `after` en centavos al confirmar, `mode` (real, add o subtract) y `reason` (Desconocido, Apertura o Corrección). La diferencia firmada debe coincidir con el tipo e importe del asiento. Los saldos históricos son instantáneas. Una edición posterior del libro no los recalcula. El campo identifica un ajuste incluso si se cambia el nombre de su categoría.
+
+Un ajuste mueve fondos propios a la fecha de registro y conserva el saldo inicial. Se crea una categoría compatible de Ajustes de saldo si hace falta. Las comparaciones informativas en `checks` se mantienen independientes. El libro sigue en versión 4 y los registros anteriores no requieren conversión.

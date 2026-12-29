@@ -40,6 +40,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  adjustment?:import('./adjustments').Adjustment
   batch?:string
   batchName?:string
   time?:string
@@ -187,6 +188,14 @@ export function validate(book:Book){
       && kinds.includes(e.kind) && Number.isSafeInteger(e.cents) && e.cents>0 && e.cents<=999999999999
       && [e.title,e.note,e.category,e.date].every(x=>typeof x==='string')
       && /^\d{4}-\d\d-\d\d$/.test(e.date) && new Date(e.date).toISOString().slice(0,10)===e.date)
+    if(e.adjustment!==undefined){
+      const x=e.adjustment
+      check(x&&Number.isSafeInteger(x.before)&&Number.isSafeInteger(x.after)&&
+        ['real','add','subtract'].includes(x.mode)&&['Desconocido','Apertura','Corrección'].includes(x.reason)&&
+        own(find(book,e.account))&&!e.to&&!e.loan&&!e.claim&&!e.parts&&!e.review&&!e.terms&&!e.renewal&&!e.batch&&!e.person&&
+        (e.kind==='Ingreso'?x.mode!=='subtract':e.kind==='Gasto'&&x.mode!=='add')&&
+        x.after-x.before===(e.kind==='Ingreso'?e.cents:-e.cents),'Ajuste de saldo incompatible.')
+    }
     if(e.batch!==undefined||e.batchName!==undefined)check(typeof e.batch==='string'&&!!e.batch&&typeof e.batchName==='string'&&!!e.batchName.trim(),'Grupo de movimientos inválido.')
     if(e.time!==undefined)check(typeof e.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time),'Hora incorrecta.')
     if(e.person)check(find(book,e.person).type==='person')

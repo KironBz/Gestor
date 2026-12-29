@@ -1,5 +1,5 @@
 import {$,input,pesos,safe} from '../components/ui'
-import {amount,enabled,find,path,today,type Book,type Item} from '../core/ledger'
+import {own,amount,enabled,find,path,today,type Book,type Item} from '../core/ledger'
 import {comparison,reconcile,worth} from '../core/netWorth'
 import {options} from './directory'
 import './netWorth.css'
@@ -57,7 +57,7 @@ export function mountWorth(get:()=>Book,commit:(b:Book)=>void,showLoan:(id:strin
       '<label id="auditScope">Qué incluye el saldo<select id="auditGroup"><option value="all">Cuenta y todos los apartados</option><option value="one">Solo la cuenta principal</option></select></label>'+
       '<div id="bookAmount"></div><label>Tipo de saldo<select id="auditSign"><option value="plus">A favor</option><option value="minus">Deuda o saldo negativo</option></select></label>'+
       '<label>Importe real en MXN<input id="auditAmount" placeholder="0.00" inputmode="decimal"></label>'+
-      '<p id="auditResult" role="status"></p><p class="help">Guardar conserva esta comparación sin cambiar saldos. Si hay una diferencia, revisa los movimientos de la cuenta.</p>'
+      '<p id="auditResult" role="status"></p><p class="help">Guardar conserva esta comparación sin cambiar saldos. Si hay una diferencia, revisa los movimientos de la cuenta.</p><button type="button" class="outline" id="auditAdjust">Conciliar saldo directo ›</button>'
     $('auditError').textContent=''
     const accounts=b.items.filter(a=>a.type==='account'&&enabled(b,a))
     options(b,accounts,'auditAccount',b.primary)
@@ -70,6 +70,13 @@ export function mountWorth(get:()=>Book,commit:(b:Book)=>void,showLoan:(id:strin
     }
     function preview(){
       const a=selected(),{expected,items,balance}=comparison(b,a,grouped())
+      $('auditAdjust').hidden=grouped()||!own(a)
+      $('auditAdjust').onclick=()=>{
+        try{
+          const n=observed()
+          $('adjustHome').dispatchEvent(new CustomEvent('reconcile',{detail:{id:a.id,n}}))
+        }catch(err){$('auditError').textContent=(err as Error).message}
+      }
       $('bookAmount').innerHTML='<div class="loanBox">'+line('Saldo en YESS',expected)+
         (grouped()?'<details><summary>Ver desglose</summary>'+items.map(x=>line(path(b,x),balance[x.id]!)).join('')+'</details>':'')+
         (items.some(x=>x.owner)?'<em>Incluye dinero ajeno para comparar el saldo completo.</em>':'')+

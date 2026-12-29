@@ -21,8 +21,8 @@
 <path fill="#122a49" d="M15 205L460 135V210Z"/><path d="M129 47l8 4 8-6m17-15 6 4 7-6m207 8 8 4 7-7" fill="none" stroke="#daeaea" stroke-width="2"/></svg></section>
 <div id="overviewNav"><button>Hoy</button><button>Semana</button><button>Próximo pago</button><button>Mes</button></div>
 <div id="weekly"></div>
-<div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="activityMonth" aria-label="Mes de movimientos"><option value="">Todos los meses</option></select><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ocultos</option></select></div>
-<div class="tagTools"><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
+<div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="activityMonth" aria-label="Mes de movimientos"><option value="">Todos los meses</option></select><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ajustes</option><option>Ocultos</option></select></div>
+<button id="adjustHome">⚖️ Conciliar o ajustar saldo</button><div class="tagTools"><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
 <p class="help" id="assignHint" hidden>Toca un movimiento para cambiar sus etiquetas sin editar los importes.</p>
 <div class="panel" id="activity"></div><button id="moreActivity" class="outline" hidden>Mostrar 100 más</button><button id="allMoves">Ver movimientos ›</button></section><aside id="accountBlock"><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
 <button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 16.2.3 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 16.2.4 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -135,7 +135,7 @@
 <label class="tick" id="repeatLine"><input type="checkbox" id="repeatEntry"> Captura continua · conservar fecha y cuenta</label>
 </div><aside id="recap" hidden></aside><p id="error" role="alert"></p>
 <div class="actions"><button type="button" id="remove">Eliminar</button><button type="button" id="backStep">Atrás</button><button type="button" id="nextStep" class="primary">Siguiente</button><button type="button" id="again">Guardar y añadir otro</button><button class="primary" id="save">Guardar</button></div></form></dialog>
-<dialog id="mathOptions"><div class="top"><h3>Operaciones especiales</h3><button data-close>✕</button></div><div class="fields"><label>Dividir entre personas<input type="number" min="2" max="999" id="divisor" value="2"></label><p id="sharePreview"></p><button class="outline" id="useShare">Usar mi parte</button><button class="outline" id="roundMoney">Redondear al peso más cercano</button><p class="help">Solo cambia el importe. Para registrar quién debe cada parte, usa Dividir compra en la vista completa.</p></div></dialog>
+<dialog id="mathOptions"><div class="top"><h3>Operaciones especiales</h3><button data-close>✕</button></div><div class="fields"><label>Dividir entre personas<input type="number" min="2" max="999" id="divisor" value="2"></label><p id="sharePreview"></p><button class="outline" id="useShare">Usar mi parte</button><button class="outline" id="extraCent" hidden>Asumir un centavo extra</button><label>Redondear a múltiplos de<select id="roundUnit"><option value="100">$1</option><option value="500">$5</option><option value="1000">$10</option><option value="5000">$50</option><option value="10000">$100</option></select></label><button class="outline" id="roundDown"></button><button class="outline" id="roundMoney">Redondear al peso más cercano</button><button class="outline" id="roundUp"></button><p class="help">Solo cambia el importe. Para registrar quién debe cada parte, usa Dividir compra en la vista completa.</p></div></dialog>
 <dialog id="resumeEntry"><div class="fields"><h3>Movimiento sin terminar</h3><p>Hay un borrador local en este libro.</p><button id="recoverEntry" class="primary">Continuar</button> <button id="dropEntry">Descartar</button></div></dialog>
 <dialog id="tagManager">
 <div class="top"><h3>Etiquetas</h3><button data-close aria-label="Cerrar">✕</button></div>
@@ -155,7 +155,7 @@
 <div class="top"><h3 id="reportsTitle">Estadísticas</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div class="roundTabs" id="reportTabs"><button id="generalTab">Balance general</button><button id="chartTab">Gráficas</button></div>
-<div id="reportGeneral"></div>
+<button id="adjustReportTab" class="outline">Diferencias por cuenta ›</button><div id="reportGeneral"></div>
 <div id="reportCharts" hidden>
 <div class="loanLine" id="chartDate"><button id="earlier" aria-label="Mes previo">‹</button><input type="month" id="reportMonth" aria-label="Mes del informe"><button id="later" aria-label="Mes posterior">›</button></div>
 <div class="reportFilters"><label>Categoría<select id="reportCategory"></select></label><label>Cuenta<select id="reportAccount"></select></label></div>

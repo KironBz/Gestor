@@ -1,4 +1,20 @@
-# YESS 4.0 · Alpha 16.2.3
+# YESS 4.0 · Alpha 16.2.4
+
+## Alpha 16.2.4 · Conciliación y operaciones especiales
+
+**Movimientos → Conciliar o ajustar saldo** trabaja sobre el saldo directo actual de una cuenta propia o un apartado. Para Mercado Pago captura lo que queda fuera de sus apartados y del dinero en resguardo. Para ajustar Transporte selecciona ese apartado. Crédito y resguardos quedan fuera. Se mantiene la protección de los saldos reservados.
+
+1. Elige conciliar con el saldo real, sumar o restar una cantidad. Si YESS muestra $150 y cuentas $50, captura $50 en la primera opción o resta $100. Usa solo uno de los métodos.
+2. Revisa el saldo anterior, la diferencia y el saldo final. Selecciona el motivo y añade una nota opcional. Usa **Apertura o migración** para fondos previos al registro. Si faltan movimientos por capturar, termina de registrarlos antes de ajustar para evitar contarlos dos veces.
+3. Confirma. El ajuste se registra hoy y modifica el saldo y el patrimonio. Si ambas cifras coinciden no se crea un movimiento. El filtro **Ajustes** permite consultar la ficha, eliminar un ajuste incorrecto y volver a capturarlo. También puedes deshacer el cambio desde el historial local.
+
+**Balance patrimonial → Comparar con saldo real** conserva su comparación informativa. Solo al comparar el saldo directo de una cuenta propia sin crédito aparece el acceso para conciliar. No se reparten diferencias de un grupo automáticamente.
+
+**Estadísticas → Balance general → Diferencias por cuenta** muestra faltantes, sobrantes y neto mensual o histórico. Las cuentas se ordenan por faltante bruto. Un sobrante posterior no oculta un faltante anterior. El filtro inicial muestra solo diferencias desconocidas. Elige todas para incluir la apertura y las correcciones. Los ajustes quedan fuera de las gráficas de consumo e ingresos y del aprendizaje automático.
+
+**Importe → Más operaciones** distribuye los centavos restantes. Para $100 entre tres personas hay dos partes de $33.33 y una de $33.34. Elige cuál te corresponde. También puedes redondear hacia arriba, hacia abajo o al múltiplo más cercano de $1, $5, $10, $50 o $100. Solo se modifica el importe del formulario. Para gestionar deudas por persona usa Dividir compra.
+
+Exporta el libro antes de cambiar de versión y actualiza ambos dispositivos. Un lector anterior puede rechazar el nuevo campo de los ajustes.
 
 ## Alpha 16.2.3 · Plantillas y ficha de movimiento
 
@@ -318,7 +334,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.2.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.2.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

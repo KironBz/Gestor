@@ -17,7 +17,7 @@ export function hidden(f:Finding,filters:Filter[],now=Date.now()){
 
 // Only consider ordinary entries. Removing a linked charge can affect other modules.
 function fingerprint(e:Entry){
-  if(e.review||e.loan||e.terms||e.renewal||e.parts||e.claim)return
+  if(e.adjustment||e.review||e.loan||e.terms||e.renewal||e.parts||e.claim)return
   return JSON.stringify([e.kind,e.date,e.cents,e.account,e.to,e.category,e.person,
     e.title,e.note,[...e.tagIds??[]].sort()])
 }

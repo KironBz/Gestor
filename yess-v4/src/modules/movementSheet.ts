@@ -16,9 +16,10 @@ export function mountMovementSheet(get:()=>Book,commit:(b:Book)=>void,edit:(e:En
     const name=(id:string)=>path(b,find(b,id))
     const account=e.account?find(b,e.account):undefined
     const active=linked||[e.account,e.to,e.person,!e.to&&e.category].every(id=>!id||enabled(b,find(b,id)))
-    const editable=!linked&&active
+    const editable=!linked&&active&&!e.adjustment
+    $('sheetEdit').hidden=!!e.adjustment
     const canTemplate=editable&&account&&own(account)&&!e.terms&&(!e.to||own(find(b,e.to)))
-    $('sheetHeading').textContent=e.parts?'Compra dividida':e.loan?'Préstamo':e.renewal?'Suscripción':e.review?'Por conciliar':e.kind
+    $('sheetHeading').textContent=e.adjustment?e.title:e.parts?'Compra dividida':e.loan?'Préstamo':e.renewal?'Suscripción':e.review?'Por conciliar':e.kind
     $('sheetAmount').textContent=(e.to||!account?'':e.kind==='Ingreso'?'+':'−')+pesos(e.cents)
     $('sheetAmount').dataset.kind=e.kind
     $('sheetError').textContent=active?'':'Reactiva las cuentas o categorías archivadas antes de editar.'
@@ -48,7 +49,11 @@ export function mountMovementSheet(get:()=>Book,commit:(b:Book)=>void,edit:(e:En
       btn.onclick=()=>change(id)
       data.append(btn)
     }
-    field('Título',e.title,'title')
+    if(e.adjustment){
+      field('Saldo anterior',pesos(e.adjustment.before))
+      field('Saldo al registrar',pesos(e.adjustment.after))
+      field('Motivo',e.adjustment.reason)
+    }else field('Título',e.title,'title')
     field('Fecha',dateLabel(e.date),'date')
     if(editable||e.time)field('Hora',e.time??'','entryTime')
     if(account)field(e.to?'Origen':'Cuenta',name(e.account),'pick-account')

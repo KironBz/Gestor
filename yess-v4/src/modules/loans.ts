@@ -1,3 +1,6 @@
+import {reviseLoan,revisePayment} from '../core/loanEdit'
+import {matchPlan,metadata,selectedTags,warning,previewEdit} from './loanEdit'
+import {chips} from '../components/tags'
 import {loanEvent,loanView} from '../core/loanView'
 import {dateLabel,rememberPanel,readPref,savePref} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
@@ -40,6 +43,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
   input('period').value=period()
   let save:()=>void
   function form(title:string,html:string,action:()=>void,account=false){
+    $('loanForm').oninput=$('loanForm').onchange=$('loanFields').onclick=null
     save=action
     $('loanHeading').textContent=title
     $('loanFields').innerHTML=html
@@ -56,7 +60,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     try{save()}catch(e){$('loanError').textContent=e instanceof Error?e.message:'No se pudo guardar.'}
   }
   function store(next:Book,check=false,status?:string){
-    if(next.entries!==get().entries&&next.entries[0]!.date>today())throw Error('Usa una fecha de operación hasta hoy. Los vencimientos sí pueden ser futuros.')
+    if(next.entries!==get().entries&&next.entries[0]&&next.entries[0].date>today())throw Error('Usa una fecha de operación hasta hoy. Los vencimientos sí pueden ser futuros.')
     const p=policy(next)
     if(check&&p.mode!=='Informativo'){
       const m=exceeds(get(),next)
@@ -105,11 +109,13 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
         const event=loanEvent(x)
         return '<div class="loanEvent"><div class="loanLine"><span>'+safe(shortDate(x.date))+' · '+event.label+'</span><strong data-flow="'+event.color+'">'+event.sign+pesos(x.cents)+'</strong></div>'+
         '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em></div>'+
-        (i===0&&!(part&&x===e)?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')}).join('')
+        (x.account&&!x.loan!.opening?'<div class="paymentTools"><button data-do="editPay" data-payment="'+i+'">Editar abono</button><button data-do="removePay" data-payment="'+i+'">Eliminar</button></div>':'')+
+        (i===0&&!(part&&x===e)&&(x.loan!.opening||!x.account)?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')}).join('')
       return '<article class="loanBox" data-row="'+i+'"><em>'+safe(s.loan.type)+(grouped?'':' · '+safe(name(b,e)))+' · '+safe(shortDate(e.date))+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
         '<progress max="'+s.loan.final+'" value="'+s.paid+'"></progress><em>'+status+'</em>'+link+(s.waived?line('Condonado',pesos(s.waived)):'')+
         (date&&s.remaining?'<em>'+(date<today()?'Venció':'Siguiente pago')+' · '+shortDate(date)+' · '+pesos(next?.remaining??s.remaining)+'</em>':'')+
-        '<details><summary>Detalle e historial</summary><h4>Desglose</h4>'+(purchase&&!part?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
+        '<details><summary>Detalle e historial</summary><button class="outline" data-do="editLoan">Editar préstamo</button>'+
+        (e.note?'<p class="help">'+safe(e.note)+'</p>':'')+chips(b,e.tagIds)+'<h4>Desglose</h4>'+(purchase&&!part?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
         (s.dues.length?'<h4>Cuotas</h4>':'')+s.dues.map(d=>line(shortDate(d.date),(d.remaining?pesos(d.remaining)+' pendiente':d.forgiven?'Resuelta':'Cubierta ✓')+(d.forgiven?' · '+pesos(d.forgiven)+' condonado':''))).join('')+'<h4>Historial</h4>'+log+'</details>'+
         (s.remaining?(grouped?'':'<em>Neto con '+safe(name(b,e))+' · '+pesos(Math.abs(n))+(n>0?' a favor':n<0?' por pagar':'')+'</em>')+'<div class="loanLine">'+
         (!out?'<button data-do="forgive">Condonar</button>':'')+
@@ -134,6 +140,14 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       detail.open=details.has(e.id)
       detail.ontoggle=()=>{if(detail.isConnected)detail.open?details.add(e.id):details.delete(e.id)}
       el.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+        if(btn.dataset.do==='editLoan')return loanForm(e)
+        if(btn.dataset.do==='editPay'||btn.dataset.do==='removePay'){
+          const x=s.payments[Number(btn.dataset.payment)]!
+          if(btn.dataset.do==='editPay')return editPayment(e,x)
+          if(!confirm('¿Eliminar el abono de '+pesos(x.cents)+' del '+shortDate(x.date)+' y revertirlo en '+find(b,x.account).name+'?'))return
+          try{saveCorrection(b,e,revisePayment(b,x.id))}catch(err){alert((err as Error).message)}
+          return
+        }
         if(btn.dataset.do==='forgive'){
           form('Condonar deuda',line(name(b,e),pesos(s.remaining))+field('waive','Importe a condonar',num(s.remaining))+field('waiveDate','Fecha',today(),'date')+
             '<p class="help">El importe propuesto condona todo el saldo. Cámbialo para cubrir solo las últimas cuotas. Quedará en el historial sin generar un gasto ni mover efectivo.'+(purchase?' La deuda con el banco se conserva completa.':'')+'</p>',()=>{
@@ -169,34 +183,84 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
   }
   $('loanHome').onclick=$('entryLoans').onclick=()=>show()
   $('period').onchange=$('statusLoan').onchange=()=>draw()
-  $('addLoan').onclick=()=>{
+  function saveCorrection(b:Book,e:Entry,next:Book){
+    if(get()!==b)throw Error('El libro cambió. Abre de nuevo el préstamo.')
+    const changed=next.entries.find(x=>x.id===e.id)!
+    const pending=progress(next,changed).remaining
+    const current=val('statusLoan')
+    const keep=pending&&current===(owed(changed.loan!.opening!)?'Por pagar':'Por cobrar')
+    store(next,true,keep?current:pending?'Activos':'Liquidados')
+    if(get()===next){
+      details.add(e.id);expanded.add(changed.person!)
+      draw(e.id)
+      panel.querySelector<HTMLElement>('[data-focus-loan]')?.scrollIntoView({block:'nearest'})
+    }
+  }
+  function setAccount(b:Book,e:Entry){
+    if(!e.account)return
+    options(b,b.items.filter(a=>a.type==='account'&&own(a)&&(enabled(b,a)||a.id===e.account)),'loanAccount',e.account)
+    sync()
+  }
+  function editPayment(e:Entry,x:Entry){
     const b=get()
-    form('Nuevo préstamo',pick('loanType','Operación',[...types])+pick('party','Persona o institución<button type="button" class="addPerson" data-people="party">Buscar o crear ＋</button>',[])+
+    const build=()=>revisePayment(b,x.id,{account:val('loanAccount'),date:val('payDate'),cents:cash('paid'),fee:amount(val('charge')||'0',true)})
+    form('Editar abono',line(name(b,e),e.title)+field('paid','Importe',num(x.cents))+field('payDate','Fecha',x.date,'date')+
+      field('charge','Intereses y cargos incluidos',num(x.loan!.fee))+
+      (x.loan!.extra?'<p class="help">Los intereses incluyen el excedente registrado de '+pesos(x.loan!.extra)+'.</p>':'')+
+      '<div id="loanPreview" class="loanBox" aria-live="polite"></div>',()=>saveCorrection(b,e,build()),true)
+    setAccount(b,x)
+    previewEdit(b,x,build)
+  }
+  $('addLoan').onclick=()=>loanForm()
+  function loanForm(edit?:Entry){
+    const b=get(),base=edit?.loan?.opening
+    function terms(){
+      const date=val('origin'),cents=cash('principal'),final=val('final')?cash('final'):cents
+      const l:Loan={type:val('loanType') as Loan['type'],final,plan:[]}
+      if(val('plan')==='Fecha límite'){
+        if(!val('deadline'))throw Error('Indica la fecha límite.')
+        l.deadline=val('deadline')
+      }
+      if(val('plan')==='Cuotas fijas')l.plan=schedule(final,Number(val('count')),date,val('freq'),val('first'))
+      if(val('plan')==='Personalizados')l.plan=Array.from($('schedule').querySelectorAll('.customDue'),row=>({
+        date:row.querySelectorAll('input')[0]!.value,cents:amount(row.querySelectorAll('input')[1]!.value)}))
+      return {date,cents,l}
+    }
+    function build(){
+      const {date,cents,l}=terms()
+      return reviseLoan(b,edit!.id,{date,cents,final:l.final,plan:l.plan,deadline:l.deadline,title:val('concept'),
+        account:edit!.account?val('loanAccount'):'',person:val('party'),note:val('editLoanNote'),tagIds:selectedTags(b,edit!),
+        weight:$('editWeight')?Number(val('editWeight')||'NaN'):undefined})
+    }
+    form(edit?'Editar préstamo':'Nuevo préstamo',pick('loanType','Operación',[...types])+pick('party','Persona o institución<button type="button" class="addPerson" data-people="party">Buscar o crear ＋</button>',[])+
       '<label id="newParty" hidden>Nombre<input id="partyName" maxlength="50"></label><label>Concepto opcional<input id="concept" maxlength="60" placeholder="Ej. Laptop"></label>'+
       '<div class="loanGrid amounts">'+field('principal','Monto original')+field('final','Total opcional')+'</div>'+
       field('origin','Fecha de origen',today(),'date')+pick('plan','Pagos',['Libres','Fecha límite','Cuotas fijas','Personalizados'])+
-      '<div id="schedule"></div>',()=>{
+      '<div id="schedule"></div>'+(edit?metadata(b,edit)+'<div id="loanPreview" class="loanBox" aria-live="polite"></div>':''),()=>{
+        if(edit){
+          const after=build(),warnings=warning(b,edit,after)
+          if(warnings.length&&!confirm(warnings.join('\n')+'\n\n¿Guardar la corrección?'))return
+          saveCorrection(b,edit,after)
+          return
+        }
         let next=get(),person=val('party')
         if(!person){
           person=crypto.randomUUID()
           next={...next,items:[...next.items,{id:person,name:val('partyName'),type:'person',role:'Ambos',emoji:'👤',color:'#629af7'}]}
         }
-        const date=val('origin'),cents=cash('principal'),final=val('final')?cash('final'):cents
-        const l:Loan={type:val('loanType') as Loan['type'],final,plan:[]}
-        if(val('plan')==='Fecha límite'){
-          if(!val('deadline'))throw Error('Indica la fecha límite.')
-          l.deadline=val('deadline')
-        }
-        if(val('plan')==='Cuotas fijas')l.plan=schedule(final,Number(val('count')),date,val('freq'),val('first'))
-        if(val('plan')==='Personalizados')l.plan=Array.from($('schedule').querySelectorAll('.customDue'),row=>({
-          date:row.querySelectorAll('input')[0]!.value,cents:amount(row.querySelectorAll('input')[1]!.value)}))
+        const {date,cents,l}=terms()
         const after=createLoan(next,l,person,date,cents,val('loanAccount'),val('concept'))
         store(after,owed(l),'Activos')
       },true)
-    options(b,b.items.filter(x=>x.type==='person'&&enabled(b,x)),'party')
-    $<HTMLSelectElement>('party').add(new Option('+ Nueva persona o institución',''))
+    options(b,b.items.filter(x=>x.type==='person'&&(enabled(b,x)||edit?.person===x.id)),'party',edit?.person)
+    if(!edit)$<HTMLSelectElement>('party').add(new Option('+ Nueva persona o institución',''))
     const toggle=()=>{
       $('newParty').hidden=!!val('party')
+      if(edit){
+        $('accountArea').hidden=!edit.account
+        $('loanHint').textContent='Los cambios se aplican al movimiento original.'
+        return
+      }
       $('accountArea').hidden=types.indexOf(val('loanType') as Loan['type'])>=3
       $('loanHint').textContent=$('accountArea').hidden?'Registra el gasto y la deuda. Tu cuenta cambia al abonar.':'Se genera un movimiento de financiamiento en esta cuenta.'
     }
@@ -220,6 +284,36 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
         add()
       }
     }
+    if(edit&&base){
+      input('loanType').value=base.type
+      input('loanType').disabled=true
+      input('concept').value=edit.title
+      input('origin').value=edit.date
+      input('principal').value=num(edit.cents)
+      input('final').value=base.final===edit.cents?'':num(base.final)
+      input('editLoanNote').value=edit.note
+      if(base.purchase){
+        for(const id of ['party','origin','principal','final'])input(id).disabled=true
+        $('loanFields').querySelector<HTMLButtonElement>('[data-people]')!.hidden=true
+      }
+      const {mode,freq,first}=matchPlan(edit)
+      input('plan').value=mode
+      input('plan').dispatchEvent(new Event('change'))
+      if(base.deadline)input('deadline').value=base.deadline
+      if(mode==='Cuotas fijas'){
+        input('count').value=String(base.plan.length)
+        input('first').value=first
+        input('freq').value=freq
+      }else if(mode==='Personalizados'){
+        base.plan.forEach((d,i)=>{
+          if(i)$('more').click()
+          const inputs=$('schedule').querySelectorAll('.customDue')[i]!.querySelectorAll('input')
+          inputs[0]!.value=d.date;inputs[1]!.value=num(d.cents)
+        })
+      }
+      setAccount(b,edit)
+      previewEdit(b,edit,build)
+    }
   }
   function pay(e:Entry,offset:boolean){
     const b=get(),s=progress(b,e),out=owed(s.loan)
@@ -228,6 +322,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     form(offset?'Compensar':out?'Registrar abono':'Registrar cobro',line(name(b,e)+' · '+e.title,pesos(s.remaining))+
       (offset?pick('against','Cruzar con',others.map(x=>x.title+' · '+x.date+' · '+pesos(progress(b,x).remaining))):'')+
       field('paid','Importe',num(suggested))+field('payDate','Fecha',today(),'date')+
+      (!offset&&s.payments.length?'<p class="help">Puedes registrar un pago anterior. Se ordenará por fecha en el historial.</p>':'')+
       '<div id="feeArea">'+field('charge','Intereses y cargos incluidos')+'<em>Propuesta proporcional. Ajusta el desglose según tu comprobante.</em></div>'+
       '<div id="excess" hidden>'+pick('extraChoice','¿Cómo registrar el excedente?',['Seleccionar','Ingreso por intereses','Corregir importe'])+'</div>',()=>{
         const n=cash('paid'),extra=Math.max(0,n-s.remaining)

@@ -1,4 +1,18 @@
-# YESS 4.0 · Alpha 16.3.1
+# YESS 4.0 · Alpha 16.3.2.1
+
+## Alpha 16.3.2.1 · Corregir préstamos y abonos
+
+Abre **Deudas → Detalle e historial → Editar préstamo** en la lista o dentro de una persona. Puedes corregir concepto, titular, cuenta, fecha de origen, capital, total pactado y calendario. El tipo permanece fijo. Si el total está vacío, se usa el capital. Puedes añadir notas y seleccionar hasta dos etiquetas existentes. Abre **Ver calendario actualizado** para comprobar el reparto antes de guardar.
+
+El editor sustituye el movimiento original. Cambiar la cuenta revierte su efecto en la anterior y lo aplica a la elegida. Cambiar de persona actualiza los pagos vinculados. Se solicita confirmación para cambiar titular, capital, total pactado o calendario. Si una compensación impide cambiar de persona, revisa primero la operación emparejada.
+
+Ejemplo de recálculo: con $1,200 de total y $400 abonados, pasar de seis a doce mensualidades cambia el avance de 2/6 a 4/12. El pendiente permanece en $800. Un abono adicional de $50 deja parcialmente cubierta la quinta cuota. Los abonos anteriores conservan su importe, fecha y cuenta.
+
+Dentro de **Historial** usa **Editar abono** para cambiar importe, fecha, cuenta o intereses incluidos. **Eliminar** pide confirmación y revierte solo ese pago. Para agregar uno omitido usa **Abonar** o **Cobrar** con su fecha real. Un préstamo liquidado aparece en Liquidados. Si eliminas un pago y vuelve a quedar saldo pendiente, reaparece en Activos.
+
+Las compras vinculadas conservan la persona, fecha y capital de origen. Puedes cambiar el calendario personal de cobro y la ponderación de una compra con tarjeta sin cambiar las condiciones bancarias. Condonaciones y compensaciones conservan su propia reversión.
+
+Si una corrección deja un excedente o un reparto de capital e intereses incompatible, YESS bloquea el guardado y conserva el libro anterior. La ampliación de capital, el traslado de pagos, la distribución de excedentes y el cobro múltiple quedan para entregas posteriores. Exporta tu JSON antes de actualizar.
 
 ## Alpha 16.3.1 · Buscar y agrupar préstamos
 
@@ -354,7 +368,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.3.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.3.2.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

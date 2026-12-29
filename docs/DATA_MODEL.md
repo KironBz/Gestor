@@ -56,7 +56,7 @@ El movimiento inicial guarda loan.id igual a su propio ID y loan.opening con tip
 
 - El total vacío toma el principal. La diferencia cubre intereses y comisiones. La propuesta proporcional usa cargos pendientes sobre saldo pendiente y redondeo a centavos. Se puede ajustar antes de guardar. Al compensar, la otra deuda usa la proporción automática. Un cobro superior al saldo requiere confirmar el excedente como ingreso por intereses o corregir el importe.
 - Los abonos se aplican primero a la cuota más antigua. El reparto de centavos sobrantes comienza por la primera cuota. Mensual conserva el día base y lo limita al último día del mes. Semanal son siete días y quincenal quince. Las fechas personalizadas deben estar en orden y sumar el total. Se admiten hasta 600 cuotas.
-- Se permiten pagos el mismo día o posteriores al último abono. Las operaciones de préstamo se capturan hasta hoy. La fecha de vencimiento puede ser futura. Las consultas de cierre excluyen abonos de meses posteriores. Los saldos pendientes incluyen los cargos acordados.
+- Desde 16.3.2.1 se permiten abonos individuales desde la fecha de origen, incluso entre pagos existentes. El historial se ordena por fecha descendente y conserva el orden del libro para empates. Las compensaciones mantienen el control cronológico de los dos préstamos. Las operaciones de préstamo se capturan hasta hoy. La fecha de vencimiento puede ser futura. Las consultas de cierre excluyen abonos de meses posteriores. Los saldos pendientes incluyen los cargos acordados.
 
 ### Compromisos
 
@@ -292,3 +292,8 @@ Cada ejecución múltiple asigna un nuevo batch y guarda batchName en los movimi
 El campo opcional `Entry.adjustment` incluye `before` y `after` en centavos al confirmar, `mode` (real, add o subtract) y `reason` (Desconocido, Apertura o Corrección). La diferencia firmada debe coincidir con el tipo e importe del asiento. Los saldos históricos son instantáneas. Una edición posterior del libro no los recalcula. El campo identifica un ajuste incluso si se cambia el nombre de su categoría.
 
 Un ajuste mueve fondos propios a la fecha de registro y conserva el saldo inicial. Se crea una categoría compatible de Ajustes de saldo si hace falta. Las comparaciones informativas en `checks` se mantienen independientes. El libro sigue en versión 4 y los registros anteriores no requieren conversión.
+
+
+### Correcciones de préstamos · 16.3.2.1
+
+El editor conserva la versión 4 del libro y los identificadores del préstamo y de sus movimientos. Una corrección genera una sola revisión recuperable desde el historial local. La aplicación comprueba capital, cargos, fechas, saldo de reservas y vínculos antes de confirmar. Las modificaciones no reescriben los importes de abonos existentes al cambiar el plan. Solo se reconstruye como plan fijo un calendario que coincida en todas las fechas e importes. Los demás se ofrecen como cuotas personalizadas.

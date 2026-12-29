@@ -33,7 +33,7 @@ export function schedule(total:number,count:number,date:string,freq:string,first
 }
 export function progress(b:Book,start:Entry,until='9999-12-31'){
   const loan=start.loan!.opening!
-  const payments=b.entries.filter(e=>e.loan?.id===start.id&&!e.loan.opening&&e.date<=until)
+  const payments=b.entries.filter(e=>e.loan?.id===start.id&&!e.loan.opening&&e.date<=until).sort((a,b)=>b.date.localeCompare(a.date))
   let paid=0,interest=0
   for(const e of payments){paid+=e.cents-(e.loan!.extra||0);interest+=e.loan!.fee-(e.loan!.extra||0)}
   const waived=payments.reduce((n,e)=>n+(e.loan!.waived?e.cents:0),0)
@@ -93,7 +93,8 @@ export function createLoan(b:Book,l:Loan,person:string,date:string,cents:number,
 export function settle(b:Book,start:Entry,date:string,cents:number,account:string,fee:number,other?:Entry,extra=0){
   const s=progress(b,start)
   check(money(cents)&&cents-extra<=s.remaining&&(!extra||cents-extra===s.remaining&&!owed(s.loan)),'Revisa el saldo pendiente.')
-  check(!s.payments.some(e=>e.date>date),'La fecha es anterior al último abono.')
+  check(date>=start.date,'El pago no puede ser anterior al préstamo.')
+  if(other)check(!s.payments.some(e=>e.date>date),'La compensación es anterior al último abono.')
   if(!other)check(enabled(b,find(b,account)),'Elige una cuenta activa.')
   const e:Entry={id:crypto.randomUUID(),person:start.person,date,cents,account:other?'':account,title:start.title,category:'Financiamiento',note:'',
     kind:owed(s.loan)?'Gasto':'Ingreso',loan:{id:start.id,fee:fee+extra,extra}}
@@ -108,7 +109,8 @@ export function settle(b:Book,start:Entry,date:string,cents:number,account:strin
   return validate({...b,entries,revision:b.revision+1})
 }
 export function undo(b:Book,e:Entry){
-  check(e.loan&&b.entries.find(x=>x.loan?.id===e.loan!.id)?.id===e.id,'Deshaz primero el último abono.')
+  const origin=b.entries.find(x=>x.id===e.loan?.id)
+  check(e.loan&&origin?.loan?.opening&&(progress(b,origin).payments[0]??origin).id===e.id,'Deshaz primero el último abono.')
   const purchase=e.loan.opening?.purchase
   check(!purchase||!b.entries.find(x=>x.id===purchase)?.parts,'Elimina la compra dividida desde Actividad.')
   return validate({...b,entries:b.entries.filter(x=>x.id!==e.id&&x.id!==e.loan!.pair&&x.id!==purchase),revision:b.revision+1})

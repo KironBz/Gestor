@@ -71,3 +71,11 @@ progress::-moz-progress-bar{background:var(--blue)}
  .loanGroup>summary{grid-template-columns:1fr minmax(0,46%) 10px;gap:6px;padding:12px}
  .loanGroup>summary strong{display:block;margin:0}
 }
+.paymentTools{display:flex;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line);font-size:14px}
+#loanList [data-do=removePay]{color:var(--expense)}
+#loanList [data-do=editLoan]{margin-top:4px}
+#loanPreview{background:color-mix(in srgb,var(--blue) 6%,transparent);margin-bottom:0}
+#loanPreview .loanLine{flex-wrap:wrap;font-size:14px}
+#loanTags{border:1px solid var(--line);border-radius:12px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+#editLoanNote{display:block;width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px;background:transparent}
+#loanFields :disabled{opacity:.72}

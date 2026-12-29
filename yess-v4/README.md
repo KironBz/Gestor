@@ -1,4 +1,10 @@
-# YESS 4.0 · Alpha 16.2.2
+# YESS 4.0 · Alpha 16.2.2.1
+
+## Alpha 16.2.2.1 · Movimientos por día
+
+Movimientos agrupa las operaciones por fecha y muestra el día de la semana, el mes escrito y el año. Hoy y Ayer se calculan con la fecha local. Las horas capturadas siguen visibles. El selector de mes combina los filtros de tipo y etiqueta y solo afecta a esta pantalla. Balance conserva su lista breve y el formato de fecha elegido.
+
+**Excluir del disponible** reserva el saldo directo de la cuenta o apartado. El dinero sigue en el total propio. Puedes pagar con él mientras haya saldo suficiente. Transferir $35 desde una cuenta disponible de $100 a una reserva deja $65 disponibles y $100 propios. Gastar $10 de la reserva deja $65 disponibles y $90 propios. La transferencia no es gasto y el pago ordinario sí. Cada subcuenta tiene su propia marca.
 
 ## Alpha 16.2.2 · Selectores y aprendizaje
 
@@ -300,7 +306,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.2.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.2.2.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

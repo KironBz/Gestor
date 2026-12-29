@@ -21,7 +21,7 @@ import {mountBudgets} from './modules/budgets'
 import {mountServices} from './modules/subscriptions'
 import {mountLoans} from './modules/loans'
 import {economicKind,spending} from './core/loans'
-import {movement} from './components/movement'
+import {movement,byDay,monthName} from './components/movement'
 import {mountPicker} from './components/picker'
 import {directory,options} from './modules/directory'
 import {$,input,pesos} from './components/ui'
@@ -107,13 +107,27 @@ function render(){
   const fees=book.entries.reduce((n,e)=>n+(e.terms?.from===today()?myFee(e):0),0)
   $('stats').innerHTML='<span>Ingresos hoy<strong>'+pesos(net('Ingreso'))+'</strong></span><span>Gastos hoy<strong>'+pesos(net('Gasto')+fees)+'</strong></span>'
   tags.sync()
-  const hidden=hiddenMovements(book),onlyHidden=input('filter').value==='Ocultos'
-  const list=book.entries.filter(e=>hidden(e)===onlyHidden&&matchesTags(e,input('activityTag').value)).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
-  $('moreActivity').hidden=list.length<=pageSize
-  $('activity').innerHTML=list.slice(0,pageSize).map(e=>movement(book,e)).join('')||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
-  $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{if(!tags.intercept(list[i]!))openEntry(list[i]!.kind,list[i])})
+  renderActivity()
   overview()
   icons()
+}
+function renderActivity(){
+  const grouped=$('home').classList.contains('moving')
+  const month=$<HTMLSelectElement>('activityMonth')
+  const hidden=hiddenMovements(book),onlyHidden=input('filter').value==='Ocultos'
+  const filtered=book.entries.filter(e=>hidden(e)===onlyHidden&&matchesTags(e,input('activityTag').value)).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
+  if(grouped){
+    const last=month.value
+    const months=[...new Set(filtered.map(e=>e.date.slice(0,7)))]
+    month.replaceChildren(new Option('Todos los meses',''),...months.map(m=>new Option(monthName(m),m)))
+    if(months.includes(last))month.value=last
+  }
+  const list=grouped&&month.value?filtered.filter(e=>e.date.startsWith(month.value)):filtered
+  $('moreActivity').hidden=list.length<=pageSize
+  const rows=list.slice(0,pageSize)
+  const html=grouped?byDay(book,rows,today()):rows.map(e=>movement(book,e)).join('')
+  $('activity').innerHTML=html||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
+  $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{if(!tags.intercept(list[i]!))openEntry(list[i]!.kind,list[i])})
 }
 function targets(to?:string){
   const origin=find(book,input('account').value)
@@ -245,7 +259,7 @@ $('types').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{smart.undo
 
 $('transfer').onclick=()=>openEntry('Transferencia')
 $('new').onclick=()=>capture.launch()
-$('filter').onchange=()=>{pageSize=100;render()}
+$('activityMonth').onchange=$('filter').onchange=()=>{pageSize=100;render()}
 $('moreActivity').onclick=()=>{pageSize+=100;render()}
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
 const syncPicker=mountPicker(()=>book,commit,()=>({kind,previous:editing?book.entries.find(e=>e.id===editing):undefined}))
@@ -299,7 +313,7 @@ mountReports(()=>book,scope)
 mountProjection(()=>book,reader.temporary,scope)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 const overview=mountOverview(()=>book)
-const route=mountShell(()=>book,commit,render)
+const route=mountShell(()=>book,commit,render,()=>{renderActivity();icons()})
 const drawTemplates=mountTemplates(()=>book,commit,e=>{
   openEntry(e.kind,undefined,e.cents?String(e.cents/100):'')
   smart.reset(false)

@@ -14,7 +14,7 @@ const labels:Record<string,string>={
 }
 
 const styles={blue:'Azul',walnut:'Nogal'}
-export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
+export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void,activity:()=>void){
   const nav=$('nav'),first=nav.querySelector('button')!
   const mobile=matchMedia('(max-width:640px), (pointer:coarse)').matches
   const keyboard=mobile?'touch':'desktop'
@@ -110,7 +110,9 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void){
     $('settingsPage').hidden=next!=='settings'
     $('morePage').hidden=next!=='more'
     nav.hidden=next!=='directory'&&next!=='settings'
+    const switchList=$('home').classList.contains('moving')!==(next==='moves')
     $('home').classList.toggle('moving',next==='moves')
+    if(switchList)activity()
     $('activityBlock').hidden=next!=='moves'&&mode('activityBlock')!=='on'
     $('screenName').textContent=next==='moves'?'Movimientos':'Balance'
     for(const btn of $('destinations').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.id===next+'Nav'))

@@ -57,3 +57,25 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 #screenSlot .fields{padding:12px}
 #pins strong{font-size:15px}
 }
+
+#home:not(.moving) #activityMonth{display:none}
+#home.moving #activityBlock>.inline{gap:8px;margin-top:12px;flex-wrap:wrap}
+#home.moving #activityBlock>.inline select{min-width:0;flex:1 1 125px;min-height:42px}
+#home.moving #activityMonth{flex-grow:1.6}
+#home.moving #activity:has(.dayGroup){background:transparent;border:none;box-shadow:none;overflow:visible}
+#activity .dayGroup{margin:22px 0 30px}
+#activity .dayGroup h4{margin:0 0 10px;display:flex;gap:9px;align-items:center;font-size:16px;line-height:1.4}
+#activity .dayGroup h4 span{border-radius:8px;color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent);padding:4px 9px;font-size:13px}
+#activity .dayGroup .movement{padding:18px;line-height:1.5;gap:14px;font-size:15px}
+#activity .dayGroup .movement em{margin-top:3px}
+#activity .dayGroup .movement:hover{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+#activity .dayGroup .movement:focus-visible{outline-offset:-3px}
+#reservedHelp{margin:3px 0 10px;line-height:1.5}
+@media(max-width:640px){
+  #activity .dayGroup .movement{padding:15px 12px;gap:10px;font-size:14px}
+  #activity .dayGroup .movement i{display:none}
+  #activity .dayGroup h4{font-size:14px}
+  #activity .dayGroup .movement strong{max-width:37%}
+}
+#activity .dayGroup time{text-wrap:balance}
+#message:has(button) button{color:inherit;text-decoration:underline;text-underline-offset:3px}

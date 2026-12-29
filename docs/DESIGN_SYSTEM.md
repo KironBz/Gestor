@@ -192,3 +192,7 @@ La vista previa diferencia saldo registrado, faltante o sobrante y saldo final m
 ## Alpha 16.2.5 · Selectores y desplazamiento
 
 El selector móvil usa cuadrícula para cuentas, personas, categorías y etiquetas. El escritorio inicia cuentas y personas en lista. Una preferencia explícita de vista se conserva. El filtro Ajenas muestra la ubicación y titular junto a cada saldo. La pantalla de Deudas delega el desplazamiento vertical en el documento. Los diálogos modales conservan su desplazamiento interno.
+
+## Alpha 16.3.1 · Préstamos
+
+La preferencia local loanView conserva la elección entre Lista y Por persona. Los grupos se identifican por el ID de la persona, incluso si cambia su nombre. Los totales por cobrar y pagar se presentan por separado. El orden por saldo usa la suma de saldos visibles en cada grupo. Las fichas usan la fecha de origen, con desempate por el orden del libro. Los vínculos desde Actividad abren el grupo y el préstamo por su identidad. Los nombres buscados no se guardan.

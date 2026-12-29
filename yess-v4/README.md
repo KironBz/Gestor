@@ -1,4 +1,12 @@
-# YESS 4.0 · Alpha 16.2.5
+# YESS 4.0 · Alpha 16.3.1
+
+## Alpha 16.3.1 · Buscar y agrupar préstamos
+
+En **Deudas** elige Lista o Por persona. El navegador recuerda esta vista. El orden inicial se basa en la fecha de origen, con el préstamo más reciente primero, aunque hayas capturado primero el más antiguo. Puedes ordenar por fecha ascendente, saldo mayor o menor, próximo vencimiento o nombre de la persona. Los préstamos sin vencimiento se colocan al final al ordenar por fecha de pago.
+
+Busca por concepto, nombre, tipo o importe. Prueba “mama”, “teléfono 250” o “por cobrar”. El importe se busca en el original, el total pactado y el saldo pendiente. La búsqueda monetaria se desactiva al ocultar importes. Cada grupo suma los resultados visibles en cada sentido. Debo hoy y Me deben hoy mantienen los totales generales. Abre la persona y luego Detalle e historial para ver el desglose, las cuotas y los movimientos.
+
+Los signos indican el flujo de la cuenta. Recibir y cobrar aparecen en verde (+), prestar y pagar en rojo (−). Compensar reduce dos deudas opuestas de la misma persona sin mover dinero. Se identifica en azul. Las condonaciones y los orígenes sin efectivo aparecen en color neutro.
 
 ## Alpha 16.2.5 · Dinero ajeno y captura móvil
 
@@ -346,7 +354,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.2.5.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.3.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

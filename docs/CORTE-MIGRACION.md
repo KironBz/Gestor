@@ -25,3 +25,11 @@ En tarjetas registra la deuda inicial con signo negativo y excluye lo que ya se 
 YESS bloquea el campo de apertura cuando una cuenta tiene movimientos o subcuentas. Si ya está bloqueado, prepara la apertura en la copia de migración antes de importar. Evita crear ingresos o gastos ficticios para cuadrar esa diferencia. Esta versión no automatiza el corte.
 
 Antes de adoptar el libro, compara saldo directo y total por cuenta, efectivo propio y ajeno, deudas de cada persona, saldo de tarjeta, cuotas próximas y disponible. Los meses anteriores al corte tendrán datos parciales. Para comparaciones completas usa diciembre de 2026 en adelante.
+
+## Conciliar si ya empezaste con saldos en cero
+
+1. Guarda un respaldo JSON. Completa los movimientos de cada cuenta hasta el momento en que consultes su saldo real. Comprueba que no hayas registrado dos veces los préstamos o abonos que ya generaron movimientos.
+2. Abre Movimientos → Conciliar o ajustar saldo. Elige una cuenta propia sin crédito y Conciliar con el saldo real. Para una cuenta principal usa únicamente el saldo directo, excluyendo apartados y resguardos. Concilia cada apartado propio por separado.
+3. Escribe el saldo que realmente tienes. Si la aplicación marca −$200 y tienes $50, escribe 50. Revisa que aparezca una diferencia de +$250. Elige Apertura o migración para la diferencia debida al inicio en cero. Usa Desconocido si la causa sigue sin identificarse.
+4. Confirma y comprueba el resultado en Movimientos → Ajustes. Este asiento tiene la fecha de registro. Corrige el saldo actual sin reconstruir días anteriores ni alterar las estadísticas de ingresos y gastos. Si después capturas una operación anterior, revisa otra vez la diferencia para evitar duplicarla.
+5. Los resguardos y las tarjetas se revisan por separado. Registra las operaciones reales de cada titular. En crédito verifica el importe adeudado y los pagos, pues un saldo negativo puede representar deuda pendiente.

@@ -1,4 +1,5 @@
-import {dateLabel,rememberPanel} from '../components/format'
+import {loanEvent,loanView} from '../core/loanView'
+import {dateLabel,rememberPanel,readPref,savePref} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,enabled,find,own,today,type Book,type Entry} from '../core/ledger'
 import {forgive,weightFor} from '../core/thirdParty'
@@ -24,6 +25,17 @@ function meter(b:Book,m:string){
 }
 export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,notify:(msg:string)=>void){
   const panel=$<HTMLDialogElement>('loans'),dialog=$<HTMLDialogElement>('loanDialog')
+  let grouped=readPref('loanView')==='people'
+  const expanded=new Set<string>(),details=new Set<string>()
+  const search=input('loanSearch')
+  const selectView=(value:boolean)=>{
+    grouped=value
+    savePref('loanView',value?'people':'list')
+    drawList()
+  }
+  $('loanFlat').onclick=()=>selectView(false)
+  $('loanPeople').onclick=()=>selectView(true)
+  $('loanOrder').onchange=search.oninput=()=>drawList()
   const period=()=>val('period')||today().slice(0,7)
   input('period').value=period()
   let save:()=>void
@@ -55,12 +67,12 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       }
     }
     commit(next)
-    if(status){input('statusLoan').value=status;draw()}
+    if(status){search.value='';input('statusLoan').value=status;draw()}
     dialog.close()
     if(!panel.open)notify('Cambios guardados')
     else if(status)panel.querySelector('.fields')!.scrollTop=0
   }
-  function draw(){
+  function draw(focus?:string){
     const b=get()
     $('loanHome').innerHTML='<div class="loanLine"><b>Préstamos y deudas</b><span>Ver →</span></div>'+meter(b,today().slice(0,7))
     if(!panel.open)return
@@ -71,40 +83,56 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       line('Por pagar al cierre',pesos(s.debt))+line('Por cobrar al cierre',pesos(s.credit))+
       '<em>Incluye pagos y cuotas de tarjetas. Los fijos son previsiones. Las renovaciones con tarjeta cuentan al vencer el pago. Las deudas libres cuentan cuando pagas.</em></details></div>'
     rememberPanel($('metrics').querySelector('details')!,'loan')
-    const all=starts(b),net=new Map<string,number>()
-    let debit=0,credit=0
-    const list=all.filter(e=>{
-      const s=progress(b,e),out=owed(s.loan)
-      if(out)debit+=s.remaining
-      else credit+=s.remaining
-      net.set(e.person!,(net.get(e.person!)||0)+(out?-1:1)*s.remaining)
-      return val('statusLoan')==='Liquidados'?!s.remaining:s.remaining&&(val('statusLoan')==='Activos'||val('statusLoan')===(out?'Por pagar':'Por cobrar'))
-    })
-    $('metrics').innerHTML+='<div class="loanTotals">'+tag('Debo hoy',pesos(debit))+tag('Me deben hoy',pesos(credit))+'</div>'
-    $('loanList').innerHTML=list.map(e=>{
-      const s=progress(b,e),out=owed(s.loan),next=s.dues.find(d=>d.remaining)
-      const n=net.get(e.person!)!,pct=100*s.paid/s.loan.final
-      const can=all.some(x=>x.person===e.person&&owed(x.loan!.opening!)!==out&&progress(b,x).remaining)
-      const date=next?.date||s.loan.deadline
+    $('metrics').insertAdjacentHTML('beforeend','<div id="loanSummary" class="loanTotals"></div>')
+    drawList(focus)
+  }
+  function drawList(focus?:string){
+    const b=get(),container=$('loanList')
+    const {list,groups,totals,debit,credit}=loanView(b,val('statusLoan'),val('loanOrder'),search.value,document.documentElement.dataset.amounts!=='hidden')
+    $('loanSummary').innerHTML=tag('Debo hoy',pesos(debit))+tag('Me deben hoy',pesos(credit))
+    $('loanFlat').setAttribute('aria-pressed',String(!grouped))
+    $('loanPeople').setAttribute('aria-pressed',String(grouped))
+    $('loanCount').textContent=list.length+(list.length===1?' préstamo':' préstamos')+(grouped?' · '+groups.length+(groups.length===1?' persona':' personas'):'')
+    const cards=list.map(({e,s,out,due:date},i)=>{
+      const next=s.dues.find(d=>d.remaining),t=totals.get(e.person!)!
+      const n=t.collect-t.pay,pct=100*s.paid/s.loan.final
+      const can=out?t.collect:t.pay
       const purchase=s.loan.purchase?b.entries.find(x=>x.id===s.loan.purchase):undefined
       const part=purchase?.parts?.find(p=>p.claim?.id===e.id)
       const link=part?'<em>'+safe(find(b,purchase!.account).name)+' · '+safe(part.title||find(b,part.category).name)+'</em>':purchase?'<em>💳 '+safe(find(b,purchase.account).name)+' · '+purchase.claim!.weight+' % sobre lo pendiente</em>':''
       const status=s.dues.length?s.dues.filter(d=>!d.remaining).length+' de '+s.dues.length+' cuotas'+(s.waived?' resueltas':'')+(next?' · '+pesos(next.applied)+' de '+pesos(next.cents-next.forgiven):''):Math.floor(pct)+(s.waived?' % resuelto':' % pagado')
-      const log=[...s.payments,e].map((x,i)=>line(shortDate(x.date)+' · '+(x.loan!.waived?'Condonación':x.loan!.pair?'Compensación':x.loan!.opening?'Origen':out?'Pago':'Cobro'),pesos(x.cents))+
-        '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em>'+
-        (i===0&&!(part&&x===e)?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')).join('')
-      return '<article class="loanBox"><em>'+safe(s.loan.type)+' · '+safe(name(b,e))+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
+      const log=[...s.payments,e].map((x,i)=>{
+        const event=loanEvent(x)
+        return '<div class="loanEvent"><div class="loanLine"><span>'+safe(shortDate(x.date))+' · '+event.label+'</span><strong data-flow="'+event.color+'">'+event.sign+pesos(x.cents)+'</strong></div>'+
+        '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em></div>'+
+        (i===0&&!(part&&x===e)?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')}).join('')
+      return '<article class="loanBox" data-row="'+i+'"><em>'+safe(s.loan.type)+(grouped?'':' · '+safe(name(b,e)))+' · '+safe(shortDate(e.date))+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
         '<progress max="'+s.loan.final+'" value="'+s.paid+'"></progress><em>'+status+'</em>'+link+(s.waived?line('Condonado',pesos(s.waived)):'')+
         (date&&s.remaining?'<em>'+(date<today()?'Venció':'Siguiente pago')+' · '+shortDate(date)+' · '+pesos(next?.remaining??s.remaining)+'</em>':'')+
-        '<details><summary>Detalle e historial</summary>'+(purchase&&!part?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
-        s.dues.map(d=>line(shortDate(d.date),(d.remaining?pesos(d.remaining)+' pendiente':d.forgiven?'Resuelta':'Cubierta ✓')+(d.forgiven?' · '+pesos(d.forgiven)+' condonado':''))).join('')+'<hr>'+log+'</details>'+
-        (s.remaining?'<em>Neto con '+safe(name(b,e))+' · '+pesos(Math.abs(n))+(n>0?' a favor':n<0?' por pagar':'')+'</em><div class="loanLine">'+
+        '<details><summary>Detalle e historial</summary><h4>Desglose</h4>'+(purchase&&!part?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
+        (s.dues.length?'<h4>Cuotas</h4>':'')+s.dues.map(d=>line(shortDate(d.date),(d.remaining?pesos(d.remaining)+' pendiente':d.forgiven?'Resuelta':'Cubierta ✓')+(d.forgiven?' · '+pesos(d.forgiven)+' condonado':''))).join('')+'<h4>Historial</h4>'+log+'</details>'+
+        (s.remaining?(grouped?'':'<em>Neto con '+safe(name(b,e))+' · '+pesos(Math.abs(n))+(n>0?' a favor':n<0?' por pagar':'')+'</em>')+'<div class="loanLine">'+
         (!out?'<button data-do="forgive">Condonar</button>':'')+
         (can?'<button data-do="offset">Compensar</button>':'<span></span>')+'<button class="primary" data-do="pay">'+(out?'Abonar':'Cobrar')+'</button></div>':'')+'</article>'
-    }).join('')||'<p class="help">Sin préstamos en esta vista. Crea uno para registrar su primer movimiento.</p>'
-    $('loanList').querySelectorAll('article').forEach((el,i)=>{
-      const e=list[i]!
-      const s=progress(b,e),purchase=s.loan.purchase
+    })
+    container.innerHTML=(grouped?groups.map(g=>{
+      const n=g.indices.length
+      return '<details class="loanGroup"><summary><span>'+safe(g.person.emoji+' '+g.person.name)+'<small>'+n+(n===1?' préstamo':' préstamos')+'</small></span>'+
+        '<span>'+(g.collect?'<small>Por cobrar <strong>'+pesos(g.collect)+'</strong></small>':'')+
+        (g.pay?'<small>Por pagar <strong>'+pesos(g.pay)+'</strong></small>':'')+(!g.collect&&!g.pay?'Liquidado':'')+'</span></summary>'+
+        g.indices.map(i=>cards[i]).join('')+'</details>'
+    }).join(''):cards.join(''))||'<p class="help">'+(search.value?'Sin coincidencias. Prueba con otro nombre o importe.':'Sin préstamos en esta vista.')+'</p>'
+    container.querySelectorAll<HTMLDetailsElement>('.loanGroup').forEach((group,i)=>{
+      const id=groups[i]!.person.id
+      group.open=expanded.has(id)
+      group.ontoggle=()=>{if(group.isConnected)group.open?expanded.add(id):expanded.delete(id)}
+    })
+    container.querySelectorAll('article').forEach(el=>{
+      const {e,s}=list[Number(el.dataset.row)]!,purchase=s.loan.purchase
+      if(focus===e.id)el.dataset.focusLoan='yes'
+      const detail=el.querySelector('details')!
+      detail.open=details.has(e.id)
+      detail.ontoggle=()=>{if(detail.isConnected)detail.open?details.add(e.id):details.delete(e.id)}
       el.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
         if(btn.dataset.do==='forgive'){
           form('Condonar deuda',line(name(b,e),pesos(s.remaining))+field('waive','Importe a condonar',num(s.remaining))+field('waiveDate','Fecha',today(),'date')+
@@ -127,17 +155,20 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     const all=starts(get()),e=all.find(x=>x.id===id)
     input('statusLoan').value=e&&!progress(get(),e).remaining?'Liquidados':'Activos'
     if(!panel.open){if(panel.parentElement?.id==='screenSlot')panel.show();else panel.showModal()}
-    draw()
+    search.value=''
+    expanded.clear();details.clear()
+    draw(id)
     panel.querySelector('.fields')!.scrollTop=0
     if(e){
-      const index=all.filter(x=>!!progress(get(),x).remaining===!!progress(get(),e).remaining).indexOf(e)
-      const card=panel.querySelectorAll('article')[index]!
+      const card=panel.querySelector<HTMLElement>('[data-focus-loan]')!
+      const parent=card.closest<HTMLDetailsElement>('.loanGroup')
+      if(parent)parent.open=true
       card.querySelector('details')!.open=!e.loan?.opening?.purchase
       card.scrollIntoView({block:'start'})
     }
   }
   $('loanHome').onclick=$('entryLoans').onclick=()=>show()
-  $('period').onchange=$('statusLoan').onchange=draw
+  $('period').onchange=$('statusLoan').onchange=()=>draw()
   $('addLoan').onclick=()=>{
     const b=get()
     form('Nuevo préstamo',pick('loanType','Operación',[...types])+pick('party','Persona o institución<button type="button" class="addPerson" data-people="party">Buscar o crear ＋</button>',[])+

@@ -40,3 +40,34 @@ progress::-moz-progress-bar{background:var(--blue)}
 #agreement{padding:1px 14px 8px;border-radius:14px;background:color-mix(in srgb,var(--blue) 6%,transparent);margin-top:12px}
 #loanList .loanLine{flex-wrap:wrap}
 #loanList [data-do=forgive]{color:var(--muted);font-size:14px}
+#loanTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(168px,1fr);gap:9px;margin:12px 0}
+#loanTools input,#loanTools select{margin:0;min-width:0;width:100%;font-size:14px}
+#loanSearch{grid-column:1/-1}
+#loanView{display:flex;gap:3px;background:color-mix(in srgb,var(--blue) 9%,transparent);padding:3px;border-radius:13px}
+#loanView button{font-size:14px;min-height:39px;flex:1 0 auto;padding:0 7px;border-radius:10px;color:var(--muted)}
+#loanView [aria-pressed=true]{color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,transparent)}
+#loanCount{font-size:13px;color:var(--muted);margin-block:10px}
+.loanGroup{margin:10px 0;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+.loanGroup>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,50%) 14px;align-items:center;gap:10px;padding:16px;list-style:none;font-weight:650}
+.loanGroup>summary::-webkit-details-marker{display:none}
+.loanGroup>summary:after{content:'›';font-size:22px;color:var(--blue);text-align:center}
+.loanGroup[open]>summary:after{transform:rotate(90deg)}
+.loanGroup[open]>summary{background:color-mix(in srgb,var(--blue) 7%,transparent);border-radius:15px 15px 0 0}
+.loanGroup>summary span{min-width:0}
+.loanGroup>summary span+span{text-align:right}
+.loanGroup>summary small{display:block;color:var(--muted);font-size:13px;font-weight:450;line-height:1.6}
+.loanGroup>summary strong{font-size:16px;color:var(--blue);margin-left:4px}
+#loanList .loanGroup article{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+#loanList h4{margin:15px 0 5px;padding:12px 0 3px;border-top:1px solid var(--line);font-size:15px}
+#loanList .loanEvent{padding-block:4px}
+#loanList .loanEvent .loanLine{margin-top:4px}
+#loanList [data-flow=in]{color:var(--green)}
+#loanList [data-flow=out]{color:var(--expense)}
+#loanList [data-flow=neutral]{color:var(--muted)}
+#loanList [data-flow=offset]{color:#236ac4}
+[data-theme=dark] #loanList [data-flow=offset]{color:#88c4ff}
+@media(max-width:420px){
+ #loanTools{grid-template-columns:1fr}
+ .loanGroup>summary{grid-template-columns:1fr minmax(0,46%) 10px;gap:6px;padding:12px}
+ .loanGroup>summary strong{display:block;margin:0}
+}

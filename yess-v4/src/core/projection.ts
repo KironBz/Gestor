@@ -75,6 +75,7 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate){
     }
     for(const r of calendar(b,tomorrow,end,now,true)){
       if(r.kind==='collect'){
+        if(r.source==='service'){if(r.date>=tomorrow)add(r.date,r.title,r.cents,'income');continue}
         if(r.date<tomorrow){
           undated+=r.cents
           if(p.collection)collect(r.id,p.collection,'Pendiente · '+r.title,r.cents)

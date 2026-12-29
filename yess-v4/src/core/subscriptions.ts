@@ -6,6 +6,9 @@ import {policy} from './loans'
 export type Service={
   id:string,name:string,cents:number,start:string,end?:string,every:number,
   account:string,category:string,person?:string,benefits:string[],skips:string[]
+  type?:typeof types[number],state?:typeof states[number],mode?:typeof modes[number]
+  finish?:string,days?:number,anchor?:number,series?:string,until?:string,since?:string,trial?:string,cancel?:string
+  prices?:{from:string,cents:number}[],notes?:string,link?:string,emoji?:string,color?:string
 }
 export type Renewal={service:string,period:string}
 export const month=(date:string)=>date.slice(0,7)
@@ -14,10 +17,62 @@ const index=(m:string)=>Number(m.slice(0,4))*12+Number(m.slice(5,7))
 const validMonth=(m:string)=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m)
 const validDate=(d:string)=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
 function check(ok:unknown,msg:string):asserts ok{if(!ok)throw Error(msg)}
+export const types=['Suscripción','Servicio','Membresía','Gasto recurrente','Ingreso recurrente'] as const
+export const states=['Activa','Pausada','Cancelada','Finalizada','Pendiente de cancelar'] as const
+export const modes=['Fijo','Manual','Último importe','Promedio'] as const
+export const income=(s:Service)=>s.type==='Ingreso recurrente'
+export const chain=(s:Service)=>s.series||s.id
+export function price(s:Service,date:string){
+  let n=s.cents
+  for(const p of s.prices||[])if(p.from<=date)n=p.cents
+  return n
+}
+export function suggested(b:Book,s:Service,date:string){
+  if(!s.mode||s.mode==='Fijo'||s.mode==='Manual')return price(s,date)
+  const ids=new Set(b.subscriptions?.filter(x=>chain(x)===chain(s)).map(x=>x.id))
+  const rows=b.entries.filter(e=>e.renewal&&ids.has(e.renewal.service)&&e.renewal.period<=date).sort((a,b)=>b.date.localeCompare(a.date))
+  if(!rows.length)return price(s,date)
+  return s.mode==='Promedio'?Math.round(rows.reduce((sum,e)=>sum+e.cents,0)/rows.length):rows[0]!.cents
+}
+export function status(s:Service,d:string){
+  if(s.end&&month(d)>s.end||s.until&&d>=s.until)return 'Finalizada'
+  if(s.state&&s.state!=='Activa'&&s.state!=='Pendiente de cancelar')return s.state
+  if(s.trial&&s.trial>=d)return 'En prueba'
+  if((s.since||s.start)>d)return 'Programada'
+  return s.state||'Activa'
+}
+const day=86400000
+export function periods(s:Service,m:string){
+  if(m<month(s.start)||s.end&&m>s.end||s.state&&['Cancelada','Finalizada','Pausada'].includes(s.state))return []
+  const valid=(d:string)=>d>=s.start&&(!s.until||d<s.until)&&(!s.trial||d>s.trial)
+  if(!s.days){
+    if((index(m)-index(s.start))%s.every)return []
+    const date=onDay(m,s.anchor||Number(s.start.slice(-2)))
+    return valid(date)?[{period:m,date}]:[]
+  }
+  const rows:{period:string,date:string}[]=[]
+  const base=Date.parse(s.start),step=s.days*day
+  const first=base+Math.max(0,Math.ceil((Date.parse(m+'-01')-base)/step))*step
+  for(let t=first;t<=Date.parse(onDay(m,31));t+=step){
+    const date=new Date(t).toISOString().slice(0,10)
+    if(valid(date))rows.push({period:date,date})
+  }
+  return rows
+}
 export function scheduleDate(s:Service,m:string){
-  const delta=index(m)-index(s.start)
-  if(delta<0||delta%s.every!==0||s.end&&m>s.end)return ''
-  return onDay(m,Number(s.start.slice(-2)))
+  return periods(s,month(m)).find(x=>m.length===7||m===x.period)?.date||''
+}
+function scheduled(s:Service,p:string){
+  return (s.days?validDate(p):validMonth(p))&&scheduleDate(s,p)
+}
+export function nextDue(s:Service,from:string){
+  const active={...s,state:'Activa' as const,end:undefined,until:undefined,trial:undefined}
+  const start=month(from<s.start?s.start:from)
+  for(let i=0;i<=Math.max(1,s.every,Math.ceil((s.days||0)/28)+1);i++){
+    const d=periods(active,moveMonth(start,i)).find(x=>x.date>=from)
+    if(d)return d.date
+  }
+  return ''
 }
 export function receipt(b:Book,s:Service,m:string){
   return b.entries.find(e=>e.renewal?.service===s.id&&e.renewal.period===m)
@@ -27,39 +82,54 @@ export function validateServices(b:Book){
   for(const s of b.subscriptions||[]){
     check(s.id&&!services.has(s.id)&&s.name.trim()&&validDate(s.start),'Revisa el nombre y la primera fecha de cobro.')
     check(!s.end||validMonth(s.end)&&s.end>=month(s.start),'El último mes debe incluir el primer cobro.')
-    check([1,2,3,6,12].includes(s.every)&&Number.isSafeInteger(s.cents)&&s.cents>0&&s.cents<=999999999999,'Revisa la frecuencia y el importe.')
+    check(Number.isInteger(s.every)&&s.every>0&&s.every<=120&&Number.isSafeInteger(s.cents)&&s.cents>0&&s.cents<=999999999999,'Revisa la frecuencia y el importe.')
+    check((!s.type||types.includes(s.type))&&(!s.state||states.includes(s.state))&&(!s.mode||modes.includes(s.mode)),'Revisa el tipo y el estado.')
+    check(s.days===undefined||Number.isInteger(s.days)&&s.days>=1&&s.days<=3650,'Usa entre 1 y 3650 días.')
+    check(s.anchor===undefined||Number.isInteger(s.anchor)&&s.anchor>=1&&s.anchor<=31,'Día no válido.')
+    for(const d of [s.since,s.trial,s.cancel,s.until])check(!d||validDate(d),'Revisa las fechas del servicio.')
+    check(!s.since||s.since<=s.start,'El inicio debe ser anterior o igual al primer cobro.')
+    check(!s.link||URL.canParse(s.link)&&/^https:\/\/[^ /]+/i.test(s.link),'Usa un enlace https válido.')
+    check(!s.finish||['Cancelar manualmente','Fin automático','Último mes de pago'].includes(s.finish),'Fin de servicio no válido.')
+    check(!s.color||/^#[a-f0-9]{6}$/i.test(s.color),'Color no válido.')
+    check(!s.prices||Array.isArray(s.prices)&&s.prices.every((p,i)=>validDate(p.from)&&p.cents>0&&Number.isSafeInteger(p.cents)&&p.cents<=999999999999&&(!i||s.prices![i-1]!.from<p.from)),'Revisa las fechas y montos de los precios.')
     const a=find(b,s.account),c=find(b,s.category)
-    check(a.type==='account'&&(own(a)||a.card)&&c.type==='category'&&c.scope!=='Ingreso','Revisa la cuenta y la categoría del servicio.')
+    check(a.type==='account'&&(own(a)||a.card&&!income(s))&&c.type==='category'&&c.scope!==(income(s)?'Gasto':'Ingreso'),'Revisa la cuenta y la categoría del servicio.')
     if(s.person)check(find(b,s.person).type==='person','Responsable no válido.')
-    check(s.skips.every(m=>validMonth(m)&&scheduleDate(s,m)),'Hay una omisión fuera de vigencia.')
+    check(s.skips.every(m=>scheduled(s,m)),'Hay una omisión fuera de vigencia.')
     services.set(s.id,s)
   }
   const keys=new Set<string>()
   for(const e of b.entries){
     if(!e.renewal)continue
     const {service,period}=e.renewal,s=services.get(service),key=JSON.stringify([service,period])
-    check(s&&validMonth(period)&&scheduleDate(s,period)&&!s.skips.includes(period),'Hay un pago fuera de vigencia. Conserva su periodo.')
+    check(s&&scheduled(s,period)&&!s.skips.includes(period),'Hay un pago fuera de vigencia. Conserva su periodo.')
     check(!keys.has(key),'Ya registraste el cargo de ese periodo.')
-    check(e.kind==='Gasto'&&!e.loan&&!e.review&&!e.parts&&!e.terms&&!find(b,e.account).owner,'Movimiento incompatible con una renovación.')
+    check(e.kind===(income(s)?'Ingreso':'Gasto')&&!e.loan&&!e.review&&!e.parts&&!e.terms&&!find(b,e.account).owner,'Movimiento incompatible con una renovación.')
     keys.add(key)
   }
 }
 function revise(b:Book,list:Service[]){
   return validate({...b,subscriptions:list,revision:b.revision+1})
 }
-export function saveService(b:Book,draft:Service,previous?:Service,fixed?:number){
+export function saveService(b:Book,draft:Service,previous?:Service,fixed?:number,effective=draft.start){
+  check(validDate(draft.start),'Elige la fecha de renovación.')
   const m=month(draft.start)
   const active=(id:string)=>enabled(b,find(b,id))
   check(active(draft.account)&&active(draft.category)&&(!draft.person||active(draft.person)),'Elige registros activos.')
   const list=(b.subscriptions||[]).filter(s=>s.id!==previous?.id)
   if(previous){
-    check(m>=month(previous.start),'El cambio debe empezar dentro de la vigencia del servicio.')
-    check(!b.entries.some(e=>e.renewal?.service===previous.id&&e.renewal.period>=m),'Ya hay cobros registrados. Aplica los cambios después del último cobro.')
-    draft={...draft,skips:previous.skips.filter(x=>x>=m&&scheduleDate(draft,x))}
-    if(m>month(previous.start))list.push({...previous,end:moveMonth(m,-1),skips:previous.skips.filter(x=>x<m)})
+    const cut=effective<draft.start?effective:draft.start
+    check(!list.some(x=>chain(x)===chain(previous)&&x.until&&x.until>cut),'Hay una versión anterior en esa fecha. Elige una renovación posterior.')
+    const prior=(p:string)=>scheduleDate(previous,p)<cut
+    check(!b.entries.some(e=>e.renewal?.service===previous.id&&!prior(e.renewal.period)),'Hay pagos registrados. Elige una fecha posterior al último pago.')
+    draft={...draft,series:chain(previous),skips:previous.skips.filter(x=>!prior(x)&&scheduled(draft,x))}
+    if(cut>previous.start){
+      const end=cut.endsWith('-01')?moveMonth(cut,-1):month(cut)
+      list.push({...previous,until:cut,end:previous.end&&previous.end<end?previous.end:end,skips:previous.skips.filter(prior)})
+    }
   }
   const name=draft.name.toLocaleLowerCase().trim()
-  check(!list.some(s=>s.name.toLocaleLowerCase().trim()===name&&(!s.end||s.end>=m)&&(!draft.end||draft.end>=month(s.start))),'Ya hay un servicio con ese nombre en ese periodo.')
+  check(!list.some(s=>chain(s)!==chain(draft)&&s.name.toLocaleLowerCase().trim()===name&&(!s.end||s.end>=m)&&(!draft.end||draft.end>=month(s.start))),'Ya hay un servicio con ese nombre en ese periodo.')
   const p=policy(b)
   if(fixed!==undefined){
     const rule=p.rules[fixed]
@@ -85,13 +155,13 @@ export function register(b:Book,s:Service,m:string,date:string,price:string,acco
   check(validDate(date)&&date<=today(),'Solo puedes registrar cargos realizados hasta hoy.')
   const a=find(b,account)
   check(enabled(b,a)&&a.type==='account'&&(own(a)||a.card),'Elige una cuenta propia o una tarjeta.')
-  const e:Entry={id:crypto.randomUUID(),kind:'Gasto',account,date,person,cents:amount(price),category:s.category,title:s.name,note:'',renewal:{service:s.id,period:m}}
+  const e:Entry={id:crypto.randomUUID(),kind:income(s)?'Ingreso':'Gasto',account,date,person,cents:amount(price),category:s.category,title:s.name,note:'',renewal:{service:s.id,period:m}}
   if(existing){
     const prev=b.entries.find(x=>x.id===existing)
     check(prev&&!prev.renewal&&!prev.claim&&!prev.person&&!person&&prev.account===account&&prev.cents===e.cents&&prev.date===date,'El movimiento no corresponde al cargo.')
     return validate({...b,revision:b.revision+1,entries:b.entries.map(x=>x===prev?{...x,renewal:e.renewal}:x)})
   }
-  if(person)return purchaseFor(b,e,{mode:a.card?'inherit':'free'})
+  if(person&&!income(s))return purchaseFor(b,e,{mode:a.card?'inherit':'free'})
   return update(b,e.id,e)
 }
 export function plannedMonth(b:Book,s:Service,date:string){
@@ -102,13 +172,14 @@ export function forecast(b:Book,m:string){
   let total=0,discount=0
   if(!b.subscriptions?.length)return {total,discount}
   for(const s of b.subscriptions){
-    for(const offset of [0,-1,-2]){
-      const period=moveMonth(m,offset),date=scheduleDate(s,period)
-      if(!date||s.skips.includes(period)||plannedMonth(b,s,date)!==m||receipt(b,s,period))continue
-      total+=s.cents
-      if(s.person&&find(b,s.account).card)discount+=s.cents-Math.round(s.cents*weightFor(b,s.person)/100)
+    if(income(s))continue
+    for(const offset of [0,-1,-2])for(const {date,period} of periods(s,moveMonth(m,offset))){
+      if(s.skips.includes(period)||plannedMonth(b,s,date)!==m||receipt(b,s,period))continue
+      const n=suggested(b,s,date)
+      total+=n
+      if(s.person&&find(b,s.account).card)discount+=n-Math.round(n*weightFor(b,s.person)/100)
     }
   }
-  for(const e of b.entries)if(e.renewal&&month(e.date)===m&&!find(b,e.account).card)total+=e.cents
+  for(const e of b.entries)if(e.kind==='Gasto'&&e.renewal&&month(e.date)===m&&!find(b,e.account).card)total+=e.cents
   return {total,discount}
 }

@@ -2,7 +2,7 @@ import {cards,onDay,statement} from './cards'
 import {active} from './goals'
 import {find,path,type Book} from './ledger'
 import {owed,progress} from './loans'
-import {month,moveMonth,scheduleDate} from './subscriptions'
+import {month,moveMonth,periods,income,suggested} from './subscriptions'
 
 export type EventKind='pay'|'collect'|'renew'|'cut'|'goal'
 export type Reminder={date:string,kind:EventKind,title:string,info:string,cents:number,source:'loan'|'card'|'service'|'goal',id:string}
@@ -44,9 +44,9 @@ export function calendar(b:Book,from:string,to:string,asOf:string,backlog=false)
   for(const s of b.subscriptions??[]){
     const start=month(s.start),last=s.end&&s.end<month(to)?s.end:month(to)
     for(let m=backlog||start>month(from)?start:month(from);m<=last;m=moveMonth(m,1)){
-      const date=scheduleDate(s,m)
-      if(date&&!s.skips.includes(m)&&!registered.has(JSON.stringify([s.id,m])))
-        push({source:'service',id:s.id,title:s.name,date,cents:s.cents,kind:'renew',info:path(b,find(b,s.account))})
+      for(const {date,period} of periods(s,m))
+      if(date&&!s.skips.includes(period)&&!registered.has(JSON.stringify([s.id,period])))
+        push({source:'service',id:s.id,title:s.name,date,cents:suggested(b,s,date),kind:income(s)?'collect':'renew',info:path(b,find(b,s.account))})
       if(m===last)break
     }
   }

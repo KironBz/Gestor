@@ -11,3 +11,10 @@
 .serviceState{font-size:14px;margin:8px 0}
 #serviceNotice,#serviceError{color:var(--red);padding:0 16px}
 #serviceError:empty,#serviceNotice:empty{display:none}
+#svcExtras,#svcMore,.svcInfo,#serviceList>details{border:1px solid var(--line);border-radius:14px;margin:12px 0;padding:12px;overflow-wrap:anywhere}
+#svcExtras summary,#services summary,#svcMore summary,.svcInfo a{color:var(--blue);cursor:pointer}
+#svcExtras label,#svcMore label,#svcInterval label,#serviceList>details button{display:block;margin-top:12px}
+#serviceFields select,#serviceFields label,#serviceFields details{min-width:0;max-width:100%}
+#serviceList .loanBox{overflow-wrap:anywhere;touch-action:pan-y}
+#svcColor{padding:5px;height:42px}
+.svcInfo em{display:block;margin-top:8px}

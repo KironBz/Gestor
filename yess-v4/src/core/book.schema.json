@@ -708,13 +708,8 @@
           },
           "every": {
             "type": "integer",
-            "enum": [
-              1,
-              2,
-              3,
-              6,
-              12
-            ]
+            "minimum": 1,
+            "maximum": 120
           },
           "account": {
             "type": "string"
@@ -735,6 +730,72 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "finish": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "series": {
+            "type": "string"
+          },
+          "until": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string"
+          },
+          "trial": {
+            "type": "string"
+          },
+          "cancel": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "emoji": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "anchor": {
+            "type": "integer"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "cents"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "cents": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999999999999
+                }
+              }
             }
           }
         }

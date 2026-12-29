@@ -210,6 +210,7 @@ export function exceeds(before:Book,after:Book){
   }
   for(const e of after.entries)if(e.loan&&!e.loan.opening&&e.kind==='Gasto')months.add(month(e.date))
   for(const s of after.subscriptions||[]){
+    for(const change of s.prices||[])months.add(plannedMonth(after,s,change.from))
     for(let i=0;i<12;i+=s.every){
       const d=scheduleDate(s,moveMonth(s.start,i))
       if(d)months.add(plannedMonth(after,s,d))

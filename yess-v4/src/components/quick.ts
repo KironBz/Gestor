@@ -25,7 +25,7 @@ export function mountQuick(get:()=>Book,commit:(b:Book)=>void){
     parent.onchange=defaults
     defaults()
     const scope=$<HTMLSelectElement>('quickScope')
-    const kind=field==='serviceCategory'||$<HTMLDialogElement>('editor').open===false?'Gasto':$('types').querySelector('[aria-pressed=true]')?.textContent||'Gasto'
+    const kind=field==='serviceCategory'&&input('svcType')?.value==='Ingreso recurrente'?'Ingreso':$<HTMLDialogElement>('editor').open===false?'Gasto':$('types').querySelector('[aria-pressed=true]')?.textContent||'Gasto'
     scope.replaceChildren(new Option('Ambos','Ambos'),new Option(kind,kind))
     $('quickForm').onsubmit=ev=>{
       ev.preventDefault()

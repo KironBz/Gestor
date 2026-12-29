@@ -1,4 +1,22 @@
-# YESS 4.0 · Beta 1.1
+# YESS 4.0 · Beta 1.2 · Desarrollo
+
+
+## Beta 1.2 · 16.4.1 · Administración de suscripciones
+
+En **Más → Suscripciones** elige un mes y pulsa **Editar**. También puedes editar después de registrar un pago o en un mes sin cargo. Busca los servicios fuera del mes en **Otros servicios**. La próxima renovación indica desde cuándo aplican las nuevas condiciones. Comprueba esa fecha antes de guardar. Los cargos ya registrados conservan el título, importe, cuenta y categoría originales.
+
+- Selecciona suscripción, servicio, membresía, gasto o ingreso recurrente. Los ingresos previstos aparecen como cobros y quedan fuera del límite de gastos. Cada operación requiere confirmación.
+- La frecuencia inicial es mensual. Quincenal significa cada 15 días. Los intervalos personalizados admiten días, semanas y meses. Una membresía de 12 mensualidades usa frecuencia mensual y un último mes de pago. Un cargo único por año usa frecuencia anual.
+- En **Estado, importe variable y cancelación**, la cancelación manual es la opción inicial. Una fecha de cancelación marca el servicio como pendiente y mantiene las previsiones. Confirma con el proveedor y cambia el estado a Cancelada. Fin automático y Último mes de pago incluyen el mes elegido en el calendario. La pausa suspende los próximos cobros. Para reanudar elige Activa y revisa la próxima fecha.
+- En **Variable**, indica un importe estimado para planear. Manual deja el campo en blanco al confirmar. Último importe y Promedio usan los pagos registrados de la serie.
+- En **Promociones, precios y personalización**, el último día gratuito está incluido. El precio base es el que pagarás al terminar la prueba. Para un descuento temporal, indica el precio promocional como base y programa el precio posterior. En **Precios y detalles** puedes consultar las variaciones y su equivalente mensual y anual estimado.
+- Cada versión conserva su identificador. Las ediciones comparten el campo opcional `series`, con `until` como límite exclusivo de la versión anterior. El campo `renewal.period` conserva YYYY-MM en frecuencias mensuales y usa YYYY-MM-DD en intervalos de días. Las versiones anteriores de YESS pueden rechazar estos campos nuevos. Prueba con datos ficticios o con una copia independiente, sin vincular el Gist habitual.
+
+### Decisiones pendientes de implementación
+
+- **16.4.2** abordará el registro por suscripción, la gestión conjunta de pendientes y los motivos de omisión con nota opcional. Se mantendrá el día original de renovación.
+- **16.4.3** conectará los repartos y compromisos compartidos. Las sugerencias se ofrecerán inicialmente para el mes siguiente y respetarán las rondas en curso.
+- **16.4.4** añadirá los avisos de promoción y cancelación, las vistas, las iniciales y el catálogo de logotipos. El historial diferenciará importes registrados y estimados. No se requiere reconstruir los movimientos anteriores a diciembre.
 
 ## Despliegue y uso diario
 
@@ -373,7 +391,7 @@ El balance refleja el libro completo, incluidos movimientos futuros que ya esté
 1. En Balance abre Suscripciones → + Servicio. Meli+ propone Ocio con Disney+ incluido. Google IA Pro propone Educación. Captura el precio y primer cobro. Ninguna plantilla trae precios o pagos reales.
 2. Revisa el mes con las flechas. El importe previsto se incorpora al límite mensual. Confirma el cargo cuando ocurra. Si ya existe un gasto personal simple con igual fecha, cuenta e importe, puedes vincularlo sin mover dinero otra vez.
 3. Elige quién lo cubre en cada renovación. Si adelantas el dinero, abre Ver cobro para registrar una devolución en Préstamos. Volver a elegir Yo el mes siguiente conserva el cobro previo.
-4. Omite un periodo, reactívalo o finaliza el seguimiento. Edita desde una renovación pendiente para cambiar las condiciones futuras. Para corregir un cargo confirmado, deshaz primero sus abonos y luego revierte el cargo. Desvincular conserva el gasto personal.
+4. Omite un periodo, reactívalo o finaliza el seguimiento. En la versión 16.4.1 también puedes editar después de pagar. Para corregir un cargo confirmado, deshaz primero sus abonos y luego revierte el cargo. Desvincular conserva el gasto personal.
 5. Convierte un fijo desde el mes elegido para evitar dos previsiones. Los servicios nunca realizan pagos externos ni cancelan contratos. El resumen muestra el mes seleccionado. Los meses anteriores se consultan con las flechas.
 
 ## Alpha 5.3 · Edición de repartos
@@ -428,7 +446,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.2-16.4.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

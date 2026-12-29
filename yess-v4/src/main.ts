@@ -172,7 +172,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   if(e?.loan?.shares)return sheet(e)
   if(e?.parts)return split.show(e)
   if(e?.review&&!confirm('Este apunte requiere conciliación. Al guardar se clasificará como movimiento ordinario. ¿Continuar?'))return
-  if(e?.renewal)return services.show(e.renewal.period)
+  if(e?.renewal)return services.show(e.renewal.period.slice(0,7),e.renewal.service)
   if(e?.claim)return loans.show(e.claim.id)
   if(e?.loan)return loans.show(e.loan.id)
   $('undoCapture')?.remove()

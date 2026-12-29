@@ -62,3 +62,41 @@ test('vincular movimiento existente sin duplicar el saldo',()=>{
   expect(a.entries[0]?.renewal?.period).toBe(m)
   expect(balances(a).balance).toEqual(balances(b).balance)
 })
+
+import {periods,status,nextDue,suggested} from '../src/core/subscriptions'
+import {calendar} from '../src/core/calendar'
+import {mathAudit} from '../src/core/mathAudit'
+test('16.4.1 · cinco cobros semanales, edición y JSON sin cambiar el primero',()=>{
+  const weekly={...s,start:'2025-01-01',days:7}
+  const dates=periods(weekly,m).map(p=>p.period)
+  expect(dates).toEqual([1,8,15,22,29].map(d=>'2025-01-'+String(d).padStart(2,'0')))
+  const b=register(saveService(demo(),weekly),weekly,weekly.start,weekly.start,'90',weekly.account)
+  const next=saveService(b,{...weekly,id:'w2',start:'2025-01-08',cents:5000},weekly)
+  const copy=native(JSON.parse(JSON.stringify(next)))
+  expect(copy.entries).toEqual(b.entries)
+  expect(monthly(copy,m).total).toBe(29000)
+  expect(calendar(copy,'2025-01-01','2025-01-31','2025-01-01')).toHaveLength(4)
+  expect(mathAudit(copy,m).failed).toEqual([])
+})
+test('16.4.1 · pausa, prueba, cambio de precio y cancelación manual',()=>{
+  const promo={...s,trial:s.start,prices:[{from:'2025-02-01',cents:4400}],state:'Pendiente de cancelar' as const,cancel:'2025-02-20'}
+  const b=saveService(demo(),promo)
+  expect(monthly(b,m).total).toBe(0)
+  expect(monthly(b,feb).total).toBe(4400)
+  expect(monthly(b,'2025-03').total).toBe(4400)
+  expect(status({...promo,state:'Activa'},s.start)).toBe('En prueba')
+  expect(periods({...promo,state:'Pausada'},feb)).toEqual([])
+  expect(periods({...promo,state:'Cancelada'},feb)).toEqual([])
+  expect(nextDue({...s,every:12},'2025-02-01')).toBe('2026-01-31')
+  expect(()=>saveService(demo(),{...s,days:0})).toThrow()
+})
+test('16.4.1 · ingresos y promedio fuera de los compromisos',()=>{
+  const inc={...s,type:'Ingreso recurrente' as const,mode:'Promedio' as const}
+  let b=saveService(demo(),inc)
+  expect(monthly(b,m).total).toBe(0)
+  b=register(b,inc,m,s.start,'50',s.account)
+  b=register(b,inc,feb,'2025-02-28','40',s.account)
+  expect(monthly(b,m)).toMatchObject({income:5000,total:0})
+  expect(mathAudit(b,m).failed).toEqual([])
+  expect(suggested(b,inc,'2025-03-31')).toBe(4500)
+})

@@ -83,7 +83,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
     const notice=$('cardNotice')
     try{
       if(balances(b).balance[a.id]!==0)throw Error('La tarjeta tiene saldo. Liquídalo o corrige la apertura antes de retirarla.')
-      if(b.subscriptions?.some(s=>s.account===a.id&&(!s.end||s.end>=today().slice(0,7))))throw Error('Cambia primero las suscripciones vigentes que usan esta tarjeta.')
+      if(b.subscriptions?.some(s=>s.account===a.id&&s.state!=='Cancelada'&&s.state!=='Finalizada'&&(!s.end||s.end>=today().slice(0,7))))throw Error('Cambia primero las suscripciones vigentes que usan esta tarjeta.')
       const linked=b.entries.some(e=>e.account===a.id||e.to===a.id)||b.checks?.some(c=>c.account===a.id)||
         b.templates?.some(t=>t.account===a.id||t.to===a.id)||b.subscriptions?.some(s=>s.account===a.id)||
         b.items.some(x=>x.parent===a.id)||Object.keys(a.card!.minimums).length>0||Object.keys(a.card!.confirmed??{}).length>0
@@ -200,7 +200,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       return
     }
     try{
-      if(!current.archived&&current.card&&get().subscriptions?.some(s=>s.account===current!.id&&(!s.end||s.end>=today().slice(0,7))))
+      if(!current.archived&&current.card&&get().subscriptions?.some(s=>s.account===current!.id&&s.state!=='Cancelada'&&s.state!=='Finalizada'&&(!s.end||s.end>=today().slice(0,7))))
         throw Error('Cambia primero las suscripciones vigentes que usan esta tarjeta.')
       commit(archiveItem(get(),current,input('hideHistory').checked))
       modal.close()

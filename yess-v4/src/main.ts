@@ -185,7 +185,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   $('entryLoans').hidden=!!e||!!cardId
   tags.prepare(e)
   editing=e?.id
-  $('caption').textContent=e?'Editar movimiento':!cardId?'Nuevo movimiento':k==='Ingreso'?'Registrar cashback':k==='Gasto'?'Compra con tarjeta':'Pagar tarjeta'
+  $('caption').textContent=e?'Editar movimiento':!cardId?'Nuevo movimiento':k==='Ingreso'?'Abono a la tarjeta':k==='Gasto'?'Compra con tarjeta':'Pagar tarjeta'
   $('remove').hidden=!e
   $('error').textContent=''
   const acc=book.items.filter(a=>a.type==='account' && enabled(book,a))
@@ -358,6 +358,10 @@ $('loans').addEventListener('multi-sheet',ev=>{
 const sheet=mountMovementSheet(()=>book,commit,e=>openEntry(e.kind,e),e=>{
   prefill(e)
   $('caption').textContent='Duplicar movimiento'
+  if(e.cardAction){
+    input('cardAction').value=e.cardAction
+    credit.sync(kind)
+  }
   if(e.terms){
     input('purchaseMode').value=e.terms.fee?'Meses con intereses':'Meses sin intereses'
     input('termMonths').value=String(e.terms.count)

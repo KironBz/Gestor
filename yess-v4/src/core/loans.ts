@@ -147,7 +147,7 @@ export function undo(b:Book,e:Entry){
 }
 export function spending(e:Entry){
   if(e.parts)return e.parts.reduce((n,p)=>n+(p.person?0:p.cents),0)
-  if(e.adjustment||e.review||e.claim||e.loan?.waived)return 0
+  if(e.cardAction==="refund"||e.cardAction==="adjustment"||e.adjustment||e.review||e.claim||e.loan?.waived)return 0
   if(!e.loan)return e.kind==='Transferencia'?0:e.cents
   if(e.loan.opening)return financed(e.loan.opening)?e.cents:0
   return e.loan.fee

@@ -311,3 +311,12 @@ Cada cobro del reparto referencia su propio préstamo y comparte `batch` con los
 Una sola entrada contabiliza el flujo bancario. El campo opcional `loan.shares` identifica al menos dos préstamos distintos, cada uno con `id`, `cents` y `fee`. La referencia principal coincide con el primer identificador. Los importes y los intereses suman los totales respectivos. Todos los orígenes pertenecen a la misma persona, tienen el mismo sentido y existen a la fecha del pago. Para consultar el avance de un préstamo se proyecta únicamente su parte con el identificador del movimiento único. La reversión elimina la operación completa.
 
 El objeto opcional `loan.bundle` en cada apertura contiene el identificador y nombre del grupo. El saldo consolidado se obtiene sumando pendientes. Separar elimina únicamente esta asociación. La consolidación conserva los plazos, el capital y los intereses originales. Los lotes de excedentes registrados con `batch` siguen siendo entradas independientes.
+
+
+## Alpha 16.3.3 · Tarjetas
+
+El formato del libro sigue en versión 4. En cada tarjeta, el indicador opcional `advances` habilita nuevos adelantos y `confirmed` relaciona fechas de corte ISO con importes en centavos. El dato confirmado se mantiene independiente del saldo y del mínimo.
+
+El campo opcional `entry.cardAction` admite `payment`, `billed`, `advance` y `deposit` en transferencias a tarjetas. En ingresos de tarjeta admite `cashback`, `refund` y `adjustment`. Las entradas antiguas sin campo se interpretan como pago o cashback según el tipo. Las partidas se reconstruyen en orden cronológico a partir del libro. El cálculo identifica compra, parte, número de cuota, corte, vencimiento, tramo aplicado y uso posterior del saldo a favor. No se duplican movimientos. Cambiar un movimiento anterior puede modificar el reparto posterior.
+
+La suma de cuotas pendientes menos el crédito a favor equivale al negativo del saldo contable. La deuda neta se limita a cero cuando hay saldo positivo. Los descuentos por terceros se calculan sobre los tramos efectivamente pagados y los pendientes del mes.

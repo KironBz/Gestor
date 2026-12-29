@@ -36,11 +36,13 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 16.3.2.2 Excedentes | Ampliar capital, trasladar abonos compatibles, consultar cambios y distribuir el excedente con movimientos por préstamo. | [Guía](../yess-v4/README.md) |
 | 16.3.2.3 Operación múltiple | Movimiento único con reparto automático o manual y consulta bidireccional. Consolidación reversible con antecedentes y plazos originales. | [Guía](../yess-v4/README.md) |
 
-## Decisiones para tarjetas en 16.3 · Pendiente de implementación
+## Tarjetas en 16.3.3 · Implementado
 
 Aplicar pagos a lo vencido primero, después al saldo facturado y luego anticipar el periodo abierto. Por ejemplo, un abono de $300 cubre $200 pendientes y anticipa $100 de los $350 en curso. Las cuotas futuras por $1,200 quedan intactas. El remanente después del periodo abierto queda a favor por defecto. Permitir adelantar cuotas solo si corresponde a la tarjeta y se solicita. Mostrar la propuesta editable antes de guardar.
 
 Distinguir pago, adelanto, depósito a favor, reembolso, cashback y ajuste. Conservar el movimiento de transferencia del pago sin duplicar gastos. Separar el corte calculado del confirmado y conservar diferencias. Registrar el desglose por periodo y compra.
+
+Consulta la [guía de pagos por periodo](../yess-v4/README.md) para ver las modalidades de aplicación y los límites del cálculo.
 
 ## Secuencia de entrega
 

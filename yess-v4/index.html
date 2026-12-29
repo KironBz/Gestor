@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 16.3.2.3 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 16.3.3 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -69,7 +69,7 @@
 <label>Línea de crédito · MXN<input id="creditLine" inputmode="decimal" placeholder="10000"></label>
 <div class="cardPair"><label>Día de corte<input id="cutDay" type="number" min="1" max="31" placeholder="1–31"></label><label>Día de pago<input id="payDay" type="number" min="1" max="31" placeholder="1–31"></label></div>
 <label>Estado<select id="cardState"><option>Activa</option><option>Bloqueada</option><option>Cancelada</option></select></label>
-<details id="cardExtras"><summary>Datos opcionales</summary>
+<label class="tick"><input type="checkbox" id="canAdvance"> Mi tarjeta permite adelantar mensualidades</label><details id="cardExtras"><summary>Datos opcionales</summary>
 <label>Institución<input id="issuer" maxlength="48"></label>
 <div class="cardPair"><label>Red<input id="network" maxlength="18" placeholder="Visa"></label><label>Últimos 4 dígitos<input id="digits" maxlength="4" inputmode="numeric"></label></div>
 <div class="cardPair"><label>Tasa anual · %<input id="rate" inputmode="decimal"></label><label>Anualidad · MXN<input id="annual" inputmode="decimal"></label></div>
@@ -120,6 +120,7 @@
 <label>Modalidad<select id="purchaseMode"><option>Contado</option><option>Meses sin intereses</option><option>Meses con intereses</option></select></label>
 <div class="cardPair"><label id="monthsLabel">Meses<input id="termMonths" type="number" min="2" max="120" value="3"></label><label id="costLabel">Total con intereses<input id="termTotal" inputmode="decimal" placeholder="MXN"></label></div>
 </div><p class="help" id="cardHint" hidden></p>
+<section id="cardAllocation" hidden><label>Aplicar como<select id="cardAction"></select></label><div id="cardPreview" aria-live="polite"></div></section>
 <div id="when"><div><button type="button" id="dateToday">Hoy</button><button type="button" id="dateYesterday">Ayer</button></div><label>Fecha<input type="date" id="date" required></label><label>Hora opcional<input type="time" id="entryTime"></label></div>
 <label class="tick" id="splitToggle" hidden><input type="checkbox" id="divide"> Dividir compra</label>
 <div id="splitArea" hidden><div id="divisions"></div><button id="addPart" type="button">+ Añadir parte</button><p id="difference" role="status"></p></div>

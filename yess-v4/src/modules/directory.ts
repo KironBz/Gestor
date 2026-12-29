@@ -86,7 +86,7 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
       if(b.subscriptions?.some(s=>s.account===a.id&&(!s.end||s.end>=today().slice(0,7))))throw Error('Cambia primero las suscripciones vigentes que usan esta tarjeta.')
       const linked=b.entries.some(e=>e.account===a.id||e.to===a.id)||b.checks?.some(c=>c.account===a.id)||
         b.templates?.some(t=>t.account===a.id||t.to===a.id)||b.subscriptions?.some(s=>s.account===a.id)||
-        b.items.some(x=>x.parent===a.id)||Object.keys(a.card!.minimums).length>0
+        b.items.some(x=>x.parent===a.id)||Object.keys(a.card!.minimums).length>0||Object.keys(a.card!.confirmed??{}).length>0
       if(linked){
         if(!confirm('«'+a.name+'» tiene registros vinculados. ¿Archivar la tarjeta y conservar su historial?'))return
         commit(archiveItem(b,a))

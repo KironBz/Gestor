@@ -5,7 +5,7 @@ import {dateLabel,readPref,savePref} from './format'
 import {$,input,pesos} from './ui'
 import './capture.css'
 
-const fields=['title','amount','account','to','category','date','entryTime','person','note','purchaseMode','termMonths','termTotal','forSomeone','repayMode','repayCount','repayDate','opWeight','divide','repeatEntry']
+const fields=['title','amount','account','to','category','date','entryTime','cardAction','person','note','purchaseMode','termMonths','termTotal','forSomeone','repayMode','repayCount','repayDate','opWeight','divide','repeatEntry']
 const value=(id:string)=>input(id).value
 const selected=(id:string)=>$<HTMLSelectElement>(id).selectedOptions[0]?.textContent||'Elegir'
 const signal=(id:string,event='input')=>$(id).dispatchEvent(new Event(event,{bubbles:true}))
@@ -38,7 +38,7 @@ export function mountCapture(kind:()=>Kind,open:(k:Kind)=>void,scope:()=>string,
         if(typeof v!=='string')continue
         if(el.type==='checkbox')el.checked=v==='1'
         else el.value=v
-        if(['account','person','purchaseMode','repayMode','forSomeone','divide'].includes(id))signal(id,'change')
+        if(['account','cardAction','person','purchaseMode','repayMode','forSomeone','divide'].includes(id))signal(id,'change')
         if(['amount','purchaseMode','date'].includes(id))signal(id)
       }
       if(input('divide').checked&&!$('splitArea').hidden){

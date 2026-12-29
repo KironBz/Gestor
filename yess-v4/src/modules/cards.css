@@ -16,3 +16,11 @@
 #cardFields summary{color:var(--blue)}
 #cards #cardSelect{max-width:68%}
 #purchase{margin-top:12px;padding:1px 12px 12px;background:color-mix(in srgb,var(--blue) 7%,transparent);border-radius:14px}
+#cardAllocation{margin:12px 0;padding:12px;background:color-mix(in srgb,var(--blue) 7%,transparent);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+#cardAction{min-width:0;width:100%}
+.cardPart{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.cardPart small{color:var(--blue);font-size:13px}
+#cardPreview .loanLine{font-size:14px;margin:9px 0;flex-wrap:wrap}
+.closePeriod,#cardPayments details{padding:10px 0;border-top:1px solid var(--line)}
+.closePeriod button{color:var(--blue)}
+#editor.guided:not([data-step="4"]) #cardAllocation{display:none}

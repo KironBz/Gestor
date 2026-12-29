@@ -40,6 +40,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  cardAction?:import('./cards').CardAction
   adjustment?:import('./adjustments').Adjustment
   batch?:string
   batchName?:string
@@ -235,6 +236,8 @@ export function update(book:Book, id:string, entry?:Entry) {
   if (entry && [entry.account,entry.to,entry.person,entry.kind!=='Transferencia'?entry.category:undefined].some(id=>id && !enabled(book,find(book,id))))throw Error('Reactiva el registro archivado para editar.')
   if (entry && entry.id!==id) throw Error('Identidad incorrecta.')
   if(entry){
+    if(entry.cardAction==='advance'&&entry.to&&!find(book,entry.to).card?.advances&&
+      !book.entries.some(x=>x.id===entry.id&&x.to===entry.to&&x.cardAction==='advance'))throw Error('Esta tarjeta no tiene habilitados los adelantos.')
     const c=find(book,entry.account).card
     if(c&&entry.kind==='Gasto'&&c.status!=='Activa')throw Error('Activa la tarjeta para registrar compras.')
     if((c||entry.to&&find(book,entry.to).card)&&entry.date>today())throw Error('La operación de tarjeta no puede ser futura.')

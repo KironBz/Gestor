@@ -42,7 +42,7 @@ export function mathAudit(b:Book,m:string){
     if(month(e.date)===m){
       if(wallets.has(e.account)){
         flow+=delta
-        if(e.to&&creditIds.has(e.to)||e.loan&&!e.loan.opening&&!e.loan.increase&&e.kind==='Gasto')paid+=amount
+        if(e.to&&creditIds.has(e.to)&&e.cardAction!=='deposit'||e.loan&&!e.loan.opening&&!e.loan.increase&&e.kind==='Gasto')paid+=amount
         if(e.renewal)regular+=amount
       }
       if(e.to&&wallets.has(e.to))flow+=amount

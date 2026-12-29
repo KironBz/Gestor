@@ -1,8 +1,10 @@
+import {statement} from '../core/cards'
+import {actionName,breakdown} from './cardPeriods'
 import {validate} from '../core/ledger'
 import {confirmCustody} from '../components/custody'
 import {$,input,pesos} from '../components/ui'
 import {dateLabel} from '../components/format'
-import {find,path,enabled,own,update,type Book,type Entry} from '../core/ledger'
+import {today,find,path,enabled,own,update,type Book,type Entry} from '../core/ledger'
 
 export function mountMovementSheet(get:()=>Book,commit:(b:Book)=>void,edit:(e:Entry)=>void,duplicate:(e:Entry)=>void,message:(s:string)=>void){
   document.body.insertAdjacentHTML('beforeend',`<dialog id="moveSheet" aria-labelledby="sheetHeading">
@@ -29,7 +31,7 @@ export function mountMovementSheet(get:()=>Book,commit:(b:Book)=>void,edit:(e:En
     input('sheetAmount').disabled=!editable
     $('sheetEdit').textContent=linked?'Abrir operación':'Editar'
     $('sheetDelete').hidden=linked
-    $('sheetCopy').hidden=!editable
+    $('sheetCopy').hidden=!editable||e.cardAction==='advance'&&!find(b,e.to!).card?.advances
     $('sheetTemplate').hidden=!canTemplate
     function change(id?:string){
       sheet.close()
@@ -62,6 +64,12 @@ export function mountMovementSheet(get:()=>Book,commit:(b:Book)=>void,edit:(e:En
     if(e.to)field('Destino',name(e.to),'pick-to')
     else if(!e.loan&&!e.parts)field('Categoría',name(e.category),'pick-category')
     if(!e.to&&(e.person||editable&&!account?.owner))field('Persona',e.person?name(e.person):'','person')
+    const bank=e.to?find(b,e.to):account
+    if(bank?.card&&e.kind!=='Gasto'){
+      field('Aplicación',actionName(e))
+      const record=statement(b,bank,today()).history.get(e.id)
+      if(record)for(const x of breakdown(b,record))field(x.label,x.value)
+    }
     if(e.terms)field('Financiamiento',e.terms.count+' meses · '+pesos(e.cents+e.terms.fee),'purchaseMode')
     if(e.note||editable)field('Notas',e.note,'note')
     if(e.tagIds?.length||editable)field('Etiquetas',e.tagIds?.map(id=>b.tags?.find(t=>t.id===id)?.name).join(' · ')??'','entryTags')

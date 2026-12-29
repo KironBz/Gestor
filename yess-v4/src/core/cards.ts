@@ -12,6 +12,8 @@ export interface Card {
   rate?:number
   annual?:number
   status:'Activa'|'Bloqueada'|'Cancelada'
+  advances?:boolean
+  confirmed?:Record<string,number>
   minimums:Record<string,number>
 }
 export interface Terms { count:number, fee:number, from:string }
@@ -48,36 +50,76 @@ export function installments(c:Card,id:string,from:string,total:number,count:num
     return {id,cut,due:dueDate(c,cut),amount,left:amount,index:i+1,count}
   })
 }
+export type CardAction='payment'|'billed'|'advance'|'deposit'|'refund'|'cashback'|'adjustment'
+export type Allocation={slice:Slice,cents:number,offset:number,phase:'Vencido'|'Facturado'|'En curso'|'Adelanto'|'Saldo a favor'}
+export type CardRecord={entry:Entry,parts:Allocation[],surplus:number,applied:Allocation[]}
 export function statement(b:Book,a:Item,date:string){
   const c=a.card!,cut=lastCut(c,date),next=onDay(cut,c.cut,1)
   const events=b.entries.filter(e=>(e.account===a.id||e.to===a.id)&&e.date<=date).reverse()
+  events.sort((x,y)=>x.date.localeCompare(y.date)||Number(y.kind==='Gasto')-Number(x.kind==='Gasto'))
   const slices:Slice[]=[]
+  const history=new Map<string,CardRecord>()
+  const pending:{from:string,left:number,record?:CardRecord}[]=[]
   let credits=Math.max(0,a.initial!),after=0,paid=0
+  if(credits)pending.push({from:c.since,left:credits})
   if(a.initial!<0&&c.since<=date)slices.push(...installments(c,'',c.since,-a.initial!,1))
-  events.sort((x,y)=>x.date.localeCompare(y.date))
+  let dirty=false
+  function sort(){if(dirty){slices.sort((x,y)=>x.cut.localeCompare(y.cut));dirty=false}}
+  // Un saldo a favor se cruza al facturar, sin liquidar por anticipado todo el plan.
+  function carry(until:string){
+    if(!credits)return
+    sort()
+    for(const x of slices){
+      if(x.cut>until||!credits)break
+      while(x.left&&pending.length){
+        const item=pending[0]!
+        if(item.from>until)return
+        const used=Math.min(x.left,item.left)
+        item.record?.applied.push({slice:x,cents:used,offset:x.amount-x.left,phase:'Saldo a favor'})
+        x.left-=used;credits-=used;item.left-=used
+        if(!item.left)pending.shift()
+      }
+    }
+  }
   for(const e of events){
     if(e.kind==='Gasto'){
       const terms=e.terms&&e.terms.from<=date?e.terms:undefined
       slices.push(...dividePlan({...e,terms},installments(c,e.id,terms?.from||e.date,e.cents+(terms?.fee||0),terms?.count||1)))
+      dirty=true
       if(e.date>cut)after+=e.cents
-    }else{
-      credits+=e.cents
-      if(e.to&&e.date>cut)paid+=e.cents
+      continue
     }
+    sort()
+    const closed=lastCut(c,e.date),open=closed===e.date?closed:onDay(closed,c.cut,1)
+    carry(closed)
+    const mode=e.cardAction??(e.to?'payment':'cashback'),parts:Allocation[]=[]
+    let left=e.cents
+    for(const x of slices){
+      if(!left||mode==='deposit')break
+      if(!x.left||x.cut>(mode==='billed'?closed:mode==='advance'?'9999-12-31':open))continue
+      const cents=Math.min(x.left,left)
+      const phase=x.due<e.date?'Vencido':x.cut<=closed?'Facturado':x.cut<=open?'En curso':'Adelanto'
+      parts.push({slice:x,cents,offset:x.amount-x.left,phase})
+      if(e.to&&e.date>cut&&x.cut<=cut)paid+=cents
+      x.left-=cents;left-=cents
+    }
+    credits+=left
+    const record={entry:e,parts,surplus:left,applied:[]}
+    if(left)pending.push({from:onDay(closed,c.cut,1),left,record})
+    history.set(e.id,record)
   }
-  slices.sort((x,y)=>x.due.localeCompare(y.due))
-  let debt=0,billed=0,overdue=0
-  for(const s of slices){
-    const used=Math.min(s.amount,credits)
-    s.left-=used
-    credits-=used
-    debt+=s.left
-    if(s.cut<=cut)billed+=s.left
-    if(s.due<date)overdue+=s.left
+  sort()
+  carry(cut)
+  let debt=0,billed=0,overdue=0,current=0
+  for(const x of slices){
+    debt+=x.left
+    if(x.cut<=cut)billed+=x.left
+    if(x.due<date)overdue+=x.left
+    if(x.cut===next)current+=x.left
   }
-  const min=c.minimums[cut]
-  return {slices,cut,next,due:dueDate(c,cut),debt,billed,after,credits,overdue,
-    available:Math.max(0,c.limit-debt),minimum:min===undefined?undefined:Math.min(billed,Math.max(0,min-paid))}
+  const min=c.minimums[cut],net=Math.max(0,debt-credits)
+  return {slices,cut,next,due:dueDate(c,cut),debt,net,billed,after,credits,overdue,current,future:debt-billed-current,history,
+    available:Math.max(0,c.limit-net),minimum:min===undefined?undefined:Math.min(billed,Math.max(0,min-paid))}
 }
 // Una cuota bancaria pesa menos solo en la parte que la persona aún debe.
 // Los cobros cubren el inicio del plan y las condonaciones el final.
@@ -109,28 +151,27 @@ export function reduction(range:ReturnType<typeof exposure>[number],from:number,
   const eligible=Math.max(0,Math.min(to,range.end)-Math.max(from,range.start))
   return eligible-Math.round(eligible*range.weight/100)
 }
-function monthlyReduction(b:Book,a:Item,slices:Slice[],m:string){
+function monthlyReduction(b:Book,a:Item,state:ReturnType<typeof statement>,m:string){
+  const {slices,history}=state
   if(!slices.length||!b.entries.some(e=>e.account===a.id&&(e.claim||e.parts)))return 0
   const ranges=exposure(b,slices,onDay(m,31))
-  // Reconstruye el orden de aplicación de los créditos igual que statement.
-  const payments=b.entries.filter(e=>(e.to===a.id||e.account===a.id&&e.kind==='Ingreso')&&month(e.date)<=m)
-    .reverse().sort((x,y)=>x.date.localeCompare(y.date))
-  let cursor=Math.max(0,a.initial!),discount=0,base=0
-  const spans=payments.map(e=>{
-    const from=cursor
-    cursor+=e.cents
-    return {from,to:cursor,include:!!e.to&&month(e.date)===m}
-  }).filter(x=>x.include)
+  const spans=new Map<Slice,Allocation[]>()
+  for(const {entry,parts} of history.values())if(entry.to&&month(entry.date)===m){
+    for(const part of parts){
+      const group=spans.get(part.slice)??[]
+      group.push(part);spans.set(part.slice,group)
+    }
+  }
+  let discount=0
   slices.forEach((s,i)=>{
     const r=ranges[i]!
     let eligible=0
     function add(lo:number,hi:number){
       eligible+=Math.max(0,Math.min(hi,r.end)-Math.max(lo,r.start))
     }
-    for(const span of spans)add(span.from-base,span.to-base)
+    for(const part of spans.get(s)??[])add(part.offset,part.offset+part.cents)
     if(month(s.due)===m)add(s.amount-s.left,s.amount)
     discount+=eligible-Math.round(eligible*r.weight/100)
-    base+=s.amount
   })
   return discount
 }
@@ -138,11 +179,11 @@ export function cardMonth(b:Book,m:string){
   let paid=0,due=0,debt=0,fees=0,discount=0
   for(const a of cards(b)){
     const s=statement(b,a,onDay(m,31))
-    debt+=s.debt
-    discount+=monthlyReduction(b,a,s.slices,m)
+    debt+=s.net
+    discount+=monthlyReduction(b,a,s,m)
     for(const x of s.slices)if(month(x.due)===m)due+=x.left
     for(const e of b.entries){
-      if(e.to===a.id&&month(e.date)===m)paid+=e.cents
+      if(e.to===a.id&&e.cardAction!=='deposit'&&month(e.date)===m)paid+=e.cents
       if(!e.claim&&e.account===a.id&&e.terms&&month(e.terms.from)===m)fees+=myFee(e)
     }
   }
@@ -161,6 +202,8 @@ export function validateCards(b:Book){
     const c=a.card!
     assert(a.type==='account'&&a.nature==='Crédito'&&!a.owner,'Revisa la cuenta de crédito.')
     assert(['Activa','Bloqueada','Cancelada'].includes(c.status)&&c.minimums&&Object.values(c.minimums).every(valid),'Revisa el estado y el pago mínimo.')
+    assert(c.advances===undefined||typeof c.advances==='boolean','Revisa la autorización de adelantos.')
+    if(c.confirmed!==undefined)assert(c.confirmed&&typeof c.confirmed==='object'&&!Array.isArray(c.confirmed)&&Object.entries(c.confirmed).every(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&onDay(d,Number(d.slice(-2)))===d&&valid(v)),'Revisa el corte confirmado.')
     assert(valid(c.limit)&&c.limit>0,'Ingresa una línea de crédito positiva.')
     assert([c.cut,c.pay].every(n=>Number.isInteger(n)&&n>=1&&n<=31),'Corte y pago deben estar entre 1 y 31.')
     assert(!c.digits||/^\d{4}$/.test(c.digits),'Usa solo los últimos cuatro dígitos.')
@@ -170,8 +213,11 @@ export function validateCards(b:Book){
       if(e.account===a.id)assert(!e.to&&!e.loan,'Usa una cuenta propia para pagar.')
     }
     const s=statement(b,a,'9998-12-31')
-    assert(s.debt<=c.limit,'La operación supera la línea de crédito.')
-    assert(!s.debt||c.status!=='Cancelada','Liquida la tarjeta antes de cancelarla.')
+    assert(s.net<=c.limit,'La operación supera la línea de crédito.')
+    assert(!s.net||c.status!=='Cancelada','Liquida la tarjeta antes de cancelarla.')
+  }
+  for(const e of b.entries)if(e.cardAction!==undefined){
+    assert(related(b,e)&&(e.to&&e.kind==='Transferencia'?['payment','billed','advance','deposit']:e.kind==='Ingreso'?['cashback','refund','adjustment']:[]).includes(e.cardAction),'Tipo de abono incompatible.')
   }
   for(const e of b.entries)if(e.terms){
     const t=e.terms

@@ -194,6 +194,8 @@
                   "Cancelada"
                 ]
               },
+              "advances":{"type":"boolean"},
+              "confirmed":{"type":"object","additionalProperties":{"type":"integer","minimum":0}},
               "minimums": {
                 "type": "object",
                 "additionalProperties": {
@@ -291,6 +293,7 @@
           "note": {
             "type": "string"
           },
+          "cardAction":{"type":"string","enum":["payment","billed","advance","deposit","refund","cashback","adjustment"]},
           "terms": {
             "type": "object",
             "properties": {

@@ -1,4 +1,19 @@
-# YESS 4.0 · Alpha 16.3.2.3
+# YESS 4.0 · Alpha 16.3.3
+
+## Alpha 16.3.3 · Pagos de tarjeta por periodo
+
+Exporta un JSON antes de actualizar. Usa esta versión en ambos dispositivos. Las transferencias históricas a la tarjeta se interpretan como pagos normales y los ingresos anteriores como cashback. Al reconstruir el historial puede cambiar el reparto por periodos si antes se adelantaban cuotas automáticamente. Se conserva el saldo contable. Revisa las operaciones anteriores que deban clasificarse de otro modo.
+
+En **Deudas → Tarjetas → Pagar**, indica la cuenta de origen, el importe y la fecha real. En **Aplicar como** puedes revisar las compras y los periodos afectados antes de guardar. En **Pagos y abonos** y en la ficha de Movimientos puedes consultar el reparto después.
+
+- **Pago de tarjeta** cubre lo vencido, lo facturado vigente y el periodo abierto en ese orden. Un pago de $300 con $200 vencidos y $350 en curso deja $250 en curso. Los $1,200 de cuotas posteriores permanecen intactos.
+- **Solo lo facturado** conserva el resto a favor. **Depósito a favor** reserva la transferencia completa hasta el próximo corte. El depósito reduce el efectivo y la deuda neta, pero se excluye del total de pagos del mes.
+- **Adelantar mensualidades** requiere marcar la opción al editar la tarjeta. El importe debe alcanzar una cuota futura, aunque sea parcialmente. YESS sigue el orden cronológico. No se recalculan comisiones ni intereses.
+- **Otros abonos** distingue cashback, reembolso y ajuste a favor. Solo el cashback figura como ingreso estadístico. Un reembolso conserva el gasto original y reduce el saldo de la tarjeta.
+
+Las compras del día de corte entran en ese cierre. Si compra y pago comparten día, YESS procesa primero las compras. Los abonos del mismo día siguen el orden de registro. El saldo a favor se aplica en cortes posteriores. El reparto se recalcula al cambiar fechas, operaciones o plazos.
+
+En **Confirmar y comparar cortes** guarda el importe que figura en el estado de cuenta. La diferencia con el cálculo queda visible. Es una referencia y no genera un ajuste automático. El mínimo se registra aparte. Comprueba la estimación con tu institución, especialmente si procesa los adelantos de otra forma.
 
 ## Alpha 16.3.2.3 · Un movimiento para varios préstamos
 
@@ -365,7 +380,7 @@ En un gasto nuevo pulsa Dividir compra. Añade dos o más conceptos con importe,
 2. En Comprar elige la categoría, registra $6,000 y selecciona Meses sin intereses con 12 meses. La deuda aumenta $6,000. Disponible en efectivo conserva su valor y el crédito disponible baja a $4,000. Abre Mensualidades futuras para ver el detalle por compra.
 3. Prueba Pagar con $100 desde Efectivo. La deuda baja a $5,900 y se liberan $100 de línea. Los pagos también pueden registrarse como transferencias hacia la tarjeta.
 4. Para diferir una compra de contado sin abonos, abre el movimiento en la tarjeta y cambia la modalidad. Introduce el total pactado si incluye intereses. El nuevo plan inicia en la fecha de la conversión.
-5. Registra el mínimo del corte conforme al estado de cuenta. Usa Cashback cuando el abono ya esté acreditado. Comprueba las cifras en el desglose mensual de Préstamos y deudas.
+5. Registra el mínimo del corte conforme al estado de cuenta. Usa Otros abonos → Cashback cuando el abono ya esté acreditado. Comprueba las cifras en el desglose mensual de Préstamos y deudas.
 6. Para editar la tarjeta, usa Cuentas. Cambiar los días de corte o pago recalcula todo el calendario de la tarjeta, incluso meses anteriores.
 
 La versión trabaja con movimientos registrados localmente. El cálculo del pago para no generar intereses es una estimación. No modela excepciones del emisor, ajustes de días inhábiles ni intereses automáticos. Se admiten compras divididas desde Alpha 5.2. [Reglas de tarjetas](../docs/DATA_MODEL.md#alpha-50).
@@ -390,7 +405,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.3.2.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.3.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

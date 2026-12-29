@@ -46,7 +46,7 @@ export function calendar(b:Book,from:string,to:string,asOf:string,backlog=false)
     for(let m=backlog||start>month(from)?start:month(from);m<=last;m=moveMonth(m,1)){
       for(const {date,period} of periods(s,m))
       if(date&&!s.skips.includes(period)&&!registered.has(JSON.stringify([s.id,period])))
-        push({source:'service',id:s.id,title:s.name,date,cents:suggested(b,s,date),kind:income(s)?'collect':'renew',info:path(b,find(b,s.account))})
+        push({source:'service',id:s.id,title:s.name,date,cents:suggested(b,s,date),kind:income(s)?'collect':'renew',info:s.sharing?.mode==='owed'?'Deuda con '+find(b,s.sharing.people[0]!.person).name:path(b,find(b,s.account))})
       if(m===last)break
     }
   }

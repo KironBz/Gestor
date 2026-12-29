@@ -1,3 +1,4 @@
+import {openServicePlan} from './servicePlan'
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,today,type Book} from '../core/ledger'
 import {month,moveMonth} from '../core/subscriptions'
@@ -69,6 +70,11 @@ export function mountRounds(get:()=>Book,commit:(b:Book)=>void,form:Form){
     const inherited=c&&!b.cycles?.some(x=>x.month===m)
     host.innerHTML='<div class="loanLine"><button id="prevCycle" aria-label="Mes anterior">‹</button><strong>'+label(m)+'</strong><button id="nextCycle" aria-label="Mes siguiente">›</button></div>'
     for(const [id,step] of [['prevCycle',-1],['nextCycle',1]] as const)$(id).onclick=()=>{m=moveMonth(m,step);index=0;draw()}
+    const suggest=document.createElement("button")
+    suggest.textContent="Preparar reparto de suscripciones ›"
+    suggest.id="roundPlanOpen"
+    suggest.onclick=()=>openServicePlan(b,commit,m)
+    host.append(suggest)
     const content=document.createElement('div')
     host.append(content)
     if(!goals||!c){

@@ -71,14 +71,14 @@ export function mountRenewals(get:()=>Book,apply:(b:Book)=>boolean,show:(m:strin
       const note=v.exceptions?.find(x=>x.period===period)
       const state=e?'Registrado · '+fmt(e.date)+(e.date===due?'':e.date<due?' · Anticipado':' · Atrasado'):
         omitted?(note?.reason||'Omitido')+(note?.note?' · '+note.note:''):due<now?'Atrasado':due===now?'Hoy':'Próximo'
-      el.innerHTML='<strong>'+fmt(due)+' · '+safe(v.name)+'</strong><em>'+safe(state)+'</em><em>'+safe(path(b,account))+'</em>'
+      el.innerHTML='<strong>'+fmt(due)+' · '+safe(v.name)+'</strong><em>'+safe(state)+'</em><em>'+safe(v.sharing?.mode==='owed'?'Deuda con '+find(b,v.sharing.people[0]!.person).name:path(b,account))+'</em>'
       if(e||omitted){
         if(e){
           const amountLabel=document.createElement('strong')
           amountLabel.textContent=(income(v)?'+':'−')+pesos(e.cents)
           amountLabel.style.color=income(v)?'var(--good)':'var(--expense)'
           el.append(amountLabel)
-          if(account.card){
+          if(account.card&&v.sharing?.mode!=='owed'){
             const term=installments(account.card,e.id,e.date,e.cents,1)[0]!
             const line=document.createElement('em')
             line.textContent='Corte '+fmt(term.cut)+' · Pago '+fmt(term.due)

@@ -108,6 +108,7 @@ export function merge(b:Book,source:string[],target:string,name?:string){
     if(changed)movements++
   }
   for(const s of next.subscriptions??[]){
+    if(dest.type==='person')for(const x of s.sharing?.people||[])if(ids.has(x.person))x.person=target
     const id=s[dest.type]
     if(id&&ids.has(id)){s[dest.type]=target;services++}
   }

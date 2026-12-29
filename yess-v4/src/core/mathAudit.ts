@@ -43,7 +43,7 @@ export function mathAudit(b:Book,m:string){
       if(wallets.has(e.account)){
         flow+=delta
         if(e.to&&creditIds.has(e.to)&&e.cardAction!=='deposit'||e.loan&&!e.loan.opening&&!e.loan.increase&&e.kind==='Gasto')paid+=amount
-        if(e.renewal&&e.kind==="Gasto")regular+=amount
+        if(e.renewal&&e.kind==="Gasto")regular+=e.parts?e.parts.reduce((n,p)=>n+(p.person?0n:BigInt(p.cents)),0n):amount
       }
       if(e.to&&wallets.has(e.to))flow+=amount
     }
@@ -86,7 +86,13 @@ export function mathAudit(b:Book,m:string){
   const services=new Map(b.subscriptions?.map(s=>[s.id,s]))
   for(const r of calendar(b,moveMonth(m,-2)+'-01',close,close)){
     if(r.kind==='pay'&&month(r.date)===m)pending+=BigInt(r.cents)
-    if(r.kind==='renew'&&plannedMonth(b,services.get(r.id)!,r.date)===m)regular+=BigInt(r.cents)
+    if(r.kind==='renew'&&plannedMonth(b,services.get(r.id)!,r.date)===m){
+      const s=services.get(r.id)!
+      const cfg=s.sharing
+      const other=cfg&&!creditIds.has(s.account)&&(cfg.mode==='fixed'||cfg.mode==='percent')
+        ?cfg.people.reduce((n,x)=>n+(cfg.mode==='fixed'?BigInt(x.value):(BigInt(x.value)*BigInt(r.cents)+5000n)/10000n),0n):0n
+      regular+=BigInt(r.cents)-other
+    }
   }
   for(const r of b.policy?.rules??[])if(r.start<=m&&(!r.end||m<=r.end))regular+=BigInt(r.cents)
   check('obligations',exact(period.paid,paid)&&exact(period.due,pending)&&exact(period.recurring,regular))

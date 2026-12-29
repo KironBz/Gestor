@@ -700,6 +700,42 @@
               "properties":{"period":{"type":"string"},"reason":{"type":"string"},"note":{"type":"string"}}
             }
           },
+          "sharing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "basis",
+              "people"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string"
+              },
+              "basis": {
+                "type": "string"
+              },
+              "people": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "person",
+                    "value"
+                  ],
+                  "properties": {
+                    "person": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "id": {
             "type": "string"
           },
@@ -877,6 +913,64 @@
           "rounds"
         ],
         "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "destination",
+                "all",
+                "ids",
+                "unit",
+                "reserves"
+              ],
+              "properties": {
+                "destination": {
+                  "type": "string"
+                },
+                "all": {
+                  "type": "boolean"
+                },
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "unit": {
+                  "type": "integer"
+                },
+                "reserves": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "series",
+                      "date",
+                      "pocket",
+                      "cents"
+                    ],
+                    "properties": {
+                      "series": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "pocket": {
+                        "type": "string"
+                      },
+                      "cents": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "month": {
             "type": "string"
           },

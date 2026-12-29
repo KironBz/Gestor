@@ -144,6 +144,10 @@ export function mountLoanPad(prefix:string){
   dialog.addEventListener('focusin',ev=>{
     const el=ev.target
     if(el instanceof Node&&tray.contains(el))return
+    if(prefix==='service'&&el instanceof HTMLElement&&el.matches('summary,select,button')&&!tray.hidden){
+      el.addEventListener('click',hide,{once:true})
+      return
+    }
     // El cambio de altura antes del clic puede desplazar la casilla bajo el dedo.
     if((prefix==='saving'||prefix==='sim')&&el instanceof HTMLInputElement&&el.type==='checkbox'&&!tray.hidden){
       el.addEventListener('click',hide,{once:true})

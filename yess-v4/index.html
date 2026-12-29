@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.3 · 16.4.2 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.4 · 16.4.3 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -222,6 +222,16 @@
 <div role="alert" id="budgetError"></div>
 <div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="saveBudget">Guardar</button></div>
 </form></dialog>
+<dialog id="svcPlan" aria-labelledby="planTitle">
+<div class="top"><h3 id="planTitle">Preparar reparto</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<label>Destino de la plantilla<select id="planDestination"></select></label>
+<label>Redondear hacia arriba por ronda<select id="planUnit"><option value="1">Exacto al centavo</option><option value="100">A $1</option><option value="500">A $5</option><option value="1000">A $10</option></select></label>
+<label class="planChoice"><input id="planAll" type="checkbox">Todas las suscripciones</label>
+<div id="planPick"></div><p class="help">Para cada anualidad indica únicamente su parte del apartado. Si usas ese dinero, actualiza el importe. El reparto no mueve dinero ni cambia rondas iniciadas.</p>
+<button id="planForget">Desvincular y conservar importes</button>
+</div><div id="planPreview" aria-live="polite"></div><div id="planError" role="alert"></div>
+<div class="actions"><button data-close>Volver</button><button id="planSave" class="primary">Aplicar al reparto</button></div></dialog>
 <dialog id="renewHistory" aria-labelledby="renewTitle">
 <div class="top"><h3 id="renewTitle">Historial</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><p id="renewCaption" class="help"></p><label id="renewDateBox">Fecha real del pago conjunto<input id="renewDate" type="date"></label>
@@ -236,7 +246,7 @@
 <dialog id="services" aria-labelledby="servicesHeading">
 <div class="top"><h3 id="servicesHeading">Suscripciones</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div class="loanLine"><button id="servicePrev" aria-label="Mes anterior">‹</button><input type="month" id="serviceMonth" aria-label="Mes de renovaciones"><button id="serviceNext" aria-label="Mes siguiente">›</button></div>
-<div id="serviceSummary"></div><button class="primary" id="serviceNew">+ Servicio</button>
+<div id="serviceSummary"></div><button id="svcPlanOpen">Preparar reparto ›</button><button class="primary" id="serviceNew">+ Servicio</button>
 <div role="alert" id="serviceNotice"></div><div id="serviceList"></div></div></dialog>
 <dialog id="serviceDialog" aria-labelledby="serviceHeading"><form id="serviceForm" novalidate>
 <div class="top"><h3 id="serviceHeading"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>

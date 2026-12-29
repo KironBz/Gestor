@@ -1,5 +1,14 @@
-# YESS 4.0 · Beta 1.3 · Desarrollo
+# YESS 4.0 · Beta 1.4 · Desarrollo
 
+## Beta 1.4 · 16.4.3 · Suscripciones y reparto
+
+Abre **Preparar reparto** desde Suscripciones o desde Sobres → Reparto. Se propone el próximo mes o el mes futuro seleccionado. Elige un destino de la plantilla, todas las suscripciones o una selección y el redondeo hacia arriba. Revisa los importes antes de aplicar. YESS suma los conceptos antes de dividir entre cuatro y redondear. El importe exacto se redondea hacia arriba al centavo para evitar faltantes.
+
+- Las propuestas solo se ven al abrir el panel. Aplicar actualiza las cuatro rondas futuras del destino. Los meses con avances están protegidos. Desvincular conserva los importes. No se generan transferencias. Para usar varios grupos, prepara primero los destinos en la plantilla y evita repetir servicios.
+- Para una anualidad se busca la siguiente renovación pendiente. Se descuenta solo lo asignado a ese servicio y fecha en el apartado elegido. Se divide el faltante entre los meses desde el reparto hasta el cobro, excluyendo el mes del cargo y con un mínimo de uno. Se propone una reserva por servicio, en un apartado. Si el saldo cambia, revisa la asignación al preparar el mes siguiente. La suma de las asignaciones para un apartado no puede superar su saldo al aplicar la propuesta.
+- **Compartir suscripción** admite importes ajenos fijos o porcentajes. El resto te corresponde. La renovación registra una compra dividida con cuentas por cobrar. Puedes reunir el pago completo, solo tu parte o tu parte más la proporción ponderada. Esta elección cambia el reparto. Para el límite personal, una compra con tarjeta conserva el peso bancario de cada persona. Un pago dividido de contado cuenta por tu parte.
+- Si otra persona cubre el servicio, elige **Pagan por mí · crear deuda** para registrar tu parte sin movimiento de efectivo. Se registra una cuota por ese importe con la fecha indicada. El gasto directo se usa cuando entregas el dinero al registrar.
+- Las reglas opcionales viven en `subscriptions[].sharing` y `cycles[].links`. Los importes están en centavos y los porcentajes en centésimas de punto porcentual. Usa una copia independiente para probar. Las versiones anteriores pueden rechazar un libro con estos campos.
 ## Beta 1.3 · 16.4.2 · Renovaciones e historial
 
 En **Más → Suscripciones** abre **Historial y pendientes**. La lista reúne las versiones de un servicio, ordena los pendientes por fecha y distingue la renovación prevista del pago real. Los pagos de tarjeta muestran corte y vencimiento según la fecha de compra. Un pago anticipado o atrasado conserva la próxima fecha de renovación.
@@ -25,7 +34,6 @@ En **Más → Suscripciones** elige un mes y pulsa **Editar**. También puedes e
 
 ### Decisiones pendientes de implementación
 
-- **16.4.3** conectará los repartos y compromisos compartidos. Las sugerencias se ofrecerán inicialmente para el mes siguiente y respetarán las rondas en curso.
 - **16.4.4** añadirá los avisos de promoción y cancelación, las vistas, las iniciales y el catálogo de logotipos. El historial diferenciará importes registrados y estimados. No se requiere reconstruir los movimientos anteriores a diciembre.
 
 ## Despliegue y uso diario
@@ -456,7 +464,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.3-16.4.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.4-16.4.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

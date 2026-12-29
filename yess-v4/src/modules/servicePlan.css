@@ -1,0 +1,16 @@
+#svcPlan{width:min(490px,96vw);overflow-wrap:anywhere}
+#svcPlan .fields{min-height:0;overflow-y:auto}
+#svcPlan :is(label,select,input),#svcShare :is(label,select,input){max-width:100%;min-width:0}
+#svcPlan .planChoice{display:flex;align-items:center;gap:10px;min-height:44px}
+#svcPlan input[type=checkbox]{width:20px;height:20px;margin:0}
+#svcPlanOpen,#roundPlanOpen{color:var(--blue);width:100%;margin-bottom:8px}
+#planPreview,.planReserve,#svcShare{background:var(--soft);border:1px solid var(--line);padding:12px;border-radius:14px}
+#planPreview{margin:0 14px;overflow-y:auto;max-height:22dvh;flex:none}
+#planPreview em{display:block;margin-top:6px}
+#planError{color:var(--expense);padding:0 14px}
+#svcShare summary{cursor:pointer;color:var(--blue)}
+#svcShare label,.planReserve label{display:block;margin-top:9px}
+.shareRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.65fr) auto;gap:5px;align-items:center;margin:8px 0}
+.shareRow.singlePayer{display:block}
+#planPick .planChoice:has(input:disabled) input{display:none}
+#planPick .planChoice:has(input:disabled)::before{content:"✓";width:20px;text-align:center;color:var(--blue)}

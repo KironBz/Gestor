@@ -1,3 +1,6 @@
+import {removeSplit} from '../core/split'
+import {configureShares,shareLabel} from './serviceShares'
+import {openServicePlan} from './servicePlan'
 import {mountRenewals} from './renewals'
 import {manualReview,pending as unresolved,timeline} from '../core/renewals'
 import {actions} from '../core/subscriptions'
@@ -79,6 +82,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
   $('servicePrev').onclick=()=>show(moveMonth(period(),-1))
   $('serviceNext').onclick=()=>show(moveMonth(period(),1))
   input('serviceMonth').onchange=()=>show(period())
+  $('svcPlanOpen').onclick=()=>openServicePlan(get(),commit,period())
   $('serviceNew').onclick=()=>form()
   function apply(next:Book){
     const p=policy(next)
@@ -139,7 +143,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
     const latest=new Map(services.filter(x=>!x.until).map(x=>[chain(x),x]))
     for(const {s,period:key,date} of rows){
       const e=receipt(b,s,key),skip=s.skips.includes(key)
-      const who=e?e.person:s.person,a=find(b,e?.account||s.account),c=find(b,e?.category||s.category)
+      const who=s.sharing?undefined:e?e.person:s.person,a=find(b,e?.account||s.account),c=find(b,e&&!e.loan?e.category:s.category)
       const next=nextDue(s,m+'-01')
       const state=status(s,today())
       const exception=s.exceptions?.find(x=>x.period===key)
@@ -148,12 +152,18 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       const action=box('<div class="loanLine"><strong>'+safe((s.emoji||c.emoji)+' '+s.name)+'</strong><strong class="'+(income(s)?'income':'')+'">'+(income(s)?'+':'')+pesos(n)+'</strong></div>'+
         '<div class="serviceState">'+label+' · '+cadence(s)+'</div><em>'+state+(s.cancel&&!s.until&&s.state==='Pendiente de cancelar'?' · Cancelar el '+fmt(s.cancel):'')+
         (s.trial&&state==='En prueba'?' hasta '+fmt(s.trial):'')+' · '+safe(s.type||'Suscripción')+'</em>'+
-        '<em>'+safe(path(b,c)+' · '+path(b,a)+(who?' · '+find(b,who).name:''))+'</em>'+
+        '<em>'+safe(path(b,c)+(s.sharing?.mode==='owed'?'':' · '+path(b,a))+(who?' · '+find(b,who).name:''))+'</em>'+
+        (s.every===12&&!s.days?'<em>Equivalente mensual · '+pesos(Math.round(n/12))+'</em>':'')+
         (s.benefits.length?'<em>Incluye '+safe(s.benefits.join(', '))+'</em>':'')+details(s,b))
       const el=list.lastElementChild as HTMLElement
       el.dataset.service=s.id
       if(s.color)el.style.borderLeft='4px solid '+s.color
       if(s.link)el.querySelector('a')!.href=s.link
+      if(s.sharing){
+        const line=document.createElement('em')
+        line.textContent=e?.parts?'Mi parte '+pesos(e.parts.reduce((n,p)=>n+(p.person?0:p.cents),0)):shareLabel(b,s,n)
+        el.querySelector('.serviceState')!.after(line)
+      }
       if(!histories.has(chain(s))){
         histories.add(chain(s))
         action('Historial y pendientes',()=>renewals.history(s,m))
@@ -166,14 +176,18 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       if(e){
         const claim=e.claim
         if(!s.end||s.end>m)action('Mes siguiente',()=>show(moveMonth(m,1)))
-        if(claim)action('Ver cobro',()=>loan(claim.id))
+        if(e.loan)action('Ver deuda',()=>loan(e.id))
+        else if(e.parts){
+          for(const p of e.parts)if(p.claim)action('Cobrar · '+find(b,p.person!).name,()=>loan(p.claim!.id))
+        }
+        else if(claim)action('Ver cobro',()=>loan(claim.id))
         else action('Desvincular',()=>{
           if(confirm('¿Conservar el movimiento en Actividad y dejar esta renovación pendiente?'))
             commit(manualReview(validate({...b,revision:b.revision+1,entries:b.entries.map(x=>x===e?{...x,renewal:undefined}:x)}),s,key))
         })
         action('Revertir registro',()=>{
           if(confirm('¿Eliminar el movimiento de Actividad y su posible cuenta por cobrar?'))
-            commit(manualReview(claim?undo(b,b.entries.find(x=>x.id===claim.id)!):update(b,e.id),s,key))
+            commit(manualReview(e.parts?removeSplit(b,e):e.loan?undo(b,e):claim?undo(b,b.entries.find(x=>x.id===claim.id)!):update(b,e.id),s,key))
         })
       }else if(date){
         if(!skip)action(s.action===actions[1]?'Registrar manualmente':income(s)?'Registrar ingreso':'Registrar cargo',()=>form(s,true,undefined,key),true)
@@ -229,6 +243,8 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
     who.value=s?.person||''
     input('svcDate').value=pay&&(first>today()||s?.action===actions[1])?today():first
     input('svcAmount').value=pay&&(s?.mode==='Manual'||s?.action===actions[1])?'':s?((pay?suggested(b,s,first):price(s,first))/100).toFixed(2):r?(r.cents/100).toFixed(2):''
+    if(!pay)input('svcType').value=s?.type||types[0]
+    const readShares=configureShares(b,s,pay)
     if(!pay){
       input('svcName').value=s?.name||r?.name||''
       input('svcBenefits').value=s?.benefits.join(', ')||''
@@ -297,7 +313,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
         const select=$<HTMLSelectElement>('svcExisting')
         select.replaceChildren()
         $('svcMatch').hidden=true
-        if(who.value)return
+        if(who.value||s?.sharing)return
         let cents:number
         try{cents=amount(val('svcAmount'))}catch{return}
         for(const e of b.entries)if(e.kind===(inc?'Ingreso':'Gasto')&&!e.adjustment&&!e.batch&&!e.cardAction&&!e.person&&!e.claim&&!e.renewal&&!e.loan&&!e.review&&!e.parts&&!e.terms&&e.account===val('serviceAccount')&&e.date===val('svcDate')&&e.cents===cents)
@@ -313,13 +329,14 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       $('serviceAccount').onchange=matches
       matches()
     }
+    if(pay&&s?.sharing)$('serviceHint').textContent='El registro usará las condiciones compartidas de este periodo.'
     if(!pay)$('serviceAccount').onchange=null
     sync()
     $('saveService').textContent=pay?inc?'Confirmar ingreso':'Confirmar cargo':'Guardar'
     $('serviceForm').onsubmit=ev=>{
       ev.preventDefault()
       try{
-        const account=val('serviceAccount'),person=who.value||undefined,start=val('svcDate')
+        const sharing=readShares(),account=val('serviceAccount'),person=sharing?undefined:who.value||undefined,start=val('svcDate')
         if(pay){
           const match=val('svcExisting')
           if(!$('svcMatch').hidden&&!match)throw Error('Elige si quieres vincular el movimiento existente.')
@@ -342,7 +359,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
           const auto=action===actions[2]
           if(auto&&val('svcKind')!=='Fijo')throw Error('Para importes variables elige un registro con confirmación.')
           const draft:Service={
-            action,autoFrom:auto?today():undefined,
+            sharing,action,autoFrom:auto?today():undefined,
             id:crypto.randomUUID(),name:val('svcName'),start,end,finish,account,person,category:val('serviceCategory'),every,days,
             type:val('svcType') as Service['type'],state:val('svcState') as Service['state'],
             mode:val('svcKind')==='Fijo'?'Fijo':val('svcMode') as Service['mode'],

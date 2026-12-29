@@ -87,7 +87,7 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate){
       }
       if(r.kind==='renew'&&r.date>=tomorrow){
         const service=b.subscriptions!.find(s=>s.id===r.id)!
-        const card=find(b,service.account).card
+        const card=service.sharing?.mode==='owed'?undefined:find(b,service.account).card
         const date=card?installments(card,r.id,r.date,r.cents,1)[0]!.due:r.date
         add(date,r.title+(card?' · Tarjeta':''),-r.cents,'commit')
       }

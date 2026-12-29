@@ -1,12 +1,15 @@
 import {amount,enabled,find,own,today,update,validate,type Book,type Entry} from './ledger'
 import {installments,onDay} from './cards'
 import {purchaseFor,weightFor} from './thirdParty'
-import {policy} from './loans'
+import {splitPurchase} from './split'
+import {portions,validateSharing,type Sharing} from './serviceShares'
+import {createLoan,policy} from './loans'
 
 export const actions=['Preparar para confirmar','Solo recordar','Registrar automáticamente'] as const
 export const reasons=['Omitido','Pagado externamente','Periodo gratuito o bonificado'] as const
 export type Exception={period:string,reason:typeof reasons[number],note:string}
 export type Service={
+  sharing?:Sharing
   action?:typeof actions[number],autoFrom?:string,exceptions?:Exception[],holds?:string[]
   id:string,name:string,cents:number,start:string,end?:string,every:number,
   account:string,category:string,person?:string,benefits:string[],skips:string[]
@@ -105,6 +108,7 @@ export function validateServices(b:Book){
     check(s.action!==actions[2]||s.autoFrom&&(!s.mode||s.mode==='Fijo'),'El registro automático requiere importe fijo y fecha de activación.')
     check(!s.exceptions||s.exceptions.every(x=>s.skips.includes(x.period)&&reasons.includes(x.reason)&&typeof x.note==='string'&&x.note.length<=300)&&new Set(s.exceptions.map(x=>x.period)).size===s.exceptions.length,'Revisa los periodos omitidos.')
     check(!s.holds||s.holds.every(p=>scheduled(s,p)),'Revisa las renovaciones manuales.')
+    validateSharing(b,s)
     services.set(s.id,s)
   }
   const keys=new Set<string>()
@@ -113,7 +117,12 @@ export function validateServices(b:Book){
     const {service,period}=e.renewal,s=services.get(service),key=JSON.stringify([service,period])
     check(s&&scheduled(s,period)&&!s.skips.includes(period),'Hay un pago fuera de vigencia. Conserva su periodo.')
     check(!keys.has(key),'Ya registraste el cargo de ese periodo.')
-    check(e.kind===(income(s)?'Ingreso':'Gasto')&&!e.loan&&!e.review&&!e.parts&&!e.terms&&!find(b,e.account).owner,'Movimiento incompatible con una renovación.')
+    if(s.sharing?.mode==='owed'){
+      check(e.loan?.opening?.type==='Pagaron por mí'&&e.person===s.sharing.people[0]!.person,'Deuda de renovación no válida.')
+      keys.add(key)
+      continue
+    }
+    check(e.kind===(income(s)?'Ingreso':'Gasto')&&!e.loan&&!e.review&&(!e.parts||s.sharing?.mode==='fixed'||s.sharing?.mode==='percent')&&!e.terms&&!find(b,e.account).owner,'Movimiento incompatible con una renovación.')
     keys.add(key)
   }
 }
@@ -170,6 +179,19 @@ export function register(b:Book,s:Service,m:string,date:string,price:string,acco
   check(enabled(b,a)&&a.type==='account'&&(own(a)||a.card),'Elige una cuenta propia o una tarjeta.')
   check(!income(s)||own(a),'Elige una cuenta propia para el ingreso.')
   const e:Entry={id:crypto.randomUUID(),kind:income(s)?'Ingreso':'Gasto',account,date,person,cents:amount(price),category:s.category,title:s.name,note:'',renewal:{service:s.id,period:m}}
+  if(s.sharing){
+    const cfg=s.sharing
+    check(!existing&&!person&&cfg.people.every(x=>enabled(b,find(b,x.person))),'Revisa los participantes del servicio.')
+    const payer=cfg.people[0]!.person
+    if(cfg.mode==='owed'){
+      const next=createLoan(b,{type:'Pagaron por mí',final:e.cents,plan:[{date,cents:e.cents}]},payer,date,e.cents,'',s.name)
+      next.entries[0]!.renewal=e.renewal
+      return validate(next)
+    }
+    if(cfg.mode==='direct')return update(b,e.id,{...e,person:payer})
+    const {mine,others}=portions(b,s,e.cents)
+    return splitPurchase(b,e,[{title:s.name,category:s.category,cents:mine},...others])
+  }
   if(existing){
     const prev=b.entries.find(x=>x.id===existing)
     check(prev&&prev.kind===e.kind&&!prev.adjustment&&!prev.batch&&!prev.cardAction&&!prev.renewal&&!prev.claim&&!prev.person&&!person&&prev.account===account&&prev.cents===e.cents&&prev.date===date,'El movimiento no corresponde al cargo.')
@@ -179,7 +201,7 @@ export function register(b:Book,s:Service,m:string,date:string,price:string,acco
   return update(b,e.id,e)
 }
 export function plannedMonth(b:Book,s:Service,date:string){
-  const card=find(b,s.account).card
+  const card=s.sharing?.mode==='owed'?undefined:find(b,s.account).card
   return card?month(installments(card,s.id,date,s.cents,1)[0]!.due):month(date)
 }
 export function forecast(b:Book,m:string){
@@ -190,10 +212,13 @@ export function forecast(b:Book,m:string){
     for(const offset of [0,-1,-2])for(const {date,period} of periods(s,moveMonth(m,offset))){
       if(s.skips.includes(period)||plannedMonth(b,s,date)!==m||receipt(b,s,period))continue
       const n=suggested(b,s,date)
-      total+=n
+      const part=portions(b,s,n)
+      const card=find(b,s.account).card
+      total+=card?n:part.mine
+      if(card)discount+=n-part.weighted
       if(s.person&&find(b,s.account).card)discount+=n-Math.round(n*weightFor(b,s.person)/100)
     }
   }
-  for(const e of b.entries)if(e.kind==='Gasto'&&e.renewal&&month(e.date)===m&&!find(b,e.account).card)total+=e.cents
+  for(const e of b.entries)if(e.kind==='Gasto'&&e.renewal&&month(e.date)===m&&!find(b,e.account).card)total+=e.parts?e.parts.reduce((sum,x)=>sum+(x.person?0:x.cents),0):e.cents
   return {total,discount}
 }

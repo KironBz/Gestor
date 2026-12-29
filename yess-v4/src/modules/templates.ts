@@ -29,7 +29,7 @@ export function mountTemplates(get:()=>Book,commit:(b:Book)=>void,open:(e:Entry)
     commit({...b,templates:items,revision:b.revision+1})
     form.close()
   }
-  function edit(t?:Template){
+  function edit(t?:Template,create=false){
     const b=get()
     const accounts=b.items.filter(a=>a.type==='account'&&own(a)&&enabled(b,a))
     input('tplName').value=t?.title??''
@@ -63,7 +63,7 @@ export function mountTemplates(get:()=>Book,commit:(b:Book)=>void,open:(e:Entry)
     }
     $('tplError').textContent=''
     const items=templates(b).slice()
-    $('tplRemove').hidden=!t
+    $('tplRemove').hidden=create||!t
     $('tplRemove').onclick=()=>{if(confirm('¿Quitar esta plantilla? Se conservan los movimientos.'))save(items.filter(x=>x.id!==t?.id))}
     $('templateForm').onsubmit=ev=>{
       ev.preventDefault()
@@ -77,7 +77,7 @@ export function mountTemplates(get:()=>Book,commit:(b:Book)=>void,open:(e:Entry)
           cents:raw?amount(raw):0,pin:input('tplPin').checked,instant:input('tplInstant').checked}
         draft(b,next)
         const copy=items.slice()
-        copy[t?items.findIndex(x=>x.id===t.id):items.length]=next
+        copy[t&&!create?items.findIndex(x=>x.id===t.id):items.length]=next
         save(copy)
       }catch(err){$('tplError').textContent=(err as Error).message}
     }
@@ -99,6 +99,10 @@ export function mountTemplates(get:()=>Book,commit:(b:Book)=>void,open:(e:Entry)
       }
     }catch(err){message((err as Error).message)}
   }
+  $('learnMenu').addEventListener('make-template',ev=>{
+    const e=(ev as CustomEvent<Entry>).detail
+    edit({...e,id:crypto.randomUUID(),pin:true,instant:false},true)
+  })
   return ()=>{
     const b=get()
     if(last!==b)$('undoBar').hidden=true

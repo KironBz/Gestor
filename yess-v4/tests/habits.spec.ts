@@ -28,10 +28,10 @@ for(const width of [320,1366])test('crear sin salir y aprender sin sobrescribir 
   for(let i=0;i<2;i++){
     await p.click('#new')
     await p.fill('#title','Recarga papá')
-    await p.locator('#advice button').filter({hasText:'Cuenta'}).click()
-    await p.locator('#advice button').filter({hasText:'Categoría'}).click()
-    await p.locator('#advice button').filter({hasText:'Persona'}).click()
-    await p.locator('#advice button').filter({hasText:'Importe'}).click()
+    await p.locator('#advice .patternChoice').filter({hasText:'Monedero nuevo'}).click()
+    await expect(p.locator('#pick-category')).toContainText('Línea dos')
+    await expect(p.locator('#person option:checked')).toHaveText(/Papá/)
+    await expect(p.locator('#amount')).toHaveValue('20.00')
     await p.click('#save')
   }
   await p.click('#new')

@@ -1,6 +1,10 @@
 import {mountQuick} from './quick'
 import {ordered} from '../core/catalog'
-import { $, input } from './ui'
+import {calculate} from '../core/calculator'
+import {previewBalances,frequentRoots} from '../core/selection'
+import {readPref,savePref} from './format'
+import type {Kind,Entry} from '../core/ledger'
+import { $, input,pesos } from './ui'
 import { find,path, type Book, type Item } from '../core/ledger'
 import './picker.css'
 
@@ -10,7 +14,7 @@ const norm = (value:string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g
 const select = (id:Field) => $<HTMLSelectElement>(id)
 
 // Las opciones válidas siguen dependiendo de la operación y del dueño del saldo.
-export function mountPicker(get:()=>Book,commit:(b:Book)=>void){
+export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind:Kind,previous?:Entry}){
   const create=mountQuick(get,commit)
   const person=(id:string)=>id==='person'||id==='party'||id==='svcWho'||id.startsWith('party-')
   const category=(id:string)=>id==='category'||id==='serviceCategory'
@@ -20,6 +24,7 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void){
     search.value=''
     draw()
     modal.showModal()
+    if(!matchMedia('(pointer:coarse), (max-width:640px)').matches)search.focus()
   }
   document.addEventListener('click',ev=>{
     const id=(ev.target as Element).closest<HTMLElement>('[data-people]')?.dataset.people
@@ -45,6 +50,13 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void){
   let field:Field='account'
   let group:Item|undefined
   const title=(id:Field)=>person(id)?'Persona o institución':(id==='category'||id==='serviceCategory')?'Categoría':id==='to'?'Destino':(id==='loanAccount'||id==='serviceAccount')?'Cuenta':$('from').firstChild!.textContent!.trim()
+  const count=input('showChildCount'),view=$('pickView')
+  count.checked=readPref('childCount')!=='off'
+  count.onchange=()=>savePref('childCount',count.checked?'on':'off')
+  const key=()=>category(field)?'pickCategories':'pickAccounts'
+  const grid=()=>!person(field)&&(readPref(key())??(category(field)?'grid':'list'))==='grid'
+  view.onclick=()=>{savePref(key(),grid()?'list':'grid');draw()}
+  let preview:ReturnType<typeof previewBalances>|undefined
   function name(a:Item){
     return a.name+(a.owner?' · '+find(get(),a.owner).name:'')
   }
@@ -94,6 +106,22 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void){
     const end=document.createElement('span')
     end.setAttribute('aria-hidden','true')
     end.textContent=branch?'›':select(field).value===item.id?'✓':''
+    if(item.type==='account'&&Array.from(select(field).options).some(o=>o.value===item.id)){
+      const amounts=preview?.(item,field==='to')
+      if(amounts){
+        const line=document.createElement('small')
+        line.className='pickBalance'
+        const what=item.card?'Crédito':item.owner?'Ajeno':item.reserved?'Apartado':branch?'Directo':'Disponible'
+        line.textContent=what+' '+pesos(amounts.now)
+        if(amounts.after!==undefined){
+          const next=document.createElement('span')
+          next.textContent=' → '+pesos(amounts.after)
+          if(amounts.after<0&&document.documentElement.dataset.amounts!=='hidden')next.className='overdrawn'
+          line.append(next)
+        }
+        label.append(line)
+      }
+    }
     button.append(icon,label,end)
     button.onclick=()=>{
       if(!branch)return choose(item)
@@ -113,20 +141,52 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void){
     $('pickBack').hidden=!group
     search.placeholder=person(field)?'Buscar persona o institución…':group?'Buscar aquí…':(field==='category'||field==='serviceCategory')?'Buscar categoría o subcategoría…':'Buscar cuenta o apartado…'
     list.replaceChildren()
+    const entry=['account','to','category'].includes(field)
+    const {kind,previous}=context()
+    let cents=0,total:number|undefined
+    if(entry){
+      try{cents=calculate(input('amount').value)}catch{}
+      if(!$('purchase').hidden&&input('purchaseMode').value==='Meses con intereses')
+        try{total=calculate(input('termTotal').value)}catch{cents=0}
+    }
+    preview=category(field)||person(field)?undefined:previewBalances(book,kind,cents,entry?previous:undefined,total)
+    view.hidden=person(field)
+    view.textContent=grid()?'Lista':'Cuadrícula'
+    list.classList.toggle('tiles',grid())
+    const heading=(text:string)=>{
+      const h=document.createElement('div')
+      h.className='pickGroup'
+      h.textContent=text
+      list.append(h)
+    }
     if(group){
-      if(!q && valid.some(a=>a.id===group!.id))
-        row(group,(field==='category'||field==='serviceCategory')?'Usar sin subcategoría':'Saldo directo','',false)
-      for(const a of valid)if(a.parent===group.id && norm(name(a)).includes(q))row(a,name(a),'',false)
+      if(!q && valid.some(a=>a.id===group!.id)){
+        row(group,category(field)?'Ninguno · Usar sin subcategoría':'Saldo directo','',false)
+        list.lastElementChild!.classList.add('pickParent')
+      }
+      for(const a of book.items)if(a.parent===group.id&&valid.includes(a)&&norm(name(a)).includes(q))row(a,name(a),'',false)
     }else{
-      for(const root of ordered(book,book.items.filter(a=>keys.has(a.id)))){
+      const roots=book.items.filter(a=>keys.has(a.id))
+      const frequent=q||person(field)?[]:frequentRoots(book,roots,category(field),entry?kind:undefined)
+      const rest=(person(field)?ordered(book,roots):roots).filter(a=>!frequent.includes(a))
+      const render=(root:Item)=>{
         const children=valid.filter(a=>a.parent===root.id)
+        const n=children.length
         if(!q||norm(name(root)).includes(q)){
-          const n=children.length
-          row(root,name(root),n?n+' '+((field==='category'||field==='serviceCategory')?'subcategoría':'subcuenta')+(n===1?'':'s'):'',n>0)
-        }else{
-          for(const a of children)if(norm(name(a)).includes(q))row(a,name(a),root.name,false)
+          const suffix=n&&!category(field)&&count.checked?' ('+n+')':''
+          row(root,name(root)+suffix,'',n>0)
+        }
+        if(q)for(const a of children){
+          if(norm(name(a)).includes(q)||norm(root.name+' '+name(a)).includes(q)&&!norm(root.name).includes(q))
+            row(a,name(a),root.name,false)
         }
       }
+      if(frequent.length){
+        heading('Frecuentes')
+        frequent.forEach(render)
+        if(rest.length)heading(category(field)?'Otras categorías':'Otras cuentas')
+      }
+      rest.forEach(render)
     }
     const label=person(field)?'persona':category(field)?(group?'subcategoría':'categoría'):(group?'subcuenta':'cuenta')
     $('quickAdd').textContent='+ Crear '+(q?'«'+search.value.trim().slice(0,45)+'»':label)

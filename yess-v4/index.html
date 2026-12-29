@@ -43,7 +43,9 @@
 <label>Fecha<select id="dateStyle"><option>YYYY/MM/DD</option><option>DD/MM/YYYY</option><option>Texto corto</option></select></label>
 <label>Inicio de semana<select id="weekStart"><option>Domingo</option><option>Lunes</option></select></label>
 <h3>Registro</h3><label>Teclado de este dispositivo<select id="keyboardMode"><option value="pad">Integrado</option><option value="system">Del sistema</option></select></label>
-<label><input type="checkbox" id="autoMode"> Autocompletado adaptativo</label></section></div>
+<label><input type="checkbox" id="autoMode"> Autocompletado adaptativo</label>
+<button id="learnMenu">Administrar aprendizaje ›</button>
+<label><input type="checkbox" id="showChildCount" checked> Mostrar número de subcuentas</label></section></div>
 <h3>Menú principal</h3><div class="panel" id="navChoices"></div><label class="tick"><input type="checkbox" id="rememberPanels">Recordar el desglose mensual de préstamos y las mensualidades futuras de tarjetas</label><h3>Organizar Balance</h3><label class="tick"><input type="checkbox" id="smartBlocks">Priorizar según mi actividad</label><p class="help">Usa las flechas para cambiar el orden. Desactivar oculta los accesos y conserva el historial y los cálculos.</p><div class="panel" id="blockList"></div></section><div id="debtTabs" hidden><button id="showDebts">Préstamos</button><button id="showCredit">Tarjetas</button></div><div id="screenSlot"></div>
 <section id="directory" hidden>
 <div class="heading"><h1 id="pageTitle">Cuentas</h1><button class="primary" id="addItem">+ Cuenta</button></div>
@@ -52,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 16.2.1 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 16.2.2 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -232,7 +234,7 @@
 <div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="saveService">Guardar</button></div>
 </form></dialog>
 <dialog id="picker" aria-labelledby="pickHeading">
-<div class="top"><button id="pickBack" aria-label="Volver" hidden>←</button><h3 id="pickHeading"></h3><button data-close autofocus aria-label="Cerrar selector">✕</button></div>
+<div class="top"><button id="pickBack" aria-label="Volver" hidden>←</button><h3 id="pickHeading"></h3><button id="pickView" type="button"></button><button data-close autofocus aria-label="Cerrar selector">✕</button></div>
 <div class="searchArea"><input type="search" autocomplete="off" id="pickSearch" aria-label="Buscar opción"></div>
 <div id="pickList"></div><button id="quickAdd" type="button"></button></dialog>
 <dialog id="quickModal"><form id="quickForm">

@@ -1,4 +1,13 @@
-# YESS 4.0 · Alpha 16.2.1
+# YESS 4.0 · Alpha 16.2.2
+
+## Alpha 16.2.2 · Selectores y aprendizaje
+
+- El selector de categorías empieza en cuadrícula y el de cuentas en lista. El botón superior permite alternar y recuerda cada vista. Las primeras cuatro opciones con al menos dos usos se ordenan por frecuencia. El resto conserva el orden del catálogo sin repetir elementos.
+- Toca el grupo y selecciona **Ninguno** o **Saldo directo** para usar el nivel principal. Prueba buscar “telefono mio” o “papa”. Puedes ocultar el número de subcuentas desde Configuración → Registro.
+- Durante la captura, la flecha muestra el saldo actual y el que quedaría al guardar. En tarjetas muestra el crédito disponible. El saldo directo de una cuenta excluye sus apartados. La proyección al editar sustituye el registro original. Los saldos del selector corresponden al libro completo, incluso si estás registrando una fecha anterior.
+- En **Movimiento**, escribe al menos dos caracteres. YESS muestra hasta tres sugerencias. Una combinación completa puede aportar cuenta, categoría, persona, importe y etiquetas respetando los campos que editaste. El día de la semana desempata combinaciones igual de frecuentes. Los importes de transporte se adaptan cuando coinciden los últimos tres registros del mismo tipo.
+- En **Configuración → Registro → Administrar aprendizaje**, busca una combinación, conviértela en una plantilla revisable, silénciala o permite que vuelva a aprenderse desde cero. Reiniciar conserva todos los movimientos y plantillas.
+- Para continuar una migración entre PC y móvil, exporta un respaldo al cerrar la primera sesión y ábrelo en el segundo dispositivo antes de seguir registrando. Los respaldos son copias completas. Evita capturar dos mitades independientes del mismo libro y esperar que se sumen al importar.
 
 ## Alpha 16.2.1 · Captura guiada
 
@@ -291,7 +300,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.2.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.2.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

@@ -174,3 +174,9 @@ El selector de mes queda en Diagnóstico. El resumen plegado conserva el mes aud
 ## 16.2.1 · Captura
 
 La guía comparte el formulario y las validaciones de la vista completa. A partir de 761 píxeles muestra el resumen a la derecha. En móvil se compacta debajo de los campos. Los controles de importe aceptan el teclado físico y permiten alternar con la calculadora integrada. Las operaciones especiales de compra se completan en la vista completa. El acceso directo de edición mantiene su flujo anterior.
+
+## 16.2.2 · Selección
+
+Lista y cuadrícula se recuerdan independientemente por familia de selector. Las personas mantienen lista. Los grupos frecuentes aparecen una sola vez. En la búsqueda se distinguen las rutas con la categoría de origen. La acción al principio del segundo nivel permite elegir el grupo cuando el movimiento lo admite.
+
+La vista previa de saldo de Movimiento usa centavos y excluye los saldos de otros apartados. La flecha indica el valor proyectado. Un importe negativo utiliza el color de gasto. Ocultar importes enmascara también estas vistas y las sugerencias.

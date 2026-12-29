@@ -27,6 +27,7 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 15.3 Auditoría | Comparar patrimonio, saldos, préstamo y crédito, flujo, gráficas y compromisos. | [Siete controles manuales y pruebas de regresión](AUDITORIA-15.3.md) |
 | 16.1 Inicio | Consultar saldos propios, semana, pagos y variación mensual. Personalizar navegación, editar tarjetas y elegir colores en móvil. | [Guía de Balance](../yess-v4/README.md) |
 | 16.2.1 Captura | Guía adaptable, resumen editable, calculadora, hora opcional y un borrador por libro. | [Uso y atajos](../yess-v4/README.md) |
+| 16.2.2 Selectores | Alternar lista y cuadrícula, anticipar saldos y gestionar patrones por libro. | [Guía](../yess-v4/README.md) |
 
 ## Secuencia de entrega
 

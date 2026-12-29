@@ -272,3 +272,11 @@ Las preferencias locales navOrder y rememberPanels controlan accesos y desgloses
 El campo opcional `entries[].time` admite HH:mm de 00:00 a 23:59 en hora local. La fecha contable conserva el formato anterior. Los lectores con esquema estricto anterior pueden rechazar el nuevo campo. La calculadora conserva las fracciones durante la operación y guarda únicamente el resultado en centavos.
 
 El borrador de Movimiento se conserva sin cifrar en localStorage del navegador, separado por libro. Puede incluir notas y nombres. Se elimina al guardar, descartar o eliminar el libro. Se excluye de exportaciones JSON, sincronización y copias temporales. No equivale a un respaldo. La importación de datos anteriores admite movimientos sin hora.
+
+## 16.2.2 · Aprendizaje en el dispositivo
+
+El formato del libro permanece en v4. El historial genera combinaciones por tipo, título normalizado, cuenta, categoría, persona, importe y etiquetas activas. Si falta el título, se utiliza el nombre de la categoría. Se omiten transferencias, resguardos, préstamos, renovaciones, pagos financiados, compras divididas y registros pendientes de revisión. Los nombres y notas de terceros no se envían a ningún modelo externo.
+
+El orden de las sugerencias se calcula por frecuencia, coincidencias del día de la semana y fecha. La confianza para completar campos se evalúa con hasta diez coincidencias recientes. Una persona o un conjunto de etiquetas requieren unanimidad y al menos tres registros. La cuenta y la categoría requieren un 80 % y tres registros como mínimo. Las correcciones manuales se respetan.
+
+El navegador guarda localmente los identificadores de registros olvidados y las claves de combinaciones silenciadas por libro bajo yess.v4.learn. Estas preferencias locales pueden incluir título e importe, se guardan sin cifrar y se excluyen del JSON y de Gist. Se retiran al eliminar el libro. El historial permite reconstruir sugerencias en otro dispositivo. Reiniciar el aprendizaje no reinicia los frecuentes del selector, que dependen del uso del catálogo.

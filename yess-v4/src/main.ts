@@ -248,8 +248,8 @@ $('new').onclick=()=>capture.launch()
 $('filter').onchange=()=>{pageSize=100;render()}
 $('moreActivity').onclick=()=>{pageSize+=100;render()}
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
-const syncPicker=mountPicker(()=>book,commit)
-const smart=mountHabits(()=>book,()=>kind,syncPicker)
+const syncPicker=mountPicker(()=>book,commit,()=>({kind,previous:editing?book.entries.find(e=>e.id===editing):undefined}))
+const smart=mountHabits(()=>book,()=>kind,syncPicker,()=>scope(),()=>tags.current(),ids=>tags.prepare({tagIds:ids} as Entry))
 const agreement=mountAgreement(()=>book)
 const credit=mountCards(()=>book,commit,openEntry)
 for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$(id).addEventListener('input',()=>credit.sync(kind))

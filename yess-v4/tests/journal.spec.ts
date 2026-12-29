@@ -5,7 +5,7 @@ for(const width of [320,1366])test('Recuperar una eliminación y deshacer la rec
   await p.click('#expense');await p.click('#save')
   await p.locator('#activity button').first().click()
   p.once('dialog',d=>d.accept())
-  await p.click('#remove')
+  await p.click('#sheetDelete')
   await p.click('#income');await p.click('#save')
   await expect(p.locator('#saveStatus')).toContainText('Guardado')
   await p.reload()

@@ -1,3 +1,4 @@
+import {mountMovementSheet} from './modules/movementSheet'
 import {mountCapture} from './components/capture'
 import {mountOverview} from './modules/overview'
 import {mountJournal} from './modules/journal'
@@ -127,7 +128,10 @@ function renderActivity(){
   const rows=list.slice(0,pageSize)
   const html=grouped?byDay(book,rows,today()):rows.map(e=>movement(book,e)).join('')
   $('activity').innerHTML=html||'<div class="empty"><i data-lucide="wallet"></i><strong>'+(book.entries.length?'Sin coincidencias':'Aún no hay movimientos')+'</strong>'+(book.entries.length?'Prueba con otro filtro.':'Usa un acceso rápido para empezar.')+'</div>'
-  $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{if(!tags.intercept(list[i]!))openEntry(list[i]!.kind,list[i])})
+  $('activity').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{const e=list[i]!
+    if(tags.intercept(e))return
+    if(!grouped&&(e.parts||e.claim||e.loan||e.renewal||e.review))openEntry(e.kind,e)
+    else sheet(e)})
 }
 function targets(to?:string){
   const origin=find(book,input('account').value)
@@ -204,6 +208,8 @@ $('entry').onsubmit=ev=>{
     const id=editing??crypto.randomUUID()
     const row:Entry={id,kind,date:input('date').value,cents:amount(input('amount').value),account:input('account').value as Account,
       category:kind==='Transferencia'?kind:input('category').value,title:input('title').value.trim(),note:input('note').value.trim()}
+    const original=editing&&book.entries.find(x=>x.id===editing)
+    if(original&&original.batch){row.batch=original.batch;row.batchName=original.batchName}
     if(input('entryTime').value)row.time=input('entryTime').value
     if(kind==='Transferencia')row.to=input('to').value as Account
     if(!row.to && !$('who').hidden && input('person').value)row.person=input('person').value
@@ -314,7 +320,7 @@ mountProjection(()=>book,reader.temporary,scope)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 const overview=mountOverview(()=>book)
 const route=mountShell(()=>book,commit,render,()=>{renderActivity();icons()})
-const drawTemplates=mountTemplates(()=>book,commit,e=>{
+function prefill(e:Entry){
   openEntry(e.kind,undefined,e.cents?String(e.cents/100):'')
   smart.reset(false)
   input('account').value=e.account
@@ -322,9 +328,22 @@ const drawTemplates=mountTemplates(()=>book,commit,e=>{
   if(!e.to)input('category').value=e.category
   input('person').value=e.person??''
   input('title').value=e.title
+  input('note').value=e.note
+  $<HTMLDetailsElement>('details').open=!!(e.note||e.tagIds?.length)
   tags.prepare(e)
   syncPicker()
   credit.sync(kind)
+}
+const drawTemplates=mountTemplates(()=>book,commit,prefill,message,smart.memory)
+const sheet=mountMovementSheet(()=>book,commit,e=>openEntry(e.kind,e),e=>{
+  prefill(e)
+  $('caption').textContent='Duplicar movimiento'
+  if(e.terms){
+    input('purchaseMode').value=e.terms.fee?'Meses con intereses':'Meses sin intereses'
+    input('termMonths').value=String(e.terms.count)
+    input('termTotal').value=((e.cents+e.terms.fee)/100).toFixed(2)
+    credit.sync(kind)
+  }
 },message)
 async function start(){
   try{

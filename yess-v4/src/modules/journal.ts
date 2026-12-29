@@ -60,15 +60,17 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
     return btn
   }
   const error=(e:unknown)=>{status.textContent=(e as Error).message}
+  let selected:string|undefined
   async function list(message=''){
     reset('Consultando historial…')
     if(temp()){reset('El historial está disponible en libros guardados. La copia temporal no registra cambios.');return}
     try{
       await flush()
-      const log=await db.history()
-      reset(message||db.current.name+' · '+log.length+' de '+capacity+' cambios')
+      const history=await db.history()
+      const log=selected?history.filter(j=>j.rows.some(r=>r.id===selected)):history
+      reset(message||(selected?'Este movimiento · '+log.length+' cambios':db.current.name+' · '+log.length+' de '+capacity+' cambios'))
       add(body,'p','En este navegador desde la Alpha 15.2. El historial no se incluye en respaldos ni en Gist.')
-      if(!log.length){add(body,'strong','Aún no hay cambios guardados.');return}
+      if(!log.length){add(body,'strong',selected?'Sin cambios para esta operación entre los últimos 50 del libro.':'Aún no hay cambios guardados.');return}
       const filters=add(body,'div','')
       filters.className='journalFilters'
       const results=add(body,'div','')
@@ -80,7 +82,7 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
           const card=button(results,'',()=>preview(j),'journalCard')
           add(card,'small','#'+j.seq+' · '+when(j.time))
           add(card,'strong',title(j)+' ›')
-          const r=j.rows[0]
+          const r=selected?j.rows.find(r=>r.id===selected):j.rows[0]
           if(r){
             const e=(r.after??r.before)!
             add(card,'span',(e.title||e.kind)+' · '+(r.before&&r.after&&r.before.cents!==r.after.cents?pesos(r.before.cents)+' → ':'')+pesos(e.cents))
@@ -90,6 +92,7 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
       }
       const all=button(filters,'Todos',()=>show(false)),removed=button(filters,'Eliminados',()=>show(true))
       show(false)
+      if(selected)return
       button(body,'Borrar historial local',()=>{
         reset('¿Borrar el historial de '+db.current.name+'?')
         add(body,'p','Se perderán los puntos de recuperación de este libro. Los movimientos y saldos actuales se conservan.')
@@ -166,7 +169,11 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
       }catch(e){error(e)}
     },'primary')
   }
-  for(const id of ['openJournal','journalFromDiag'])$(id).onclick=()=>{
+  dlg.addEventListener('entry-history',ev=>{
+    selected=(ev as CustomEvent<string>).detail
     dlg.showModal();void list()
+  })
+  for(const id of ['openJournal','journalFromDiag'])$(id).onclick=()=>{
+    selected=undefined;dlg.showModal();void list()
   }
 }

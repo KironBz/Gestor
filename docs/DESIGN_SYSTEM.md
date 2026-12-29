@@ -180,3 +180,7 @@ La guía comparte el formulario y las validaciones de la vista completa. A parti
 Lista y cuadrícula se recuerdan independientemente por familia de selector. Las personas mantienen lista. Los grupos frecuentes aparecen una sola vez. En la búsqueda se distinguen las rutas con la categoría de origen. La acción al principio del segundo nivel permite elegir el grupo cuando el movimiento lo admite.
 
 La vista previa de saldo de Movimiento usa centavos y excluye los saldos de otros apartados. La flecha indica el valor proyectado. Un importe negativo utiliza el color de gasto. Ocultar importes enmascara también estas vistas y las sugerencias.
+
+## Alpha 16.2.3 · Captura por plantilla
+
+La plantilla individual distingue guardado inmediato, captura de campos pendientes y revisión completa. Una selección múltiple presenta casillas, fecha común, importes editables y neto. La ficha de un movimiento ordinario permite abrir el editor desde el dato elegido. Para movimientos vinculados se mantiene el acceso a la operación de origen.

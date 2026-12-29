@@ -127,7 +127,7 @@ function keys(pad:HTMLElement,press:(k:string)=>void){
 }
 
 // Comparte el teclado y la preferencia con el formulario de movimientos.
-function mountLoanPad(prefix:string){
+export function mountLoanPad(prefix:string){
   const dialog=$(prefix+'Dialog'),tray=$(prefix+'Keyboard')
   const compact=matchMedia('(max-width:640px), (pointer:coarse)')
   let target:HTMLInputElement|undefined,replace=true

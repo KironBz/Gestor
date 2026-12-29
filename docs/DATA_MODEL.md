@@ -280,3 +280,9 @@ El formato del libro permanece en v4. El historial genera combinaciones por tipo
 El orden de las sugerencias se calcula por frecuencia, coincidencias del día de la semana y fecha. La confianza para completar campos se evalúa con hasta diez coincidencias recientes. Una persona o un conjunto de etiquetas requieren unanimidad y al menos tres registros. La cuenta y la categoría requieren un 80 % y tres registros como mínimo. Las correcciones manuales se respetan.
 
 El navegador guarda localmente los identificadores de registros olvidados y las claves de combinaciones silenciadas por libro bajo yess.v4.learn. Estas preferencias locales pueden incluir título e importe, se guardan sin cifrar y se excluyen del JSON y de Gist. Se retiran al eliminar el libro. El historial permite reconstruir sugerencias en otro dispositivo. Reiniciar el aprendizaje no reinicia los frecuentes del selector, que dependen del uso del catálogo.
+
+## Alpha 16.2.3 · Plantillas
+
+El libro v4 admite los campos opcionales complete, note y rules en cada plantilla, además de instant. Las reglas por campo son fixed, ask, auto y empty. El arreglo opcional bundles guarda id, title, pin y lines. Cada línea refiere a una plantilla individual por ref y conserva su selección inicial en include. Para borrar una plantilla primero hay que quitar sus referencias.
+
+Cada ejecución múltiple asigna un nuevo batch y guarda batchName en los movimientos creados. Editar la plantilla después deja intactas las ejecuciones anteriores. El historial registra una única modificación del libro por ejecución. Las versiones anteriores pueden perder estos campos al guardar.

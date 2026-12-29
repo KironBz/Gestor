@@ -1,4 +1,16 @@
-# YESS 4.0 · Alpha 16.2.2.1
+# YESS 4.0 · Alpha 16.2.3
+
+## Alpha 16.2.3 · Plantillas y ficha de movimiento
+
+En **Balance → Plantillas → Individual** elige entre guardar al instante, completar los datos pendientes o revisar la ficha completa. En las plantillas que requieren intervención puedes fijar datos, pedirlos al usarla, aprovechar sugerencias locales o dejar campos opcionales vacíos. Si falta información para completar un dato automático, YESS te lo pide. Usa cuentas propias sin crédito. Las reservas conservan su límite de saldo.
+
+En **Plantillas → Múltiple** combina al menos dos plantillas. Prueba crear «Día de clases» con los dos accesos de transporte. Al abrirlo revisa la fecha y los importes. Si solo recibiste los $50, desmarca el gasto de $10. Con ambos seleccionados el neto es +$40. Las transferencias entre cuentas no cambian ese neto. El grupo se ejecuta solo al confirmarlo, sin programación semanal.
+
+YESS valida las filas en orden. Si una falla, se cancela el registro completo. Puedes deshacer el conjunto durante ocho segundos desde el aviso o después desde el historial local mientras conserve ese cambio. Cada movimiento se puede consultar por separado.
+
+En **Movimientos**, toca un registro para ver su ficha. Toca un dato para editarlo. Puedes duplicar un movimiento ordinario como borrador de hoy, crear una plantilla o consultar el historial. Las operaciones vinculadas se gestionan en sus módulos de origen.
+
+Antes de cambiar de archivo exporta un respaldo JSON. Usa esta versión en ambos dispositivos para conservar los campos nuevos al intercambiar el libro.
 
 ## Alpha 16.2.2.1 · Movimientos por día
 
@@ -306,7 +318,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.2.2.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.2.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

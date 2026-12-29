@@ -1,0 +1,49 @@
+#templates .fields,#runFields,#templateEditor .fields,#bundleEditor .fields,#moveSheet .fields{min-height:0;overflow-y:auto;overflow-x:hidden}
+#tplModes,.tplCreate,.bundleRow,#runDialog .actions,.sheetActions{display:flex;align-items:center;gap:7px}
+#tplModes{padding:4px;background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:13px;gap:2px}
+#tplModes label{position:relative;cursor:pointer;flex:1;display:grid;place-items:center;font-size:13px;min-height:42px;border-radius:10px;margin:0;text-align:center}
+#tplModes input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+#tplModes label:has(:checked){color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,transparent)}
+#tplModes label:has(:disabled){opacity:.5;cursor:default}
+#tplModes label:focus-within{outline:2px solid var(--blue)}
+#tplRules label{display:grid;grid-template-columns:1fr 55%;align-items:center;gap:5px;margin:0}
+#tplAdvanced{margin:10px 0}
+.tplCreate button,.sheetActions button{flex:1;font-size:14px;padding:9px}
+#templates .tplLine{padding-inline:0}
+#templates .tplLine button:first-child{gap:8px}
+#templates .tplLine strong{font-size:13px;max-width:38%;overflow-wrap:anywhere}
+#tplSuggest button,#runReview,#moveSheet .sheetLink{color:var(--blue);font-size:14px;overflow-wrap:anywhere;text-align:left}
+#tplSuggest button{width:100%;justify-content:start}
+.bundleRow select{min-width:0;flex:1;margin:0}
+.bundleRow{margin:10px 0}
+.bundleRow button{min-width:34px}
+#bundleError,#runError,#removeBundle,#sheetDelete,#sheetError{color:var(--expense)}
+#runError{margin:0;padding-inline:15px;font-size:14px}
+#runDialog .actions{flex-wrap:wrap}
+#runTitle,#sheetHeading,#runTotals,.runRow{overflow-wrap:anywhere}
+#runTotals{font-size:14px;flex:1;font-weight:600}
+.runRow{padding:12px;border-radius:15px;border:1px solid var(--line);margin:10px 0}
+.runRow .tick{margin:0;color:inherit;font-size:15px}
+.runRow small{display:block;margin-top:4px}
+.runRow:has(.tick input:not(:checked):not([hidden])){color:var(--muted)}
+#runKeyboard{padding:0 12px 8px;border-top:1px solid var(--line);text-align:right}
+#runKeyboard #runPad button{min-height:clamp(32px,5dvh,44px)}
+#hideRunPad{min-height:32px;color:var(--blue)}
+#undoBar:not([hidden]){display:flex;align-items:center;justify-content:center;white-space:normal;max-width:95%;width:max-content;font-size:14px;bottom:calc(145px + env(safe-area-inset-bottom))}
+@media(max-height:550px){#runKeyboard #runPad{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:370px){#tplModes label{font-size:11px}.tplCreate button{font-size:13px}#runDialog .actions{padding:7px 10px}#runTotals{font-size:13px}}
+#sheetAmount{font-size:30px;line-height:1.2;font-weight:700;margin:0 0 14px;overflow-wrap:anywhere;max-width:100%}
+#sheetAmount[data-kind=Ingreso]{color:var(--green)}
+#sheetAmount[data-kind=Gasto]{color:var(--expense)}
+#sheetFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sheetFields button{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:13px;padding:11px;overflow-wrap:anywhere;font-size:14px}
+#sheetFields button:enabled:hover,.sheetActions button{background:color-mix(in srgb,var(--blue) 9%,transparent)}
+#sheetFields button:disabled,#sheetAmount:disabled{opacity:1;cursor:default}
+#sheetFields button:first-child{grid-column:1/-1}
+#sheetFields button span{max-width:100%;white-space:pre-wrap}
+#sheetFields small{font-weight:500;color:var(--muted)}
+.sheetActions{margin-top:15px}
+.sheetActions button{color:var(--blue);border-radius:11px}
+#relatedMoves h4{margin:16px 0 4px;overflow-wrap:anywhere}
+#relatedMoves button{width:100%;justify-content:start;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere;color:var(--blue);font-size:14px}
+#sheetError:empty{display:none}

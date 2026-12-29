@@ -21,6 +21,7 @@ for(const width of [320,1366])test('Movimientos agrupados, editar y filtrar sin 
   await p.selectOption('#activityMonth','2025-12')
   await expect(days).toHaveCount(1)
   await days.locator('button').click()
+  await p.click('#sheetEdit')
   await expect(p.locator('#title')).toHaveValue('Registro 3')
   await p.keyboard.press('Escape')
   await p.click('#balanceNav')

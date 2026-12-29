@@ -149,5 +149,5 @@ export function mountHabits(get:()=>Book,kind:()=>Kind,sync:()=>void,scope:()=>s
     panel.hidden=true
     panel.replaceChildren()
   }
-  return {reset,draw,undo,matches:(f:Field)=>matches.has(f)}
+  return {memory:learn.read,reset,draw,undo,matches:(f:Field)=>matches.has(f)}
 }

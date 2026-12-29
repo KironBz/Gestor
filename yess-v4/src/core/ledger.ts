@@ -201,7 +201,8 @@ export function validate(book:Book){
     if(e.person)check(find(book,e.person).type==='person')
     if(e.loan){check(e.kind!=='Transferencia')}else if(e.kind==='Transferencia'){
       check(e.to && e.to!==e.account && find(book,e.to).type==='account','Selecciona dos cuentas distintas.')
-      check(find(book,e.account).owner===find(book,e.to).owner,'El destino debe pertenecer a la misma persona.')
+      const from=find(book,e.account),to=find(book,e.to)
+      check(!(from.owner&&to.nature==='Crédito'||to.owner&&from.nature==='Crédito'),'Los pagos de crédito requieren fondos propios.')
     }else{
       check(!e.to)
       const cat=find(book,e.category)
@@ -223,7 +224,7 @@ export function validate(book:Book){
   const {balance}=balances(book)
   for(const a of book.items)if(a.type==='account'){
     if(a.archived)check(balance[a.id]===0,'Antes de archivar, deja el saldo en cero.')
-    if(a.owner||a.reserved)check(balance[a.id]!>=0,'El apartado o resguardo no tiene saldo suficiente.')
+    if(a.reserved&&!a.owner)check(balance[a.id]!>=0,'El apartado no tiene saldo suficiente.')
   }
   return book
 }

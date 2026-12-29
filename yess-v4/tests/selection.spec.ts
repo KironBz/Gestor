@@ -9,6 +9,11 @@ for(const width of [320,1366])test('Vistas, frecuentes, rutas y saldo después '
   const cash=p.locator('#pickList button').filter({hasText:'Efectivo'})
   await expect(cash).toHaveCount(1)
   await expect(cash).toContainText('$80.00 → $70.00')
+  if(width===320){
+    await expect(p.locator('#pickList')).toHaveClass(/tiles/)
+    await p.click('#pickView')
+  }
+  await expect(p.locator('#pickList')).not.toHaveClass(/tiles/)
   await p.click('#pickView')
   await expect(p.locator('#pickList')).toHaveClass(/tiles/)
   await p.keyboard.press('Escape')

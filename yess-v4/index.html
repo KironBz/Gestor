@@ -22,7 +22,7 @@
 <div id="overviewNav"><button>Hoy</button><button>Semana</button><button>Próximo pago</button><button>Mes</button></div>
 <div id="weekly"></div>
 <div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="activityMonth" aria-label="Mes de movimientos"><option value="">Todos los meses</option></select><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ajustes</option><option>Ocultos</option></select></div>
-<button id="adjustHome">⚖️ Conciliar o ajustar saldo</button><div class="tagTools"><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
+<button id="adjustHome">⚖️ Conciliar o ajustar saldo</button><div class="tagTools"><select id="activityOwner" aria-label="Propietario del dinero" hidden></select><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
 <p class="help" id="assignHint" hidden>Toca un movimiento para cambiar sus etiquetas sin editar los importes.</p>
 <div class="panel" id="activity"></div><button id="moreActivity" class="outline" hidden>Mostrar 100 más</button><button id="allMoves">Ver movimientos ›</button></section><aside id="accountBlock"><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
 <button class="outline" id="transfer"><i data-lucide="arrow-right-left"></i> Transferir entre cuentas</button>
@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 16.2.4 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 16.2.5 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -237,7 +237,7 @@
 <dialog id="picker" aria-labelledby="pickHeading">
 <div class="top"><button id="pickBack" aria-label="Volver" hidden>←</button><h3 id="pickHeading"></h3><button id="pickView" type="button"></button><button data-close autofocus aria-label="Cerrar selector">✕</button></div>
 <div class="searchArea"><input type="search" autocomplete="off" id="pickSearch" aria-label="Buscar opción"></div>
-<div id="pickList"></div><button id="quickAdd" type="button"></button></dialog>
+<div id="pickFunds" hidden><button type="button">Todas</button><button type="button">Propias</button><button type="button">Ajenas</button></div><div id="pickList"></div><button id="quickAdd" type="button"></button></dialog>
 <dialog id="quickModal"><form id="quickForm">
 <div class="top"><h3 id="quickHeading"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><label>Nombre<input id="quickName" maxlength="45" required></label>

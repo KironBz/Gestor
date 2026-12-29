@@ -15,9 +15,9 @@ Clave exclusiva de la demo `yess.v4.alpha3.demo`. No se mezclan libros Alpha 1 o
 | Persona | alias y role. Vincular como contraparte de un movimiento es distinto de ser propietaria del saldo. |
 | Entry | id, date local, kind, account, to solo en transferencia, cents positivo, category por ID o marca Transferencia, person opcional, title y note. |
 
-El saldo directo suma el inicial y las entradas menos las salidas. Una transferencia debita y acredita con un solo registro. Corregir sustituye por ID y borrar revierte ambos efectos. Las transferencias de terceros requieren un destino del mismo propietario. Las reservas y los resguardos no admiten saldo negativo.
+El saldo directo suma el inicial y las entradas menos las salidas. Una transferencia debita y acredita con un solo registro. Corregir sustituye por ID y borrar revierte ambos efectos. Desde 16.2.5 se permite cambiar de propietario con aviso entre cuentas sin crédito. Las reservas propias no admiten saldo negativo. Un resguardo admite saldo negativo con advertencia.
 
-El grupo suma su saldo directo y el de sus hijos propios sin crédito. Disponible excluye también reservas. Ocultar un grupo de inicio conserva los totales. La conciliación agrega resguardos, excluyendo crédito. El listado de resguardos muestra saldos por persona y ubicación. Las entradas de resguardo no se muestran en la actividad personal. Un crédito se presenta aparte con saldo firmado. No se calcula patrimonio neto en este incremento.
+El grupo suma su saldo directo y el de sus hijos propios sin crédito. Disponible excluye también reservas. Ocultar un grupo de inicio conserva los totales. La conciliación agrega resguardos, excluyendo crédito. El listado de resguardos muestra saldos por persona y ubicación. La actividad incluye resguardos identificados por el campo owner de origen y destino. Las estadísticas de ingresos y gastos los excluyen. Un crédito se presenta aparte con saldo firmado. No se calcula patrimonio neto en este incremento.
 
 Separar dinero de apertura reasigna parte del saldo inicial del grupo al crear la subcuenta. La suma física se conserva. Se limita al saldo inicial y directo disponible. Una reserva compartida se identifica por el mismo texto de sobre y su total es una vista derivada. La versión de producción requerirá identificadores de sobre y un registro de cambios.
 

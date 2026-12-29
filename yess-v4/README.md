@@ -1,4 +1,16 @@
-# YESS 4.0 · Alpha 16.2.4
+# YESS 4.0 · Alpha 16.2.5
+
+## Alpha 16.2.5 · Dinero ajeno y captura móvil
+
+Al registrar un ingreso, gasto o transferencia abre Cuenta, Origen o Destino. **Ajenas** reúne los resguardos disponibles por persona y ubicación, incluidos los apartados. **Todas** conserva la navegación por cuenta y subcuenta. En móvil las cuentas y personas comienzan en cuadrícula si no habías elegido otra vista. Puedes alternar con Lista.
+
+En **Movimientos** usa el filtro de propietario para ver todos los registros, propios, ajenos o los de una persona. Las transferencias que tocan un resguardo aparecen una vez, en Ajenos y bajo cada titular ajeno involucrado. Los registros ocultos al archivar se consultan en Ocultos.
+
+- Si hay $100 en Mercado Pago y $35 pertenecen a mamá, tu saldo propio sigue siendo $65. Un gasto de $10 del resguardo deja $25 de mamá y $65 tuyos.
+- Si transfieres $10 tuyos al resguardo, tu saldo baja a $55. Confirma el cambio de propietario. La operación no crea préstamo ni gasto.
+- Si una operación deja un saldo ajeno negativo o lo hace más negativo, comprueba el aviso. Cancelar descarta la operación. El bloqueo de reservas propias sigue activo. Los pagos a tarjetas requieren fondos propios.
+
+Antes de intercambiar un libro, exporta una copia y usa la nueva versión en los dos dispositivos. Las versiones anteriores pueden rechazar traspasos entre titulares o resguardos negativos.
 
 ## Alpha 16.2.4 · Conciliación y operaciones especiales
 
@@ -318,7 +330,7 @@ La versión trabaja con movimientos registrados localmente. El cálculo del pago
 
 1. En Balance hay $165 disponibles. Mercado Pago presenta $65 y Efectivo $100. En Cuentas, desplegar Mercado Pago y pulsar Conciliar saldo completo. Sus $100 físicos incluyen $35 bajo resguardo de Mamá. Buscar Mamá en Cuentas permite localizar el dinero por ubicación.
 2. En Balance, transferir $20 de Mercado Pago a Mercado Pago › Deudas. El saldo disponible global queda en $145. Pulsar el texto Disponible para ver los $165 propios. Revisar Sobre 120 en Cuentas. Agrupa los apartados con el mismo nombre de sobre, sin sumar dos veces el dinero.
-3. Crear subcuentas dentro de un grupo. Si el dinero ya estaba registrado como saldo inicial, dejar marcada la opción de separarlo. Desmarcarla solo para importes adicionales. Para fondos recibidos más adelante, utilizar Transferir entre cuentas del mismo dueño. Para registrar resguardos nuevos, crear primero la persona y seleccionar esa persona como dueña de la subcuenta.
+3. Crear subcuentas dentro de un grupo. Si el dinero ya estaba registrado como saldo inicial, dejar marcada la opción de separarlo. Desmarcarla solo para importes adicionales. Para fondos recibidos más adelante, utilizar Transferir entre cuentas y comprobar los titulares. Para registrar resguardos nuevos, crear primero la persona y seleccionar esa persona como dueña de la subcuenta.
 4. Pulsar la fila con tres puntos para editar, archivar, consultar operaciones o cambiar el orden. Elegir una nueva cuenta principal desde Editar. Solo se archivan cuentas a cero y sin descendientes activos. Se conservan los enlaces históricos.
 5. Desde Categorías añadir una subcategoría y desde Personas probar el apodo opcional. Crear un gasto vinculado y comprobar ambos historiales. Los conteos por categoría son directos. El historial de una persona incluye sus resguardos.
 6. El teclado integrado se puede alternar con el del sistema. El sol o la luna cambian el tema. Las preferencias visuales son independientes del libro.
@@ -334,7 +346,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.2.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.2.5.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

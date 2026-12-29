@@ -1,3 +1,4 @@
+import {confirmCustody} from '../components/custody'
 import {ordered,archiveItem} from '../core/catalog'
 import {personSheet,showMerge} from './catalog'
 import {fillCard,readCard} from './cards'
@@ -178,7 +179,9 @@ export function directory(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void,no
         (Object.keys(current.card.minimums).length||b.entries.some(e=>e.account===item.id||e.to===item.id))){
         if(!confirm('Cambiar las fechas recalcula los cortes y vencimientos históricos de esta tarjeta. Las cuotas pactadas con personas conservarán sus fechas. ¿Continuar?'))return
       }
-      commit({...b,items,primary,revision:b.revision+1})
+      const next={...b,items,primary,revision:b.revision+1}
+      if(item.owner&&!confirmCustody(b,next))return
+      commit(next)
       modal.close()
       if(item.card&&$<HTMLDialogElement>('cards').open)showCard(item.id)
       notify('Cambios guardados')

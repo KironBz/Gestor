@@ -1,3 +1,4 @@
+import {confirmCustody} from '../components/custody'
 import {$,input,pesos} from '../components/ui'
 import {dateLabel} from '../components/format'
 import {find,path,enabled,own,update,type Book,type Entry} from '../core/ledger'
@@ -78,7 +79,7 @@ export function mountMovementSheet(get:()=>Book,commit:(b:Book)=>void,edit:(e:En
     }
     $('sheetDelete').onclick=()=>{
       if(get()!==b||!confirm('¿Eliminar solo este movimiento y revertir su efecto en las cuentas?'))return
-      try{commit(update(b,e.id));sheet.close();message('Movimiento eliminado')}catch(err){$('sheetError').textContent=(err as Error).message}
+      try{const next=update(b,e.id);if(!confirmCustody(b,next))return;commit(next);sheet.close();message('Movimiento eliminado')}catch(err){$('sheetError').textContent=(err as Error).message}
     }
     $('sheetCopy').onclick=()=>{sheet.close();duplicate(e)}
     $('sheetTemplate').onclick=()=>{

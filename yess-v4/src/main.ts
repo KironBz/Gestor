@@ -1,3 +1,5 @@
+import {compatible,matchesOwner} from './core/custody'
+import {confirmCustody} from './components/custody'
 import {mountAdjustments} from './modules/adjustments'
 import {mountMovementSheet} from './modules/movementSheet'
 import {mountCapture} from './components/capture'
@@ -117,7 +119,14 @@ function renderActivity(){
   const grouped=$('home').classList.contains('moving')
   const month=$<HTMLSelectElement>('activityMonth')
   const hidden=hiddenMovements(book),onlyHidden=input('filter').value==='Ocultos'
-  const filtered=book.entries.filter(e=>hidden(e)===onlyHidden&&matchesTags(e,input('activityTag').value)).filter(e=>!e.loan?.opening?.purchase).filter(e=>!e.account||!find(book,e.account).owner).filter(e=>onlyHidden||!input('filter').value||(e.adjustment?'Ajustes':e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
+  const owner=$<HTMLSelectElement>('activityOwner'),prior=owner.value
+  const held=new Set(book.items.map(a=>a.owner).filter(Boolean))
+  const people=book.items.filter(a=>held.has(a.id))
+  owner.hidden=!people.length
+  owner.replaceChildren(new Option('Todos los saldos',''),new Option('Propios','own'),new Option('Ajenos','other'),
+    ...people.map(a=>new Option(a.emoji+' '+a.name,'p:'+a.id)))
+  if(people.length&&Array.from(owner.options).some(o=>o.value===prior))owner.value=prior
+  const filtered=book.entries.filter(e=>hidden(e)===onlyHidden&&matchesTags(e,input('activityTag').value)).filter(e=>!e.loan?.opening?.purchase).filter(e=>matchesOwner(book,e,owner.value)).filter(e=>onlyHidden||!input('filter').value||(e.adjustment?'Ajustes':e.loan?'Financiamiento':e.kind)===input('filter').value).sort((a,b)=>b.date.localeCompare(a.date))
   if(grouped){
     const last=month.value
     const months=[...new Set(filtered.map(e=>e.date.slice(0,7)))]
@@ -136,7 +145,10 @@ function renderActivity(){
 }
 function targets(to?:string){
   const origin=find(book,input('account').value)
-  options(book,book.items.filter(a=>a.type==='account' && enabled(book,a) && a.id!==origin.id && a.owner===origin.owner),'to',to)
+  const choices=book.items.filter(a=>a.type==='account'&&enabled(book,a)&&compatible(origin,a))
+  const previous=choices.find(a=>a.id===(to??input('to').value))
+  const same=choices.find(a=>a.owner===origin.owner)
+  options(book,choices,'to',previous&&(to||previous.owner===origin.owner)?previous.id:same?.id)
   $('who').hidden=kind==='Transferencia'||!!origin.owner
   credit.sync(kind)
   agreement.sync(kind,editing)
@@ -215,13 +227,13 @@ $('entry').onsubmit=ev=>{
     if(kind==='Transferencia')row.to=input('to').value as Account
     if(!row.to && !$('who').hidden && input('person').value)row.person=input('person').value
     if(!row.category)throw Error('Agrega una categoría compatible.')
-    if(kind==='Transferencia'&&!row.to)throw Error('Crea otra subcuenta del mismo propietario.')
-    if(!editing&&row.to&&find(book,row.to).envelope&&!find(book,row.account).reserved&&
+    if(kind==='Transferencia'&&!row.to)throw Error('Elige otra cuenta compatible para esta transferencia.')
+    if(!editing&&row.to&&find(book,row.to).envelope&&!find(book,row.account).reserved&&!find(book,row.account).owner&&
       row.cents>balances(book).balance[row.account]!)throw Error('Saldo insuficiente en el origen. Elige otra cuenta o reduce el importe.')
     tags.apply(row)
     credit.apply(row)
     const next=split.active()?split.save(row):agreement.save(row)
-    if(!credit.accept(next,row))return
+    if(!credit.accept(next,row)||!confirmCustody(book,next,row))return
     const before=book,isNew=!editing
     commit(next)
     capture.finish()
@@ -258,7 +270,7 @@ $('entry').onsubmit=ev=>{
 }
 $('remove').onclick=()=>{
   if(editing && confirm('¿Eliminar la operación completa y revertir su efecto en las cuentas?')){
-    try{commit(update(book,editing));editor.close();message('Movimiento eliminado')}catch(e){fail(e)}
+    try{const next=update(book,editing);if(!confirmCustody(book,next))return;commit(next);editor.close();message('Movimiento eliminado')}catch(e){fail(e)}
   }
 }
 $('types').innerHTML=kinds.map(k=>'<button type="button">'+k+'</button>').join('')
@@ -266,7 +278,7 @@ $('types').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{smart.undo
 
 $('transfer').onclick=()=>openEntry('Transferencia')
 $('new').onclick=()=>capture.launch()
-$('activityMonth').onchange=$('filter').onchange=()=>{pageSize=100;render()}
+$('activityOwner').onchange=$('activityMonth').onchange=$('filter').onchange=()=>{pageSize=100;render()}
 $('moreActivity').onclick=()=>{pageSize+=100;render()}
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
 const syncPicker=mountPicker(()=>book,commit,()=>({kind,previous:editing?book.entries.find(e=>e.id===editing):undefined}))
@@ -307,6 +319,7 @@ const reader=mountReader(()=>book,next=>{
     for(const id of ['account','to','category','person','loanAccount','serviceAccount','serviceCategory'])$(id).replaceChildren()
     tags.reset()
     input('filter').value=''
+    input('activityOwner').value=''
     route('balance');render()
   }catch(err){book=previous;render();throw err}
 },()=>{diagnostics.reset();heading();exportsPanel.refresh();cloud?.resume()},()=>exportsPanel.backup())

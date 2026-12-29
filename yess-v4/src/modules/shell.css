@@ -79,3 +79,15 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 }
 #activity .dayGroup time{text-wrap:balance}
 #message:has(button) button{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* Las pantallas insertadas comparten el desplazamiento vertical del documento. */
+#screenSlot > dialog[open],#screenSlot > dialog[open] > .fields{overflow:visible;overscroll-behavior:auto;max-height:none}
+#activityBlock .tagTools select{flex:1 1 130px}
+#activityBlock .custodyLabel{color:var(--blue);font-weight:600}
+#pickFunds{display:flex;margin:0 16px 8px;border-radius:12px;background:color-mix(in srgb,var(--blue) 8%,transparent);padding:3px}
+#pickFunds button{flex:1;font-size:14px;min-height:39px;border-radius:10px}
+#pickFunds button[aria-pressed=true]{color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,transparent)}
+@media(max-width:640px),(pointer:coarse){
+  #tagChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tagChoices button,#tagChoices .tagChip{white-space:normal;overflow-wrap:anywhere;min-width:0}
+  #tagChoices p{grid-column:1/-1}
+}

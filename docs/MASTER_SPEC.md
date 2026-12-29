@@ -30,6 +30,13 @@ La operación diaria debe poder registrarse con una mano. Los informes deben exp
 | 16.2.2 Selectores | Alternar lista y cuadrícula, anticipar saldos y gestionar patrones por libro. | [Guía](../yess-v4/README.md) |
 | 16.2.3 Plantillas y fichas | Combinar operaciones, confirmar una selección, deshacer el conjunto y consultar cada movimiento. | [Guía](../yess-v4/README.md) |
 | 16.2.4 Ajustes | Conciliar saldos directos, analizar diferencias por cuenta, dividir y redondear importes. | [Guía](../yess-v4/README.md) |
+| 16.2.5 Resguardos | Historial y selección por titular, advertencias, cuadrículas móviles y desplazamiento en Deudas. | [Guía](../yess-v4/README.md) |
+
+## Decisiones para 16.3 · Pendiente de implementación
+
+Aplicar pagos a lo vencido primero, después al saldo facturado y luego anticipar el periodo abierto. Por ejemplo, un abono de $300 cubre $200 pendientes y anticipa $100 de los $350 en curso. Las cuotas futuras por $1,200 quedan intactas. El remanente después del periodo abierto queda a favor por defecto. Permitir adelantar cuotas solo si corresponde a la tarjeta y se solicita. Mostrar la propuesta editable antes de guardar.
+
+Distinguir pago, adelanto, depósito a favor, reembolso, cashback y ajuste. Conservar el movimiento de transferencia del pago sin duplicar gastos. Separar el corte calculado del confirmado y conservar diferencias. Registrar el desglose por periodo y compra.
 
 ## Secuencia de entrega
 

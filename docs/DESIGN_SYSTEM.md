@@ -188,3 +188,7 @@ La plantilla individual distingue guardado inmediato, captura de campos pendient
 ## Alpha 16.2.4 · Conciliación
 
 La vista previa diferencia saldo registrado, faltante o sobrante y saldo final mediante texto y signo. La confirmación identifica la cuenta y ambos saldos. El análisis muestra faltantes y sobrantes por separado, con el detalle por cuenta desplegable. La división muestra el reparto exacto y el redondeo anticipa el resultado de cada botón.
+
+## Alpha 16.2.5 · Selectores y desplazamiento
+
+El selector móvil usa cuadrícula para cuentas, personas, categorías y etiquetas. El escritorio inicia cuentas y personas en lista. Una preferencia explícita de vista se conserva. El filtro Ajenas muestra la ubicación y titular junto a cada saldo. La pantalla de Deudas delega el desplazamiento vertical en el documento. Los diálogos modales conservan su desplazamiento interno.

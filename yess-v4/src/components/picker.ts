@@ -18,7 +18,9 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind
   const create=mountQuick(get,commit)
   const person=(id:string)=>id==='person'||id==='party'||id==='svcWho'||id.startsWith('party-')
   const category=(id:string)=>id==='category'||id==='serviceCategory'
+  let funds=0
   const launch=(id:Field)=>{
+    funds=0
     field=id
     group=undefined
     search.value=''
@@ -40,7 +42,7 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind
       }
       append(select(field))
       if(item.type==='person')document.querySelectorAll<HTMLSelectElement>('#person,#svcWho,#party,select[id^="party-"]').forEach(append)
-      if(item.type==='account'&&!item.owner)append(select('account'))
+      if(item.type==='account')append(select('account'))
       choose(item)
     })
   }
@@ -53,8 +55,10 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind
   const count=input('showChildCount'),view=$('pickView')
   count.checked=readPref('childCount')!=='off'
   count.onchange=()=>savePref('childCount',count.checked?'on':'off')
-  const key=()=>category(field)?'pickCategories':'pickAccounts'
-  const grid=()=>!person(field)&&(readPref(key())??(category(field)?'grid':'list'))==='grid'
+  const key=()=>person(field)?'pickPeople':category(field)?'pickCategories':'pickAccounts'
+  const grid=()=>(readPref(key())??(category(field)||matchMedia('(max-width:640px), (pointer:coarse)').matches?'grid':'list'))==='grid'
+  const filters=$('pickFunds').querySelectorAll('button')
+  filters.forEach((btn,i)=>btn.onclick=()=>{funds=i;group=undefined;search.value='';draw()})
   view.onclick=()=>{savePref(key(),grid()?'list':'grid');draw()}
   let preview:ReturnType<typeof previewBalances>|undefined
   function name(a:Item){
@@ -134,7 +138,11 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind
   }
   function draw(){
     const book=get()
-    const valid=Array.from(select(field).options).filter(o=>o.value).map(o=>find(book,o.value))
+    const choices=Array.from(select(field).options).filter(o=>o.value).map(o=>find(book,o.value))
+    const canFilter=(field==='account'||field==='to')&&choices.some(a=>a.owner)
+    $('pickFunds').hidden=!canFilter||!!group
+    filters.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===funds)))
+    const valid=choices.filter(a=>!canFilter||!funds||!!a.owner===(funds===2))
     const keys=new Set(valid.map(a=>a.parent??a.id))
     const q=norm(search.value)
     $('pickHeading').textContent=group?group.name:title(field)
@@ -150,7 +158,7 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind
         try{total=calculate(input('termTotal').value)}catch{cents=0}
     }
     preview=category(field)||person(field)?undefined:previewBalances(book,kind,cents,entry?previous:undefined,total)
-    view.hidden=person(field)
+    view.hidden=false
     view.textContent=grid()?'Lista':'Cuadrícula'
     list.classList.toggle('tiles',grid())
     const heading=(text:string)=>{
@@ -165,6 +173,9 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind
         list.lastElementChild!.classList.add('pickParent')
       }
       for(const a of book.items)if(a.parent===group.id&&valid.includes(a)&&norm(name(a)).includes(q))row(a,name(a),'',false)
+    }else if(canFilter&&funds===2){
+      for(const a of valid)if(norm(path(book,a)).includes(q)||norm(name(a)).includes(q))
+        row(a,name(a),a.parent?find(book,a.parent).name:'',false)
     }else{
       const roots=book.items.filter(a=>keys.has(a.id))
       const frequent=q||person(field)?[]:frequentRoots(book,roots,category(field),entry?kind:undefined)
@@ -189,10 +200,11 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind
       rest.forEach(render)
     }
     const label=person(field)?'persona':category(field)?(group?'subcategoría':'categoría'):(group?'subcuenta':'cuenta')
+    $('quickAdd').hidden=canFilter&&(funds===2||funds===1&&field==='to'&&!!find(book,input('account').value).owner)
     $('quickAdd').textContent='+ Crear '+(q?'«'+search.value.trim().slice(0,45)+'»':label)
     if(!list.childElementCount){
       const hint=document.createElement('p')
-      hint.textContent=q?'Sin coincidencias. Puedes crear este registro.':field==='to'?'Falta otra cuenta activa del mismo dueño.':'No hay opciones compatibles.'
+      hint.textContent=q?'Sin coincidencias. Puedes crear este registro.':field==='to'?'Falta otra cuenta compatible.':'No hay opciones compatibles.'
       list.append(hint)
     }
     list.scrollTop=0

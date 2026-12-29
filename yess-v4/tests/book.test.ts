@@ -38,8 +38,9 @@ test('el resguardo y el crédito no inflan los recursos propios',()=>{
   expect(balances(b).total).toBe(16500)
   const t:Entry={...e,kind:'Transferencia',account:'held',to:'heldCash',cents:3500}
   expect(balances(update(b,'a',t)).available).toBe(16500)
-  expect(()=>update(b,'a',{...t,to:'mp'})).toThrow(/persona/)
-  expect(()=>update(b,'a',{...t,cents:3501})).toThrow(/suficiente/)
+  expect(balances(update(b,'a',{...t,to:'mp'})).available).toBe(20000)
+  expect(()=>update(b,'a',{...t,to:'cc'})).toThrow(/propios/)
+  expect(balances(update(b,'a',{...t,cents:3501})).balance.held).toBe(-1)
 })
 test('reservar en una subcuenta solo reduce el disponible',()=>{
   const b=update(demo(),'a',{...e,kind:'Transferencia',account:'mp',to:'debt',cents:2000})

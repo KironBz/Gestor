@@ -319,6 +319,8 @@
           "loan": {
             "type": "object",
             "properties": {
+              "increase":{"type":"boolean"},
+              "refund":{"type":"integer","minimum":1},
               "id": {
                 "type": "string",
                 "pattern": "^\\S(?:.*\\S)?$"

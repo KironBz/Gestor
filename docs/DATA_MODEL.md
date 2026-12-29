@@ -297,3 +297,10 @@ Un ajuste mueve fondos propios a la fecha de registro y conserva el saldo inicia
 ### Correcciones de préstamos · 16.3.2.1
 
 El editor conserva la versión 4 del libro y los identificadores del préstamo y de sus movimientos. Una corrección genera una sola revisión recuperable desde el historial local. La aplicación comprueba capital, cargos, fechas, saldo de reservas y vínculos antes de confirmar. Las modificaciones no reescriben los importes de abonos existentes al cambiar el plan. Solo se reconstruye como plan fijo un calendario que coincida en todas las fechas e importes. Los demás se ofrecen como cuotas personalizadas.
+
+
+## Alpha 16.3.2.2 · Eventos de préstamo
+
+Los importes se guardan en centavos. Un movimiento con `loan.increase` aumenta el capital desde su fecha. Tiene el sentido de la apertura, con comisión cero. La proyección suma las ampliaciones al total y a la última cuota sin reescribir la apertura. Un traslado conserva el identificador del abono, cambia el vínculo y recalcula la parte de intereses.
+
+Cada cobro del reparto referencia su propio préstamo y comparte `batch` con los demás. La devolución inmediata conserva el neto en `cents` y el importe devuelto en `loan.refund`. Los intereses adicionales se incluyen en `loan.fee` y se identifican en `loan.extra`. El dinero por devolver abre una deuda y el resguardo genera una entrada en una cuenta ajena del titular. El historial de modificaciones usa el diario local y compara los vínculos anteriores y posteriores.

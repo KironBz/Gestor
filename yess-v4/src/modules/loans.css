@@ -79,3 +79,10 @@ progress::-moz-progress-bar{background:var(--blue)}
 #loanTags{border:1px solid var(--line);border-radius:12px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
 #editLoanNote{display:block;width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px;background:transparent}
 #loanFields :disabled{opacity:.72}
+#loanList .paymentTools{flex-wrap:wrap;gap:4px}
+#loanList .loanChanges{width:100%;font-size:14px;margin-top:6px}
+#excess{background:color-mix(in srgb,var(--blue) 5%,transparent);padding:13px}
+#excess h4{margin:0 0 10px;color:var(--blue)}
+#extraLeft{font-weight:600}
+#allocations label{overflow-wrap:anywhere}
+#extraChoice,#heldChoice,#allocationOrder,#moveTarget{width:100%;min-width:0}

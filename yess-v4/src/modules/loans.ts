@@ -1,3 +1,5 @@
+import {increaseLoan,movePayment,targets,Surplus} from '../core/loanActions'
+import {excessBox,mountExcess} from './loanActions'
 import {reviseLoan,revisePayment} from '../core/loanEdit'
 import {matchPlan,metadata,selectedTags,warning,previewEdit} from './loanEdit'
 import {chips} from '../components/tags'
@@ -97,6 +99,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     $('loanFlat').setAttribute('aria-pressed',String(!grouped))
     $('loanPeople').setAttribute('aria-pressed',String(grouped))
     $('loanCount').textContent=list.length+(list.length===1?' préstamo':' préstamos')+(grouped?' · '+groups.length+(groups.length===1?' persona':' personas'):'')
+    const openLoans=starts(b).filter(x=>progress(b,x).remaining)
     const cards=list.map(({e,s,out,due:date},i)=>{
       const next=s.dues.find(d=>d.remaining),t=totals.get(e.person!)!
       const n=t.collect-t.pay,pct=100*s.paid/s.loan.final
@@ -105,17 +108,19 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       const part=purchase?.parts?.find(p=>p.claim?.id===e.id)
       const link=part?'<em>'+safe(find(b,purchase!.account).name)+' · '+safe(part.title||find(b,part.category).name)+'</em>':purchase?'<em>💳 '+safe(find(b,purchase.account).name)+' · '+purchase.claim!.weight+' % sobre lo pendiente</em>':''
       const status=s.dues.length?s.dues.filter(d=>!d.remaining).length+' de '+s.dues.length+' cuotas'+(s.waived?' resueltas':'')+(next?' · '+pesos(next.applied)+' de '+pesos(next.cents-next.forgiven):''):Math.floor(pct)+(s.waived?' % resuelto':' % pagado')
-      const log=[...s.payments,e].map((x,i)=>{
+      const log=[...s.events,e].map((x,i)=>{
         const event=loanEvent(x)
         return '<div class="loanEvent"><div class="loanLine"><span>'+safe(shortDate(x.date))+' · '+event.label+'</span><strong data-flow="'+event.color+'">'+event.sign+pesos(x.cents)+'</strong></div>'+
-        '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em></div>'+
-        (x.account&&!x.loan!.opening?'<div class="paymentTools"><button data-do="editPay" data-payment="'+i+'">Editar abono</button><button data-do="removePay" data-payment="'+i+'">Eliminar</button></div>':'')+
-        (i===0&&!(part&&x===e)&&(x.loan!.opening||!x.account)?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')}).join('')
+        '<em>'+safe(x.account?find(b,x.account).name:'Sin flujo de efectivo')+(x.loan!.refund?' · Devuelto '+pesos(x.loan!.refund):'')+(x.loan!.fee?' · Intereses y cargos '+pesos(x.loan!.fee):'')+'</em></div>'+
+        (x.account&&!x.loan!.opening&&!x.loan!.increase?'<div class="paymentTools"><button data-do="editPay" data-payment="'+i+'">Editar abono</button>'+(!x.loan!.extra&&!x.loan!.refund&&openLoans.some(a=>a!==e&&a.date<=x.date&&a.person===e.person&&a.kind===e.kind)?'<button data-do="movePay" data-payment="'+i+'">Trasladar</button>':'')+'<button data-do="removePay"  data-payment="'+i+'">Eliminar</button></div>':'')+
+        (i===0&&!(part&&x===e)&&(x.loan!.opening||x.loan!.increase||!x.account)?'<button data-do="undo">'+(x===e?(purchase?'Eliminar compra y préstamo':'Eliminar préstamo'):x.loan!.increase?'Deshacer ampliación':x.loan!.waived?'Deshacer condonación':'Deshacer último abono')+'</button>':'')}).join('')
       return '<article class="loanBox" data-row="'+i+'"><em>'+safe(s.loan.type)+(grouped?'':' · '+safe(name(b,e)))+' · '+safe(shortDate(e.date))+'</em>'+line(e.title===s.loan.type?(out?'Por pagar':'Por cobrar'):e.title,pesos(s.remaining))+
         '<progress max="'+s.loan.final+'" value="'+s.paid+'"></progress><em>'+status+'</em>'+link+(s.waived?line('Condonado',pesos(s.waived)):'')+
         (date&&s.remaining?'<em>'+(date<today()?'Venció':'Siguiente pago')+' · '+shortDate(date)+' · '+pesos(next?.remaining??s.remaining)+'</em>':'')+
         '<details><summary>Detalle e historial</summary><button class="outline" data-do="editLoan">Editar préstamo</button>'+
-        (e.note?'<p class="help">'+safe(e.note)+'</p>':'')+chips(b,e.tagIds)+'<h4>Desglose</h4>'+(purchase&&!part?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
+        (s.remaining&&['Me prestaron','Yo presté'].includes(s.loan.type)?'<button class="outline" data-do="increase">Ampliar préstamo</button>':'')+
+        '<button class="loanChanges" data-do="history">Historial de modificaciones ›</button>'+
+        (e.note?'<p class="help">'+safe(e.note)+'</p>':'')+chips(b,e.tagIds)+'<h4>Desglose</h4>'+(purchase&&!part?line('Precio de compra',pesos(purchase.cents))+line('Cargos de tarjeta',pesos(purchase.terms?.fee||0)):line('Original',pesos(e.cents)))+(s.added?line('Ampliaciones',pesos(s.added)):'')+line('Total pactado',pesos(s.loan.final))+line('Capital pendiente',pesos(s.capital))+line('Intereses y cargos pendientes',pesos(s.fees))+
         (s.dues.length?'<h4>Cuotas</h4>':'')+s.dues.map(d=>line(shortDate(d.date),(d.remaining?pesos(d.remaining)+' pendiente':d.forgiven?'Resuelta':'Cubierta ✓')+(d.forgiven?' · '+pesos(d.forgiven)+' condonado':''))).join('')+'<h4>Historial</h4>'+log+'</details>'+
         (s.remaining?(grouped?'':'<em>Neto con '+safe(name(b,e))+' · '+pesos(Math.abs(n))+(n>0?' a favor':n<0?' por pagar':'')+'</em>')+'<div class="loanLine">'+
         (!out?'<button data-do="forgive">Condonar</button>':'')+
@@ -140,9 +145,37 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       detail.open=details.has(e.id)
       detail.ontoggle=()=>{if(detail.isConnected)detail.open?details.add(e.id):details.delete(e.id)}
       el.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+        if(btn.dataset.do==='history'){
+          $('journal').dispatchEvent(new CustomEvent('loan-history',{detail:e.id}))
+          return
+        }
+        if(btn.dataset.do==='increase'){
+          form('Ampliar préstamo',line(e.title,pesos(s.remaining))+field('increaseValue','Capital adicional')+
+            field('increaseDate','Fecha de entrega',today(),'date')+
+            '<p class="help">Registra una nueva entrega sin intereses. '+(s.dues.length?'Se suma a la última cuota del '+shortDate(s.dues.at(-1)!.date)+'.':'Se conserva el vencimiento original.')+'</p><div id="loanPreview" class="loanBox"></div>',
+            ()=>saveCorrection(b,e,build()),true)
+          setAccount(b,e)
+          function build(){return increaseLoan(b,e,cash('increaseValue'),val('increaseDate'),val('loanAccount'))}
+          previewEdit(b,e,build)
+          return
+        }
+        if(btn.dataset.do==='movePay'){
+          const x=s.events[Number(btn.dataset.payment)]!
+          const list=targets(b,e,x.date).filter(r=>r.s.remaining>=x.cents)
+          if(!list.length){alert('Ningún otro préstamo compatible cubre este abono completo.');return}
+          const dest=()=>list[$<HTMLSelectElement>('moveTarget').selectedIndex]!
+          const build=()=>movePayment(b,x,dest().e.id)
+          form('Trasladar abono',line(e.title,pesos(x.cents))+pick('moveTarget','Destino · '+safe(name(b,e)),list.map(r=>r.e.title+' · '+shortDate(r.e.date)+' · '+pesos(r.s.remaining)))+
+            '<p class="help">La cuenta, la fecha y el importe se conservan. Se recalculan los intereses del destino.</p><div id="moveSummary"></div>',
+            ()=>saveCorrection(b,dest().e,build()))
+          const preview=()=>$('moveSummary').innerHTML=line('Pendiente de origen',pesos(s.remaining+x.cents))+line('Pendiente de destino',pesos(dest().s.remaining-x.cents))+line('Intereses incluidos',pesos(feeFor(dest().s,x.cents)))
+          $('moveTarget').onchange=preview
+          preview()
+          return
+        }
         if(btn.dataset.do==='editLoan')return loanForm(e)
         if(btn.dataset.do==='editPay'||btn.dataset.do==='removePay'){
-          const x=s.payments[Number(btn.dataset.payment)]!
+          const x=s.events[Number(btn.dataset.payment)]!
           if(btn.dataset.do==='editPay')return editPayment(e,x)
           if(!confirm('¿Eliminar el abono de '+pesos(x.cents)+' del '+shortDate(x.date)+' y revertirlo en '+find(b,x.account).name+'?'))return
           try{saveCorrection(b,e,revisePayment(b,x.id))}catch(err){alert((err as Error).message)}
@@ -157,8 +190,8 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
           return
         }
         if(btn.dataset.do!=='undo')return pay(e,btn.dataset.do==='offset')
-        const last=progress(b,e).payments[0]||e
-        if(confirm(last===e&&purchase?'¿Eliminar también la compra de la tarjeta y revertir su saldo?':last.loan!.pair?'¿Deshacer ambos lados de la compensación?':'¿Eliminar este registro y revertir su movimiento?')){
+        const last=progress(b,e).events[0]||e
+        if(confirm(last===e&&purchase?'¿Eliminar también la compra de la tarjeta y revertir su saldo?':last.loan!.increase?'¿Revertir la ampliación y su movimiento?':last.loan!.pair?'¿Deshacer ambos lados de la compensación?':'¿Eliminar este registro y revertir su movimiento?')){
           try{const reverted=undo(b,last);input('statusLoan').value='Activos';commit(reverted)}catch(err){alert((err as Error).message)}
         }
       })
@@ -201,13 +234,23 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     options(b,b.items.filter(a=>a.type==='account'&&own(a)&&(enabled(b,a)||a.id===e.account)),'loanAccount',e.account)
     sync()
   }
+  function resolveCorrection(b:Book,e:Entry,build:()=>Book,approve:(next:Book)=>void){
+    try{approve(build())}catch(err){
+      if(!(err instanceof Surplus))throw err
+      const {base,payment,extra}=err
+      form('Revisar excedente',line(e.title,pesos(payment.cents))+
+        '<p class="help">La corrección deja dinero libre del cobro del '+shortDate(payment.date)+'. Revisa cómo aplicarlo antes de guardar.</p>'+excessBox,()=>approve(distribution.apply(base,payment,extra)))
+      const distribution=mountExcess(base,base.entries.find(x=>x.id===e.id)!)
+      distribution.show(extra,payment.date)
+    }
+  }
   function editPayment(e:Entry,x:Entry){
     const b=get()
     const build=()=>revisePayment(b,x.id,{account:val('loanAccount'),date:val('payDate'),cents:cash('paid'),fee:amount(val('charge')||'0',true)})
     form('Editar abono',line(name(b,e),e.title)+field('paid','Importe',num(x.cents))+field('payDate','Fecha',x.date,'date')+
       field('charge','Intereses y cargos incluidos',num(x.loan!.fee))+
       (x.loan!.extra?'<p class="help">Los intereses incluyen el excedente registrado de '+pesos(x.loan!.extra)+'.</p>':'')+
-      '<div id="loanPreview" class="loanBox" aria-live="polite"></div>',()=>saveCorrection(b,e,build()),true)
+      '<div id="loanPreview" class="loanBox" aria-live="polite"></div>',()=>resolveCorrection(b,e,build,next=>saveCorrection(b,e,next)),true)
     setAccount(b,x)
     previewEdit(b,x,build)
   }
@@ -238,9 +281,11 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       field('origin','Fecha de origen',today(),'date')+pick('plan','Pagos',['Libres','Fecha límite','Cuotas fijas','Personalizados'])+
       '<div id="schedule"></div>'+(edit?metadata(b,edit)+'<div id="loanPreview" class="loanBox" aria-live="polite"></div>':''),()=>{
         if(edit){
-          const after=build(),warnings=warning(b,edit,after)
+          resolveCorrection(b,edit,build,after=>{
+          const warnings=warning(b,edit,after)
           if(warnings.length&&!confirm(warnings.join('\n')+'\n\n¿Guardar la corrección?'))return
           saveCorrection(b,edit,after)
+          })
           return
         }
         let next=get(),person=val('party')
@@ -258,7 +303,7 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       $('newParty').hidden=!!val('party')
       if(edit){
         $('accountArea').hidden=!edit.account
-        $('loanHint').textContent='Los cambios se aplican al movimiento original.'
+        $('loanHint').textContent='Los cambios se aplican al movimiento original. Las ampliaciones se suman por separado.'
         return
       }
       $('accountArea').hidden=types.indexOf(val('loanType') as Loan['type'])>=3
@@ -324,23 +369,25 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
       field('paid','Importe',num(suggested))+field('payDate','Fecha',today(),'date')+
       (!offset&&s.payments.length?'<p class="help">Puedes registrar un pago anterior. Se ordenará por fecha en el historial.</p>':'')+
       '<div id="feeArea">'+field('charge','Intereses y cargos incluidos')+'<em>Propuesta proporcional. Ajusta el desglose según tu comprobante.</em></div>'+
-      '<div id="excess" hidden>'+pick('extraChoice','¿Cómo registrar el excedente?',['Seleccionar','Ingreso por intereses','Corregir importe'])+'</div>',()=>{
+      excessBox,()=>{
         const n=cash('paid'),extra=Math.max(0,n-s.remaining)
-        if(extra&&(offset||out||val('extraChoice')!=='Ingreso por intereses'))throw Error('Revisa el excedente antes de guardar.')
+        if(extra&&(offset||out))throw Error('Revisa el excedente antes de guardar.')
         const other=offset?others[$<HTMLSelectElement>('against').selectedIndex]:undefined
-        const after=settle(get(),e,val('payDate'),n,val('loanAccount'),amount(val('charge'),true),other,extra)
-        store(after,false,n>=s.remaining?'Liquidados':undefined)
+        const base=settle(get(),e,val('payDate'),n-extra,val('loanAccount'),amount(val('charge'),true),other)
+        const after=extra?distribution.apply(base,base.entries[0]!,extra):base
+        store(after,!!extra,n>=s.remaining?'Liquidados':undefined)
       },!offset)
+    const distribution=mountExcess(b,e)
     $('feeArea').hidden=!s.fees
     const suggest=()=>{
       try{
         const n=cash('paid')
         input('charge').value=num(feeFor(s,n))
-        $('excess').hidden=out||offset||n<=s.remaining
+        distribution.show(out||offset?0:Math.max(0,n-s.remaining),val('payDate'))
         $('loanHint').textContent=offset?'Reduce ambas deudas sin mover dinero entre cuentas.':'Capital · '+pesos(Math.min(n,s.remaining)-feeFor(s,n))
       }catch{$('loanHint').textContent=''}
     }
-    $('paid').oninput=suggest
+    $('payDate').onchange=$('paid').oninput=suggest
     $('charge').oninput=()=>{
       try{$('loanHint').textContent='Capital · '+pesos(Math.min(cash('paid'),s.remaining)-amount(val('charge'),true))}catch{$('loanHint').textContent=''}
     }

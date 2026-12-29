@@ -1,4 +1,16 @@
-# YESS 4.0 · Alpha 16.3.2.1
+# YESS 4.0 · Alpha 16.3.2.2
+
+## Alpha 16.3.2.2 · Excedentes, ampliaciones e historial
+
+En **Deudas → Cobrar**, elige primero el préstamo que te indicaron. Si recibes más de lo pendiente, revisa el reparto sugerido por antigüedad. Puedes elegir el saldo menor primero, escribir importes por préstamo u omitir el reparto. Solo se ofrecen préstamos compatibles de la misma persona abiertos en la fecha del cobro.
+
+Por ejemplo, recibes $100 para liquidar $41.28 de Pastel. Si eliges el saldo menor primero y quedan Queso por $20 y Comida por $80, se aplican $20 a Queso y $38.72 a Comida. En Movimientos aparecen tres cobros vinculados, por un total de $100. Para cualquier resto elige ingreso por intereses, devolución inmediata (queda el neto), deuda sin plazo o resguardo de esa persona. También puedes corregir la cifra antes de guardar.
+
+En **Detalle e historial** puedes ampliar un préstamo de dinero activo. El capital adicional se registra en la fecha de entrega y aumenta la última cuota cuando hay plazos. Los intereses pactados se conservan. Para trasladar un abono individual completo elige otro préstamo con saldo suficiente, de la misma persona y sentido. Se conservan fecha, importe y cuenta y se recalcula el interés aplicable.
+
+Si una corrección deja un excedente se ofrece repartirlo cuando cabe en parte del cobro corregido o del último cobro ordinario. Si consume el cobro completo o afecta varios, revisa los abonos individualmente. **Historial de modificaciones** filtra los últimos 50 cambios locales del libro. Revisa el conjunto de cambios antes de deshacer un reparto.
+
+Antes de cambiar de versión exporta el JSON. Usa la misma versión en tus dispositivos para leer ampliaciones y devoluciones.
 
 ## Alpha 16.3.2.1 · Corregir préstamos y abonos
 
@@ -368,7 +380,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.3.2.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.3.2.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

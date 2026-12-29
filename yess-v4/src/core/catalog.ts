@@ -50,7 +50,7 @@ export function profile(b:Book,a:Item){
     if(owed(s.loan))debt+=s.remaining
     else{
       receivable+=s.remaining
-      lent+=e.cents
+      lent+=e.cents+s.added
       recovered+=s.paid-s.waived
       forgiven+=s.waived
     }

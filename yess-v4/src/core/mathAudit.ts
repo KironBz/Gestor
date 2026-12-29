@@ -29,7 +29,7 @@ export function mathAudit(b:Book,m:string){
   for(const e of b.entries){
     if(e.loan&&!e.loan.opening){
       const id=e.loan.id
-      loans.set(id,(loans.get(id)??0n)+BigInt(e.cents)-BigInt(e.loan.extra??0))
+      loans.set(id,(loans.get(id)??0n)+BigInt(e.loan.increase?-e.cents:e.cents)-BigInt(e.loan.extra??0))
     }
     if(!e.account)continue
     const amount=BigInt(e.cents),delta=e.kind==='Ingreso'?amount:-amount-BigInt(e.terms?.fee??0)
@@ -38,7 +38,7 @@ export function mathAudit(b:Book,m:string){
     if(month(e.date)===m){
       if(wallets.has(e.account)){
         flow+=delta
-        if(e.to&&creditIds.has(e.to)||e.loan&&!e.loan.opening&&e.kind==='Gasto')paid+=amount
+        if(e.to&&creditIds.has(e.to)||e.loan&&!e.loan.opening&&!e.loan.increase&&e.kind==='Gasto')paid+=amount
         if(e.renewal)regular+=amount
       }
       if(e.to&&wallets.has(e.to))flow+=amount

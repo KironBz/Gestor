@@ -6,7 +6,7 @@ export const types=['Yo presté','Me prestaron','Pagué por alguien','Pagaron po
 export type LoanType=typeof types[number]
 export type Due={date:string,cents:number}
 export type Loan={purchase?:string,type:LoanType,final:number,plan:Due[],deadline?:string}
-export type Link={waived?:boolean,id:string,opening?:Loan,fee:number,pair?:string,extra?:number}
+export type Link={increase?:boolean,refund?:number,waived?:boolean,id:string,opening?:Loan,fee:number,pair?:string,extra?:number}
 export type Rule={name:string,cents:number,start:string,end?:string}
 export type Policy={weight?:number,limit:number,mode:'Informativo'|'Preventivo'|'Restrictivo',rules:Rule[]}
 export const policy=(b:Book):Policy=>b.policy??{limit:50000,mode:'Informativo',rules:[]}
@@ -32,8 +32,11 @@ export function schedule(total:number,count:number,date:string,freq:string,first
   return Array.from({length:count},(_,i)=>({date:shift(first||date,i+(first?0:1),freq),cents:Math.floor(total/count)+(i<total%count?1:0)}))
 }
 export function progress(b:Book,start:Entry,until='9999-12-31'){
-  const loan=start.loan!.opening!
-  const payments=b.entries.filter(e=>e.loan?.id===start.id&&!e.loan.opening&&e.date<=until).sort((a,b)=>b.date.localeCompare(a.date))
+  const origin=start.loan!.opening!
+  const events=b.entries.filter(e=>e.loan?.id===start.id&&!e.loan.opening&&e.date<=until).sort((a,b)=>b.date.localeCompare(a.date))
+  const payments=events.filter(e=>!e.loan!.increase)
+  const added=events.reduce((n,e)=>n+(e.loan!.increase?e.cents:0),0)
+  const loan=added?{...origin,final:origin.final+added,plan:origin.plan.map((d,i)=>i===origin.plan.length-1?{...d,cents:d.cents+added}:d)}:origin
   let paid=0,interest=0
   for(const e of payments){paid+=e.cents-(e.loan!.extra||0);interest+=e.loan!.fee-(e.loan!.extra||0)}
   const waived=payments.reduce((n,e)=>n+(e.loan!.waived?e.cents:0),0)
@@ -45,7 +48,7 @@ export function progress(b:Book,start:Entry,until='9999-12-31'){
     const forgiven=Math.min(d.cents,Math.max(0,offset-(loan.final-waived)))
     return {...d,applied,forgiven,remaining:d.cents-applied-forgiven}
   })
-  return {loan,payments,paid,waived,dues,remaining:loan.final-paid,fees:loan.final-start.cents-interest,capital:start.cents-paid+interest}
+  return {loan,events,added,payments,paid,waived,dues,remaining:loan.final-paid,fees:origin.final-start.cents-interest,capital:start.cents+added-paid+interest}
 }
 export function feeFor(s:ReturnType<typeof progress>,amount:number){
   if(!s.remaining)return 0
@@ -61,7 +64,10 @@ export function validateLoans(b:Book){
     const start=b.entries.find(x=>x.id===id)
     const l=start?.loan?.opening
     check(start&&l&&start.person&&start.person===e.person&&e.date>=start.date&&!e.to,'Revisa la persona y fecha del préstamo.')
-    check(e.kind===((opening?owed(l):!owed(l))?'Ingreso':'Gasto'),'Sentido incorrecto.')
+    const {increase,refund}=e.loan
+    if(increase!==undefined)check(increase===true&&!opening&&!pair&&!extra&&!fee&&!e.loan.waived&&!l.purchase&&['Yo presté','Me prestaron'].includes(l.type),'Ampliación incompatible.')
+    if(refund!==undefined)check(money(refund)&&!opening&&!increase&&!pair&&!e.loan.waived&&!extra&&!owed(l),'Devolución incompatible.')
+    check(e.kind===((opening||increase?owed(l):!owed(l))?'Ingreso':'Gasto'),'Sentido incorrecto.')
     if(e.loan.waived)check(!owed(l)&&!opening&&!pair&&!extra,'Condonación inválida.')
     const virtual=!!pair||!!e.loan.waived||!!opening&&(financed(l)||!!l.purchase)
     check(virtual?!e.account:!!e.account&&own(find(b,e.account)),'Usa una cuenta propia.')
@@ -76,6 +82,14 @@ export function validateLoans(b:Book){
       }
       check(!l.plan.length||l.plan.length<=600&&sum===l.final,'Las cuotas deben sumar el monto final.')
       const s=progress(b,e)
+      if(s.added){
+        check(money(s.loan.final),'El total ampliado supera el máximo.')
+        let available=0
+        for(const d of [...new Set(s.events.map(x=>x.date))].sort()){
+          for(const x of s.events)if(x.date===d)available+=x.loan!.increase?x.cents:-(x.cents-x.loan!.fee)
+          check(available>=-start.cents,'Un abono supera el capital disponible en su fecha.')
+        }
+      }
       check(s.remaining>=0&&s.capital>=0&&s.fees>=0,'El abono excede el capital o los intereses pendientes.')
     }else if(pair){
       const other=b.entries.find(x=>x.id===pair)
@@ -110,7 +124,7 @@ export function settle(b:Book,start:Entry,date:string,cents:number,account:strin
 }
 export function undo(b:Book,e:Entry){
   const origin=b.entries.find(x=>x.id===e.loan?.id)
-  check(e.loan&&origin?.loan?.opening&&(progress(b,origin).payments[0]??origin).id===e.id,'Deshaz primero el último abono.')
+  check(e.loan&&origin?.loan?.opening&&(progress(b,origin).events[0]??origin).id===e.id,'Deshaz primero el último abono.')
   const purchase=e.loan.opening?.purchase
   check(!purchase||!b.entries.find(x=>x.id===purchase)?.parts,'Elimina la compra dividida desde Actividad.')
   return validate({...b,entries:b.entries.filter(x=>x.id!==e.id&&x.id!==e.loan!.pair&&x.id!==purchase),revision:b.revision+1})
@@ -158,10 +172,10 @@ export function monthly(b:Book,m:string){
     if(economicKind(e)==='Ingreso')income+=spending(e)
     else expense+=spending(e)
     if(!e.account||related(b,e))continue
-    if(e.loan&&e.kind==='Gasto'&&e.loan.opening)lent+=e.cents
-    if(e.loan&&e.kind==='Ingreso'&&!e.loan.opening)recovered+=e.cents-e.loan.fee
-    if(e.loan&&e.kind==='Ingreso'&&e.loan.opening)received+=e.cents
-    if(e.loan&&e.kind==='Gasto'&&!e.loan.opening){paid+=e.cents;returned+=e.cents-e.loan.fee}
+    if(e.loan&&e.kind==='Gasto'&&(e.loan.opening||e.loan.increase))lent+=e.cents
+    if(e.loan&&e.kind==='Ingreso'&&!e.loan.opening&&!e.loan.increase)recovered+=e.cents-e.loan.fee
+    if(e.loan&&e.kind==='Ingreso'&&(e.loan.opening||e.loan.increase))received+=e.cents
+    if(e.loan&&e.kind==='Gasto'&&!e.loan.opening&&!e.loan.increase){paid+=e.cents;returned+=e.cents-e.loan.fee}
   }
   for(const net of simple.values())debt+=Math.max(0,-net)
   const actual=paid+due+recurring

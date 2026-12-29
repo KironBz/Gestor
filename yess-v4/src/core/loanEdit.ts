@@ -1,3 +1,4 @@
+import {checkSurplus} from './loanActions'
 import {enabled,find,own,today,validate,type Entry,type Book} from './ledger'
 import {progress,type Due} from './loans'
 
@@ -14,9 +15,10 @@ function account(b:Book,id:string,old:string){
 function checkDate(date:string){
   if(!date||date>today())throw Error('Revisa la fecha. No puede ser futura.')
 }
-function finish(b:Book,entries:Entry[],start:Entry){
+function finish(b:Book,entries:Entry[],start:Entry,preferred?:string){
   const next={...b,entries,revision:b.revision+1}
   const s=progress(next,start)
+  checkSurplus(next,start,preferred)
   if(s.remaining<0)throw Error('El total es menor que lo ya cubierto. Revisa los abonos antes de guardar.')
   if(s.capital<0||s.fees<0)throw Error('El desglose de capital e intereses entra en conflicto con los abonos. Revisa los intereses de cada pago.')
   return validate(next)
@@ -52,7 +54,7 @@ export function reviseLoan(b:Book,id:string,c:LoanChanges){
 }
 export function revisePayment(b:Book,id:string,c?:PaymentChanges){
   const e=b.entries.find(x=>x.id===id),link=e?.loan
-  if(!e||!link||link.opening||link.pair||link.waived||!e.account)throw Error('Solo se pueden corregir abonos y cobros individuales.')
+  if(!e||!link||link.opening||link.increase||link.pair||link.waived||!e.account)throw Error('Solo se pueden corregir abonos y cobros individuales.')
   const start=b.entries.find(x=>x.id===link.id)!
   if(!c)return finish(b,b.entries.filter(x=>x!==e),start)
   checkDate(c.date)
@@ -60,5 +62,5 @@ export function revisePayment(b:Book,id:string,c?:PaymentChanges){
   account(b,c.account,e.account)
   if(c.cents<=(link.extra??0))throw Error('El pago debe cubrir el excedente ya registrado.')
   const row={...e,account:c.account,date:c.date,cents:c.cents,loan:{...link,fee:c.fee}}
-  return finish(b,b.entries.map(x=>x===e?row:x),start)
+  return finish(b,b.entries.map(x=>x===e?row:x),start,id)
 }

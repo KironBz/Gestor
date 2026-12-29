@@ -17,6 +17,8 @@ function title(j:Journal){
   const r=j.rows[0]
   if(!r)return j.fields.map(k=>sections[k]).join(' · ')||'Orden de movimientos'
   const e=(r.before??r.after)!
+  if(e.loan?.increase)return 'Ampliación de préstamo'
+  if(r.before?.loan&&r.after?.loan&&r.before.loan.id!==r.after.loan.id)return 'Traslado de abono'
   const label=e.loan?'Préstamo':e.renewal?'Suscripción':e.parts?'Compra dividida':e.kind
   return label+' · '+(!r.before?'Alta':!r.after?'Eliminación':'Edición')
 }
@@ -26,6 +28,12 @@ function describe(e:Entry|undefined,b:Book){
   const category=account(e.category)
   return [e.title||e.kind,pesos(e.cents),dateLabel(e.date),account(e.account),e.to&&'→ '+account(e.to),
     category!==e.title&&category,e.person&&account(e.person),...e.tagIds?.map(id=>b.tags?.find(t=>t.id===id)?.name)??[],
+    e.loan?.opening&&'Total pactado '+pesos(e.loan.opening.final),
+    e.loan?.opening?.deadline&&'Vence '+dateLabel(e.loan.opening.deadline),
+    e.loan?.opening?.plan.length?e.loan.opening.plan.length+' cuotas':undefined,
+    e.loan?.increase&&'Ampliación',e.loan?.fee?'Intereses '+pesos(e.loan.fee):undefined,
+    e.loan?.refund?'Devuelto '+pesos(e.loan.refund):undefined,
+    e.claim&&'Ponderación '+e.claim.weight+' %',
     e.note].filter(Boolean).join(' · ')
 }
 function describeRecord(x:object){
@@ -60,15 +68,16 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
     return btn
   }
   const error=(e:unknown)=>{status.textContent=(e as Error).message}
-  let selected:string|undefined
+  let selected:string|undefined,loan=false
+  const relates=(r:Journal['rows'][number])=>loan?[r.before,r.after].some(e=>e?.loan?.id===selected||e?.claim?.id===selected||e?.parts?.some(p=>p.claim?.id===selected)):r.id===selected
   async function list(message=''){
     reset('Consultando historial…')
     if(temp()){reset('El historial está disponible en libros guardados. La copia temporal no registra cambios.');return}
     try{
       await flush()
       const history=await db.history()
-      const log=selected?history.filter(j=>j.rows.some(r=>r.id===selected)):history
-      reset(message||(selected?'Este movimiento · '+log.length+' cambios':db.current.name+' · '+log.length+' de '+capacity+' cambios'))
+      const log=selected?history.filter(j=>j.rows.some(relates)):history
+      reset(message||(selected?(loan?'Este préstamo · ':'Este movimiento · ')+log.length+' cambios':db.current.name+' · '+log.length+' de '+capacity+' cambios'))
       add(body,'p','En este navegador desde la Alpha 15.2. El historial no se incluye en respaldos ni en Gist.')
       if(!log.length){add(body,'strong',selected?'Sin cambios para esta operación entre los últimos 50 del libro.':'Aún no hay cambios guardados.');return}
       const filters=add(body,'div','')
@@ -82,7 +91,7 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
           const card=button(results,'',()=>preview(j),'journalCard')
           add(card,'small','#'+j.seq+' · '+when(j.time))
           add(card,'strong',title(j)+' ›')
-          const r=selected?j.rows.find(r=>r.id===selected):j.rows[0]
+          const r=selected?j.rows.find(relates):j.rows[0]
           if(r){
             const e=(r.after??r.before)!
             add(card,'span',(e.title||e.kind)+' · '+(r.before&&r.after&&r.before.cents!==r.after.cents?pesos(r.before.cents)+' → ':'')+pesos(e.cents))
@@ -114,6 +123,13 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
       const row=add(body,'article','')
       add(row,'small','Antes');add(row,'div',describe(r.before,older))
       add(row,'small','Después');add(row,'div',describe(r.after,newer))
+      for(const [label,e] of [['Antes',r.before],['Después',r.after]] as const){
+        const plan=e?.loan?.opening?.plan
+        if(!plan?.length)continue
+        const box=add(row,'details','')
+        add(box,'summary',label+' · Ver cuotas')
+        for(const d of plan)add(box,'div',dateLabel(d.date)+' · '+pesos(d.cents))
+      }
     }
     for(const k of j.fields){
       const row=add(body,'article','')
@@ -169,11 +185,16 @@ export function mountJournal(db:Library,get:()=>Book,commit:(b:Book,seq:number)=
       }catch(e){error(e)}
     },'primary')
   }
+  dlg.addEventListener('loan-history',ev=>{
+    loan=true;selected=(ev as CustomEvent<string>).detail
+    dlg.showModal();void list()
+  })
   dlg.addEventListener('entry-history',ev=>{
+    loan=false
     selected=(ev as CustomEvent<string>).detail
     dlg.showModal();void list()
   })
   for(const id of ['openJournal','journalFromDiag'])$(id).onclick=()=>{
-    selected=undefined;dlg.showModal();void list()
+    loan=false;selected=undefined;dlg.showModal();void list()
   }
 }

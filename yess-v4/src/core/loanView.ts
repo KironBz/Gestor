@@ -49,6 +49,7 @@ export function loanView(b:Book,status:string,order:string,search:string,showMon
   return {list,groups,totals,debit,credit}
 }
 export function loanEvent(x:Entry){
+  if(x.loan!.increase)return {label:'Ampliación',color:x.kind==='Ingreso'?'in':'out',sign:x.kind==='Ingreso'?'+':'−'}
   if(x.loan!.pair)return {label:'Compensación',color:'offset',sign:''}
   if(x.loan!.waived)return {label:'Condonación',color:'neutral',sign:''}
   if(!x.account)return {label:'Origen sin efectivo',color:'neutral',sign:''}

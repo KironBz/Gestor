@@ -27,6 +27,8 @@ for(const width of [320,1366]){
     await click('new')
     await expect(p.locator('#editor')).toBeVisible()
     await p.keyboard.press('Escape')
+    await expect(p.locator("#editor")).toBeVisible()
+    await p.keyboard.press("Escape")
     await click('loansNav');await click('showCredit')
     await expect(p.locator('#screenSlot #cards')).toBeVisible()
     await click('showDebts')

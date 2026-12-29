@@ -52,7 +52,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>Alpha 16.1.1 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>Alpha 16.2.1 · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -100,13 +100,15 @@
 <section class="loanBox" id="mergePreview" aria-live="polite"></section></div>
 <div class="actions"><button data-close>Cancelar</button><button class="primary" id="mergeConfirm">Confirmar fusión</button></div></dialog>
 <dialog id="history"><div class="top"><h3 id="historyName"></h3><button data-close aria-label="Cerrar">✕</button></div><div id="historyBody" class="fields"></div></dialog>
-<dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
+<dialog id="editor"><form id="entry"><div class="top"><h3 id="caption"></h3><button type="button" id="switchView" hidden></button><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
-<div id="types"></div><button type="button" id="entryLoans">🤝 Préstamos y abonos →</button>
+<div id="guideStep" hidden></div><div id="types"></div><button type="button" id="entryLoans">🤝 Préstamos y abonos →</button>
 <div id="smartTitle"><input maxlength="70" id="title" aria-label="Título opcional" autocomplete="off" placeholder="Título opcional"><button type="button" id="autoToggle" aria-label="Autocompletado local"></button></div>
 <div id="advice" role="status" hidden></div>
 <div class="moneyHead"><label for="amount">Importe · MXN</label><button type="button" id="mode"><i data-lucide="keyboard"></i><span id="modeText"></span></button></div>
-<div class="moneyBox"><span>$</span><input id="amount" inputmode="decimal" placeholder="0.00" required maxlength="13" autocomplete="off"><button id="clear" type="button" aria-label="Borrar importe">Limpiar</button></div>
+<div class="moneyBox"><span>$</span><input id="amount" inputmode="decimal" placeholder="0.00" required maxlength="80" autocomplete="off"><button id="clear" type="button" aria-label="Borrar importe">Limpiar</button></div>
+<div id="operation"><output id="result" aria-live="polite"></output><button type="button" id="special">Más operaciones</button></div>
+<div id="operators"></div>
 <div id="pad" hidden role="group" aria-label="Teclado numérico"></div>
 <div class="grid"><div class="pickField" id="from">Cuenta<select id="account" hidden></select><button type="button" id="pick-account" aria-haspopup="dialog"></button></div>
 <div class="pickField" id="target">Destino<select id="to" hidden></select><button type="button" id="pick-to" aria-haspopup="dialog"></button></div>
@@ -115,7 +117,7 @@
 <label>Modalidad<select id="purchaseMode"><option>Contado</option><option>Meses sin intereses</option><option>Meses con intereses</option></select></label>
 <div class="cardPair"><label id="monthsLabel">Meses<input id="termMonths" type="number" min="2" max="120" value="3"></label><label id="costLabel">Total con intereses<input id="termTotal" inputmode="decimal" placeholder="MXN"></label></div>
 </div><p class="help" id="cardHint" hidden></p>
-<label>Fecha<input type="date" id="date" required></label>
+<div id="when"><div><button type="button" id="dateToday">Hoy</button><button type="button" id="dateYesterday">Ayer</button></div><label>Fecha<input type="date" id="date" required></label><label>Hora opcional<input type="time" id="entryTime"></label></div>
 <label class="tick" id="splitToggle" hidden><input type="checkbox" id="divide"> Dividir compra</label>
 <div id="splitArea" hidden><div id="divisions"></div><button id="addPart" type="button">+ Añadir parte</button><p id="difference" role="status"></p></div>
 <div id="forArea" hidden><label class="tick"><input type="checkbox" id="forSomeone"> Compré para otra persona</label></div>
@@ -127,8 +129,11 @@
 <p class="help" id="weightPreview"></p></section>
 <details id="details"><summary>Notas y etiquetas</summary><label>Notas<textarea maxlength="350" id="note"></textarea></label>
 <button type="button" class="outline" id="entryTags">🏷️ Añadir etiquetas</button></details>
-</div><p id="error" role="alert"></p>
-<div class="actions"><button type="button" id="remove">Eliminar</button><button class="primary" id="save">Guardar</button></div></form></dialog>
+<label class="tick" id="repeatLine"><input type="checkbox" id="repeatEntry"> Captura continua · conservar fecha y cuenta</label>
+</div><aside id="recap" hidden></aside><p id="error" role="alert"></p>
+<div class="actions"><button type="button" id="remove">Eliminar</button><button type="button" id="backStep">Atrás</button><button type="button" id="nextStep" class="primary">Siguiente</button><button type="button" id="again">Guardar y añadir otro</button><button class="primary" id="save">Guardar</button></div></form></dialog>
+<dialog id="mathOptions"><div class="top"><h3>Operaciones especiales</h3><button data-close>✕</button></div><div class="fields"><label>Dividir entre personas<input type="number" min="2" max="999" id="divisor" value="2"></label><p id="sharePreview"></p><button class="outline" id="useShare">Usar mi parte</button><button class="outline" id="roundMoney">Redondear al peso más cercano</button><p class="help">Solo cambia el importe. Para registrar quién debe cada parte, usa Dividir compra en la vista completa.</p></div></dialog>
+<dialog id="resumeEntry"><div class="fields"><h3>Movimiento sin terminar</h3><p>Hay un borrador local en este libro.</p><button id="recoverEntry" class="primary">Continuar</button> <button id="dropEntry">Descartar</button></div></dialog>
 <dialog id="tagManager">
 <div class="top"><h3>Etiquetas</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div class="tagTools"><select id="tagState" aria-label="Estado de etiquetas"><option>Activas</option><option>Archivadas</option></select><button class="primary" id="newTag">+ Etiqueta</button></div>

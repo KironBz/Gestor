@@ -170,3 +170,7 @@ El selector de mes queda en Diagnóstico. El resumen plegado conserva el mes aud
 - La cabecera admite gesto horizontal y botones. La semana muestra flujos propios hasta hoy y excluye transferencias. Próximo pago considera vencimientos pendientes y cargos programados en el horizonte de un año. Las deudas sin fecha se consultan en Deudas.
 - El orden manual de bloques tiene prioridad sobre el automático. Recordar los desgloses es opcional y empieza desactivado.
 - La paleta ofrece 20 tonos y un campo hexadecimal con vista previa. Cancelar conserva el color original.
+
+## 16.2.1 · Captura
+
+La guía comparte el formulario y las validaciones de la vista completa. A partir de 761 píxeles muestra el resumen a la derecha. En móvil se compacta debajo de los campos. Los controles de importe aceptan el teclado físico y permiten alternar con la calculadora integrada. Las operaciones especiales de compra se completan en la vista completa. El acceso directo de edición mantiene su flujo anterior.

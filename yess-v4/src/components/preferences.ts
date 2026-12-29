@@ -55,30 +55,44 @@ export function initPreferences(){
     if(!integrated)field.setSelectionRange(field.value.length,field.value.length)
   }
   function press(key:string){
-    field.value=nextAmount(field,key,replace)
+    if(field===primary&&key!=='Delete'&&key!=='Backspace'){
+      const op=/^[+*/%−×÷-]$/.test(key)
+      let s=replace&&!op?'':field.value
+      if(key==='.'&&(!s||/[+*/−×÷-]$/.test(s)))s+='0'
+      const next=s+key
+      if(next.length>80||(!op&&!/^\d{0,10}(?:[.,]\d{0,2})?$/.test(next.split(/[+*/−×÷-]/).pop()!)))return
+      field.value=next
+    }else field.value=nextAmount(field,key,replace)
     replace=false
     field.dispatchEvent(new Event('input',{bubbles:true}))
     field.scrollLeft=field.scrollWidth
     $('error').textContent=''
   }
   keys(pad,press)
+  for(const key of ['+','−','×','÷','%']){
+    const btn=document.createElement('button')
+    btn.type='button'
+    btn.textContent=key
+    btn.onclick=()=>{activate(primary);press(key)}
+    $('operators').append(btn)
+  }
   function activate(el:HTMLInputElement){
     if(field!==el)replace=true
     field=el
-    if(el===primary)$('entry').querySelector('.moneyBox')!.after(pad)
+    if(el===primary)$('operators').after(pad)
     else $('purchase').append(pad)
   }
   for(const el of [primary,cost])el.onfocus=()=>activate(el)
   primary.onkeydown=cost.onkeydown=event=>{
     const key=event.key===','?'.':event.key
     if(!field.readOnly||event.ctrlKey||event.metaKey||event.altKey)return
-    if(/^[0-9.]$/.test(key)||key==='Backspace'||key==='Delete'){
+    if((field===primary&&/^[+*/%-]$/.test(key))||/^[0-9.]$/.test(key)||key==='Backspace'||key==='Delete'){
       event.preventDefault()
       press(key)
     }
   }
   $('clear').onclick=()=>{activate(primary);press('Delete');field.focus()}
-  field.oninput=()=>{$('error').textContent=''}
+  field.oninput=event=>{if(event.isTrusted)replace=false;$('error').textContent=''}
   return ()=>{
     activate(primary)
     const mode=preference(compact.matches?'touch':'desktop')

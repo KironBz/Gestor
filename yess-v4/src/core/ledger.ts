@@ -40,6 +40,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  time?:string
   tagIds?:string[]
   renewal?:Renewal
   review?:string
@@ -183,6 +184,7 @@ export function validate(book:Book){
       && kinds.includes(e.kind) && Number.isSafeInteger(e.cents) && e.cents>0 && e.cents<=999999999999
       && [e.title,e.note,e.category,e.date].every(x=>typeof x==='string')
       && /^\d{4}-\d\d-\d\d$/.test(e.date) && new Date(e.date).toISOString().slice(0,10)===e.date)
+    if(e.time!==undefined)check(typeof e.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time),'Hora incorrecta.')
     if(e.person)check(find(book,e.person).type==='person')
     if(e.loan){check(e.kind!=='Transferencia')}else if(e.kind==='Transferencia'){
       check(e.to && e.to!==e.account && find(book,e.to).type==='account','Selecciona dos cuentas distintas.')

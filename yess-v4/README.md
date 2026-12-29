@@ -1,10 +1,21 @@
-# YESS 4.0 · Alpha 16.1.1
+# YESS 4.0 · Alpha 16.2.1
 
-## Alpha 16.1 · Balance y navegación
+## Alpha 16.2.1 · Captura guiada
+
+Pulsa **+** o **Movimiento**. Elige el tipo, escribe el título o sáltalo, indica el importe y selecciona cuenta y categoría. En transferencias el último paso es el destino. Las sugerencias aprendidas pueden acortar el recorrido. Toca un valor del resumen para corregirlo. Guarda en cuanto los valores visibles sean correctos.
+
+- **Vista completa** muestra el mismo movimiento con fecha, hora opcional, persona, notas, etiquetas y opciones de compra. El botón recuerda la vista elegida para el tamaño de pantalla. Escape o deslizar el encabezado hacia abajo permiten abrir la vista completa puntualmente.
+- **Enter** avanza desde título e importe. **Tab** recorre controles. **Ctrl + Enter** guarda desde el formulario. Desde el selector confirma primero la opción.
+- En el importe puedes escribir operaciones. Multiplicación y división tienen prioridad. El porcentaje en 200 − 10% equivale a descontar $20. Más operaciones permite usar una parte aproximada o redondear al peso más cercano. Para conservar el reparto exacto entre varias personas utiliza Dividir compra.
+- **Guardar y añadir otro** mantiene la fecha. La casilla Captura continua en Vista completa mantiene además la cuenta y abre otro movimiento al guardar. El aviso permite deshacer el último registro durante unos segundos si el libro no ha cambiado.
+- Al volver a pulsar + puedes recuperar o descartar el último borrador de ese libro. Se conserva localmente en el navegador. Los accesos rápidos, ediciones y copias temporales no reemplazan este borrador.
+- Consulta la [guía para iniciar con un mes completo](../docs/CORTE-MIGRACION.md) antes de reconstruir movimientos.
 
 ## Alpha 16.1.1 · Desplazamiento
 
 Tarjetas, Préstamos y Sobres permiten desplazarse hasta el final de la página. Solo se bloquea el fondo cuando se abre una ventana modal, por ejemplo al editar una tarjeta.
+
+## Alpha 16.1 · Balance y navegación
 
 Al abrir Balance ves el disponible, el total propio y el resumen de la semana. Toca el importe principal para intercambiar los saldos. Desliza la tarjeta o usa los botones para consultar la semana, el próximo pago o el cambio mensual. La semana empieza el domingo o el lunes según tu configuración y termina hoy. La comparación mensual usa ingresos menos gastos hasta el mismo día del mes anterior, con ajuste al último día si el mes es más corto.
 
@@ -280,7 +291,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Alpha16.1.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
+El archivo dist/YESS-4-Alpha16.2.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify continúa apuntando a Blazor.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

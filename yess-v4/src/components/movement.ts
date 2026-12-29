@@ -17,7 +17,7 @@ export function movement(book:Book,e:Entry){
   const category=e.to?undefined:find(book,e.category)
   const label=e.parts?'Compra dividida · '+e.parts.length+' partes':category?path(book,category):'Transferencia'
   const account=path(book,find(book,e.account))+(e.to?' → '+path(book,find(book,e.to)):'')
-  const date=dateLabel(e.date)
+  const date=dateLabel(e.date)+(e.time?' · '+safe(e.time):'')
   const sign=e.kind==='Ingreso'?'+':e.kind==='Gasto'?'−':''
   const link=e.parts?'<em>'+safe(e.parts.map(p=>p.title||find(book,p.category).name).join(' · '))+'</em>':e.review?'<em>Revisar · '+safe(e.review)+'</em>':e.claim?'<em>Para '+safe(find(book,e.person!).name)+' · '+e.claim.weight+' % inicial</em>':''
   const plan=e.terms?'<em>'+e.terms.count+(e.terms.fee?' meses · total '+pesos(e.cents+e.terms.fee):' MSI')+(e.terms.from!==e.date?' · Diferida':'')+'</em>':''

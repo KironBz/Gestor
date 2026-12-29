@@ -77,7 +77,7 @@ export function mountBooks(db:Library,flush:()=>Promise<void>,temporary:()=>bool
         const id=target!.id
         await db.remove(target!)
         try{localStorage.removeItem("yess.gist.v1."+id);localStorage.removeItem("yess.diagnostic."+id)}catch{/* Sin almacenamiento */}
-        try{localStorage.removeItem("yess.backup."+id)}catch{/* Sin preferencias */}
+        try{localStorage.removeItem("yess.backup."+id);localStorage.removeItem("yess.v4.capture."+(id==="legacy"?"":id+"."))}catch{/* Sin preferencias */}
         await show()
         // Only the new books have a private namespace. Older versions keep their own data.
         if(id!=='legacy')try{

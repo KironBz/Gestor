@@ -127,7 +127,7 @@ export function mountTags(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void){
     $('applyTags').onclick=()=>{
       try{
         if(entry)commit(assignTags(get(),entry,ids))
-        else{draft=ids;renderDraft()}
+        else{draft=ids;renderDraft();$('entryTags').dispatchEvent(new Event('change',{bubbles:true}))}
         picker.close()
       }catch(err){$('assignError').textContent=(err as Error).message}
     }
@@ -135,6 +135,6 @@ export function mountTags(get:()=>Book,commit:(b:Book)=>void,refresh:()=>void){
     picker.showModal()
   }
   $('entryTags').onclick=()=>choose()
-  return {sync,prepare,reset(){toggle(false);filter.value=''},apply(e:Entry){if(draft.length)e.tagIds=[...draft]},
+  return {sync,prepare,current:()=>[...draft],reset(){toggle(false);filter.value=''},apply(e:Entry){if(draft.length)e.tagIds=[...draft]},
     intercept(e:Entry){if(assigning)choose(e);return assigning}}
 }

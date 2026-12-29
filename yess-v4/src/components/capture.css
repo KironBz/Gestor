@@ -1,0 +1,82 @@
+#editor .top{gap:6px}
+#caption{font-size:17px;margin-right:auto}
+#switchView,#operation button,#operators button,#when button,#again,#backStep{font-size:13px;color:var(--blue);width:auto;padding:0 8px}
+#entry .fields,#entry .actions>*{min-width:0}
+#entry .actions{gap:6px}
+#entry #again{max-width:42%;line-height:1.15}
+#when{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+#when label{min-width:0;margin:0}
+#when>div{grid-column:1/-1}
+#operation,#operators{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#operators button,#when button{background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:10px;min-height:38px;flex:1}
+#operators button{font-size:20px}
+#when button{margin:10px 6px 0 0;padding:0 16px}
+#result{color:var(--blue);font-weight:650;overflow-wrap:anywhere}
+#mathOptions .outline{margin-top:9px;width:100%}
+#editor.guided{width:min(780px,100%)}
+#editor.guided #entry{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+.guided #entry>:is(.top,.actions,#error){grid-column:1/-1}
+#entry #error:empty{display:none}
+#guideStep{color:var(--muted);font-size:14px;font-weight:600;margin-bottom:14px}
+#editor.guided .fields{padding-top:22px}
+#editor.guided #smartTitle{margin:18px 0 12px}
+#editor.guided #title{font-size:16px;padding:14px 10px}
+#editor.guided #amount{font-size:26px}
+#editor.guided .fields>:is(#purchase,#cardHint,#when,#splitToggle,#splitArea,#forArea,#who,#agreement,#details,#repeatLine),
+#editor.guided:not([data-step="0"]) .fields>:is(#types,#smartTitle,#advice,#entryLoans),
+#editor.guided:not([data-step="1"]) .fields>:is(.moneyHead,.moneyBox,#operation,#operators,#pad),
+#editor.guided:not([data-step="2"],[data-step="3"]) .fields>.grid,
+#editor[data-step="2"] :is(#target,#cat),#editor[data-step="3"] #from{display:none}
+#editor.guided .grid{grid-template-columns:1fr}
+#recap{padding:16px;min-width:0;background:color-mix(in srgb,var(--blue) 6%,transparent);overflow:auto}
+#recap button{display:flex;align-items:flex-start;flex-direction:column;gap:3px;width:100%;text-align:left;padding:9px;border-radius:9px;font-size:14px;overflow-wrap:anywhere}
+#recap button:hover{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+#recap small{font-size:12px;font-weight:500;color:var(--muted)}
+#recap button:nth-child(2){font-size:20px;color:var(--blue)}
+#editor.guided #nextStep{flex:1}
+#editor.guided:not([data-step="4"]) #save{background:transparent;color:var(--blue);flex:none}
+#editor[data-step="4"] #recap{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+#editor[data-step="4"] .fields{grid-column:1/-1;padding-block:10px 0}
+#editor[data-step="4"] #entry{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#editor[data-step="4"] #recap button{min-width:0}
+#message:has(button){z-index:60;bottom:100px;max-width:94vw;padding:6px 12px}
+#message button,#undoCapture button{margin-left:12px;color:#b2d6ff}
+#undoCapture{grid-column:1/-1;background:#142c48;color:white;text-align:center;font-size:14px}
+@media(max-width:760px){
+  #editor.guided #entry{display:flex}
+  #editor.guided .fields{flex:1 1 auto;padding:12px}
+  #editor.guided .top,#editor .actions{padding:7px 10px}
+  #editor.guided .actions button{padding-inline:7px;font-size:13px}
+  #editor #caption{font-size:15px}
+  #editor .top button{flex-shrink:0}
+  #editor.guided #guideStep{margin-bottom:8px}
+  #editor.guided:not([data-step="4"]) #recap{display:flex;flex-wrap:wrap;padding:5px 8px;max-height:19dvh;flex:none}
+  #editor.guided:not([data-step="4"]) #recap button{width:auto;max-width:100%;padding:5px 7px;min-height:30px;font-size:12px}
+  #editor.guided:not([data-step="4"]) #recap small{display:none}
+  #editor[data-step="4"] #recap{padding:6px}
+  #editor[data-step="4"] .fields{flex:none}
+  #editor.guided #pad button{min-height:42px}
+  #editor.guided #pad{gap:4px;margin-top:4px}
+}
+@media(max-height:610px) and (max-width:760px){
+  #editor.guided:not([data-step="4"]) #recap{max-height:44px;flex-wrap:nowrap}
+  #editor.guided:not([data-step="4"]) #recap button{white-space:nowrap}
+}
+#editor.guided #entryLoans{margin-top:6px}
+#entry #operation{min-height:36px}
+#entry #special{min-height:36px}
+#entry #pad{grid-template-columns:repeat(3,minmax(0,1fr))}
+#entry #pad button{min-width:0}
+@media(max-width:960px){
+  body #message:has(button){bottom:calc(149px + env(safe-area-inset-bottom))}
+}
+@media(max-height:620px) and (max-width:760px){
+  #editor.guided #caption{font-size:14px}
+  #editor.guided #guideStep{margin:0 0 4px}
+  #editor.guided .fields{padding-block:6px}
+  #editor.guided #mode,#editor.guided #clear{min-height:34px}
+  #editor.guided #amount{font-size:22px}
+  #editor.guided #pad button{min-height:38px}
+  #editor.guided #operators button{min-height:34px}
+  #editor.guided:not([data-step="4"]) #recap button:nth-child(n+5){display:none}
+}

@@ -74,6 +74,7 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void){
     $('error').textContent=''
     sync()
     modal.close()
+    modal.dispatchEvent(new CustomEvent('selected',{detail:field}))
   }
   function row(item:Item,text:string,detail:string,branch:boolean){
     const button=document.createElement('button')

@@ -7,6 +7,7 @@ const names={amount:'Importe',account:'Cuenta',category:'Categoría',person:'Per
 const key='yess.v4.ui.auto'
 export function mountHabits(get:()=>Book,kind:()=>Kind,sync:()=>void){
   const title=input('title'),panel=$('advice'),toggle=$('autoToggle')
+  const matches=new Set<Field>()
   const locked=new Set<Field>(),applied=new Map<Field,string>()
   let enabled=true,active=false,busy=false,dismissed=false
   try{enabled=localStorage.getItem(key)!=='off'}catch{/* Preferencia de sesión */}
@@ -29,6 +30,7 @@ export function mountHabits(get:()=>Book,kind:()=>Kind,sync:()=>void){
     }finally{busy=false}
   }
   function undo(){
+    matches.clear()
     for(const [field,old] of applied){
       mark(field,false)
       if(!locked.has(field))write(field,old)
@@ -57,6 +59,7 @@ export function mountHabits(get:()=>Book,kind:()=>Kind,sync:()=>void){
       if(locked.has(field)&&!cleared)continue
       const el=input(field)
       if(field!=='amount'&&!Array.from($<HTMLSelectElement>(field).options).some(o=>o.value===value))continue
+      if(auto&&!cleared)matches.add(field)
       if(el.value===value)continue
       const label=field==='amount'?pesos(Math.round(Number(value)*100)):path(b,find(b,value))
       if(auto&&!cleared){
@@ -91,6 +94,7 @@ export function mountHabits(get:()=>Book,kind:()=>Kind,sync:()=>void){
   }
   function reset(allow:boolean){
     for(const f of fields)mark(f,false)
+    matches.clear()
     applied.clear()
     locked.clear()
     active=allow
@@ -99,5 +103,5 @@ export function mountHabits(get:()=>Book,kind:()=>Kind,sync:()=>void){
     panel.hidden=true
     panel.replaceChildren()
   }
-  return {reset,draw,undo}
+  return {reset,draw,undo,matches:(f:Field)=>matches.has(f)}
 }

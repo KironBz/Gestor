@@ -266,3 +266,9 @@ El libro conserva la versión 4. Se admite Monedero en los respaldos existentes 
 La edición conserva el identificador de la tarjeta. Cambiar el corte o el día de pago puede modificar el calendario calculado incluso para compras anteriores. Los acuerdos independientes con terceros conservan sus condiciones. Un saldo distinto de cero o una suscripción vigente bloquean el retiro. Con saldo cero y relaciones anteriores se ofrece archivar. Solo se elimina sin vínculos y con confirmación.
 
 Las preferencias locales navOrder y rememberPanels controlan accesos y desgloses. El resumen semanal se deriva de los movimientos. Cambiar de vista no genera operaciones.
+
+## Alpha 16.2.1 · Hora y borradores
+
+El campo opcional `entries[].time` admite HH:mm de 00:00 a 23:59 en hora local. La fecha contable conserva el formato anterior. Los lectores con esquema estricto anterior pueden rechazar el nuevo campo. La calculadora conserva las fracciones durante la operación y guarda únicamente el resultado en centavos.
+
+El borrador de Movimiento se conserva sin cifrar en localStorage del navegador, separado por libro. Puede incluir notas y nombres. Se elimina al guardar, descartar o eliminar el libro. Se excluye de exportaciones JSON, sincronización y copias temporales. No equivale a un respaldo. La importación de datos anteriores admite movimientos sin hora.

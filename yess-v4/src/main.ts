@@ -1,3 +1,4 @@
+import {mountCapture} from './components/capture'
 import {mountOverview} from './modules/overview'
 import {mountJournal} from './modules/journal'
 import {mountDiagnostics} from './modules/diagnostics'
@@ -141,6 +142,10 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   if(e?.renewal)return services.show(e.renewal.period)
   if(e?.claim)return loans.show(e.claim.id)
   if(e?.loan)return loans.show(e.loan.id)
+  $('undoCapture')?.remove()
+  if($('message').querySelector('button'))$('message').replaceChildren()
+  $('message').hidden=true
+  capture.reset()
   smart.reset(!e&&!preset&&!cardId)
   split.reset()
   agreement.reset()
@@ -160,6 +165,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   setKind(k)
   targets(e?.to??(k==='Transferencia'?cardId:undefined)??(book.primary==='Efectivo'?'Metro':'Efectivo'))
   input('date').value=e?.date??today()
+  input('entryTime').value=e?.time??''
   const desired=e&&!e.to?e.category:book.items.find(x=>x.type==='category'&&enabled(book,x)&&x.name===(preset&&!cardId?'Transporte':'Otro')&&(x.scope==='Ambos'||x.scope===k))?.id||''
   if(k!=='Transferencia' && Array.from($<HTMLSelectElement>('category').options).some(o=>o.value===desired))input('category').value=desired
   input('title').value=e?.title??''
@@ -180,9 +186,11 @@ function fail(e:unknown){
 $('entry').onsubmit=ev=>{
   ev.preventDefault()
   try{
+    capture.normalize()
     const id=editing??crypto.randomUUID()
     const row:Entry={id,kind,date:input('date').value,cents:amount(input('amount').value),account:input('account').value as Account,
       category:kind==='Transferencia'?kind:input('category').value,title:input('title').value.trim(),note:input('note').value.trim()}
+    if(input('entryTime').value)row.time=input('entryTime').value
     if(kind==='Transferencia')row.to=input('to').value as Account
     if(!row.to && !$('who').hidden && input('person').value)row.person=input('person').value
     if(!row.category)throw Error('Agrega una categoría compatible.')
@@ -193,10 +201,38 @@ $('entry').onsubmit=ev=>{
     credit.apply(row)
     const next=split.active()?split.save(row):agreement.save(row)
     if(!credit.accept(next,row))return
+    const before=book,isNew=!editing
     commit(next)
-    editor.close()
+    capture.finish()
     if(reader.temporary())message('Movimiento añadido a la copia temporal')
-    else void queue.then(()=>{if(!failed)message('Movimiento guardado')})
+    else void queue.then(()=>{
+      if(failed||book!==next)return
+      message('Movimiento guardado')
+      if(!isNew)return
+      const undo=document.createElement('button')
+      undo.type='button'
+      undo.textContent='Deshacer'
+      const seq=db.current.seq
+      undo.onclick=()=>{
+        if(book===next&&seq===db.current.seq){
+          commit({...before,revision:next.revision+1},seq)
+          message('Movimiento deshecho')
+        }else message('El libro cambió. Consulta el historial.')
+        $('undoCapture')?.remove()
+      }
+      let box=$('message')
+      if(editor.open){
+        box.hidden=true
+        $('undoCapture')?.remove()
+        box=document.createElement('div')
+        box.id='undoCapture'
+        box.textContent='Movimiento guardado'
+        $('entry').append(box)
+      }
+      box.append(undo)
+      clearTimeout(timer)
+      timer=window.setTimeout(()=>{if(box.id==='undoCapture')box.remove();else box.hidden=true},6500)
+    })
   }catch(e){fail(e)}
 }
 $('remove').onclick=()=>{
@@ -208,7 +244,7 @@ $('types').innerHTML=kinds.map(k=>'<button type="button">'+k+'</button>').join('
 $('types').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{smart.undo();setKind(kinds[i]!);smart.draw()})
 
 $('transfer').onclick=()=>openEntry('Transferencia')
-$('new').onclick=()=>openEntry('Gasto')
+$('new').onclick=()=>capture.launch()
 $('filter').onchange=()=>{pageSize=100;render()}
 $('moreActivity').onclick=()=>{pageSize+=100;render()}
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog')?.close())
@@ -256,6 +292,9 @@ const diagnostics=mountDiagnostics(()=>book,commit,()=>db.current,reader.tempora
 const exportsPanel=mountExports(()=>book,()=>db.current,reader.temporary,reader.saved)
 const tags=mountTags(()=>book,commit,()=>{pageSize=100;render()})
 const scope=()=>reader.temporary()?'temporary.':db.current.id==='legacy'?'':db.current.id+'.'
+const capture=mountCapture(()=>kind,k=>openEntry(k),scope,tags.current,ids=>{
+  tags.prepare({tagIds:ids.filter(id=>book.tags?.some(t=>t.id===id))} as Entry)
+},syncPicker,smart.matches)
 mountReports(()=>book,scope)
 mountProjection(()=>book,reader.temporary,scope)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)

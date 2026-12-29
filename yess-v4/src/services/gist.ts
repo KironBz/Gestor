@@ -53,7 +53,8 @@ export async function unseal(content:string,phrase:string):Promise<Book>{
   }catch{throw new SyncError('Frase incorrecta o copia dañada. No se aplicaron cambios.')}
 }
 export type Remote={id:string,version:string,files:{name:string,content:string}[]}
-export function api(token:string){
+export function api(token:string,trial=false){
+  const marker='YESS 4 · Prueba 17.1'
   if(!tokenValid(token))throw new SyncError('Revisa el formato del token de GitHub.')
   async function request(path:string,method='GET',body?:unknown){
     const ctrl=new AbortController()
@@ -84,6 +85,7 @@ export function api(token:string){
   }
   async function read(id:string):Promise<Remote>{
     const g=await request(endpoint(id))
+    if((g.description===marker)!==trial)throw new SyncError('El Gist de prueba y el libro personal deben permanecer separados.')
     if(g.id!==id||g.public!==false||g.truncated||!g.files)throw new SyncError('Solo se admiten Gists secretos completos de YESS 14.5.')
     const names=Object.keys(g.files).sort()
     if(!names.length||names.length>8||names.some(n=>!/^yess4-[a-f0-9-]{36}\.json$/.test(n)))
@@ -105,7 +107,7 @@ export function api(token:string){
     },
     async create(content:string){
       const name='yess4-'+crypto.randomUUID()+'.json'
-      const g=await request('gists','POST',{public:false,description:'YESS 4',files:{[name]:{content}}})
+      const g=await request('gists','POST',{public:false,description:trial?marker:'YESS 4',files:{[name]:{content}}})
       if(!validId(g.id)||g.public!==false)throw new SyncError('GitHub no confirmó la creación de un Gist secreto.')
       return g.id as string
     },

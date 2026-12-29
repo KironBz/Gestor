@@ -19,3 +19,8 @@
 #cloudActions:disabled{opacity:.65}
 #cloudId{font-family:monospace;font-size:13px}
 #cloud #cloudForget{color:var(--expense)}
+#trialFields{display:grid;gap:12px;min-width:0;border:0;margin:0;padding:0}
+#trialFields>*{min-width:0}
+#syncTrial .cloudCheck{display:flex;align-items:center;gap:8px}
+#syncTrial summary{cursor:pointer;font-weight:600}
+#trialResult,#syncTrial a,#trialCopy{color:var(--blue)}

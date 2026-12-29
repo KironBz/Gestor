@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.1 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -303,6 +303,24 @@
 <div class="fields">
 <section class="cloudSummary"><small id="cloudBook"></small><strong id="cloudState" role="status"></strong><small id="cloudDate"></small></section>
 <p id="cloudHelp" class="help">Cada libro usa su propio Gist secreto. YESS cifra la copia antes de enviarla. Tu libro local funciona sin conexión.</p>
+<details id="syncTrial" class="cloudSummary">
+<summary>17.1 · Probar PC ↔ celular</summary>
+<p>Usa la misma cuenta de GitHub en ambos equipos. La prueba crea un Gist secreto con datos ficticios y deja intacto tu libro.</p>
+<fieldset id="trialFields">
+<label>Paso<select id="trialMode">
+<option value="create">1 · Crear prueba en PC</option>
+<option value="reply">2 · Responder desde el celular</option>
+<option value="verify">3 · Comprobar en PC</option>
+</select></label>
+<label id="trialPair" hidden>Código de prueba<input id="trialCode" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<button id="trialCopy" hidden>Copiar código</button>
+<label class="cloudCheck"><input type="checkbox" id="trialReuse">Usar el token de Sincronización</label>
+<label id="trialAccess">Token de GitHub con permiso para Gists<input type="password" id="trialToken" autocomplete="off" placeholder="Solo para esta prueba"></label>
+<button id="trialRun" class="primary">Crear prueba</button>
+</fieldset>
+<p role="status" id="trialResult"></p>
+<a id="trialLink" hidden target="_blank" rel="noopener noreferrer">Ver Gist de prueba para eliminarlo al terminar</a>
+</details>
 <fieldset id="cloudActions">
 <div id="cloudConnect">
 <label id="cloudActionLabel">Conexión<select id="cloudAction"><option value="create">Crear un Gist secreto nuevo</option><option value="link">Vincular uno de YESS 14.5</option></select></label>

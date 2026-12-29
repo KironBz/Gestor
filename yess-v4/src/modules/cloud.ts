@@ -1,3 +1,4 @@
+import {mountTrial} from './trial'
 import {balances,today,type Book} from '../core/ledger'
 import type {Library} from '../services/books'
 import {api,seal,unseal,SyncError,validId,tokenValid,limit,type Remote} from '../services/gist'
@@ -200,6 +201,7 @@ export function mountCloud(db:Library,flush:()=>Promise<void>,temporary:()=>bool
     await inspect(remote,books,push)
   }
   function credentials(){return token.value.trim()||link?.token||''}
+  mountTrial(()=>auth||credentials())
   async function connect(){
     const secret=pass.value,access=credentials(),client=api(access)
     const create=!link&&action.value==='create'

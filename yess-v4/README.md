@@ -1,4 +1,4 @@
-# YESS 4.0 · Beta 1
+# YESS 4.0 · Beta 1.1
 
 ## Despliegue y uso diario
 
@@ -7,6 +7,17 @@ La rama de producción es `main`. La rama de pruebas es `develop/yess-v4`. Netli
 Abre [Balance](https://yessmv.netlify.app/) o [Movimientos](https://yessmv.netlify.app/movimientos). Espera a ver «Disponible sin conexión» antes de desconectarte. Si ya tenías la PWA anterior, cierra todas sus ventanas y vuelve a abrirla con conexión. Las actualizaciones esperan al cierre de las ventanas activas. El icono de instalación usa Zafiro y el logotipo de la interfaz cambia con el tema.
 
 Los libros quedan en IndexedDB por navegador y origen. Un perfil nuevo inicia un libro vacío. Exporta un JSON desde el HTML que usabas antes. Importa el archivo en un libro separado y verifica saldos, préstamos y tarjetas antes de usarlo como principal. Evita borrar el almacenamiento del sitio. La caché de la PWA incluye únicamente la interfaz. Gist necesita conexión. El despliegue no contiene libros personales ni credenciales.
+
+## 17.1 · Validar la sincronización entre PC y celular
+
+Abre **Configuración → Sincronización · GitHub Gist → 17.1 · Probar PC ↔ celular** con conexión a internet. Usa la misma cuenta de GitHub con permiso de lectura y escritura de Gists en ambos equipos. Puedes usar el token de Sincronización si ya está disponible o introducir uno en el campo de prueba. Este último se limpia al cerrar el diálogo. Mantén los tokens fuera de mensajes y capturas.
+
+1. En PC, pulsa **Crear prueba**. YESS crea un Gist secreto «YESS 4 · Prueba 17.1» con un ingreso ficticio de $50. Tras leerlo y descifrarlo, muestra el código. Cópialo al celular por un medio privado. Incluye el ID y la clave exclusiva de la prueba.
+2. En el celular, elige **Responder desde el celular**, pega el código y pulsa **Responder**. YESS registra un gasto ficticio de $10 y comprueba la copia remota. Repetir el paso conserva un solo gasto.
+3. En el mismo navegador de la PC, pulsa **Comprobar respuesta**. Si recargaste, selecciona el paso 3 y pega el código. El resultado válido es **Ida y vuelta confirmada** con $40 y ambos movimientos intactos. Si sigue en $50, aún falta la respuesta.
+4. Abre el enlace al Gist de prueba y elimínalo en GitHub cuando termines. El libro personal y su configuración quedan separados. En la PC se conserva una marca local de origen por ID, sin el token ni la clave de prueba.
+
+La prueba verifica el intercambio manual cifrado. La sincronización automática del libro habitual, los conflictos y el funcionamiento sin conexión requieren comprobaciones aparte. Las pruebas de navegador en el repositorio simulan las respuestas de GitHub.
 
 Para validar un cambio ejecuta `npm ci`, `npm run build`, `npm test` y `npm run test:e2e` con Chromium disponible. En producción comprueba también la ruta anterior, la instalación y la recarga sin red.
 

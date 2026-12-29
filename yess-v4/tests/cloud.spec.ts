@@ -2,7 +2,7 @@ import {test,expect,type Page} from '@playwright/test'
 const token='ghp_'+'x'.repeat(36),phrase='frase de prueba local',id='1234567890abcdef01234567890abcde'
 type Files=Record<string,{content:string}>
 function mock(){
-  const server={files:{} as Files,writes:0,reads:0,status:200,public:false}
+  const server={files:{} as Files,writes:0,reads:0,status:200,description:'',public:false}
   async function install(p:Page){
     await p.route('https://api.github.com/**',async route=>{
       const req=route.request()
@@ -13,6 +13,7 @@ function mock(){
       if(path==='/user')return route.fulfill({json:{login:'prueba'}})
       if(req.method()==='POST'||req.method()==='PATCH'){
         const payload=req.postDataJSON()
+        if(req.method()==='POST')server.description=payload.description
         if(req.method()==='POST')expect(payload.public).toBe(false)
         expect(req.postData()).not.toMatch(/ghp_|frase de prueba|Transporte|Efectivo|Mercado Pago/)
         for(const name of Object.keys(payload.files)){
@@ -21,7 +22,7 @@ function mock(){
         }
         server.writes++
       }else server.reads++
-      await route.fulfill({json:{id,public:server.public,files:server.files}})
+      await route.fulfill({json:{id,description:server.description,public:server.public,files:server.files}})
     })
     await p.goto('/')
     await p.click('#gear')
@@ -162,4 +163,46 @@ test('Un segundo libro no hereda la conexión ni reutiliza el Gist del primero',
   await p.click('#cloudLink')
   await expect(p.locator('#cloudFeedback')).toContainText('otro libro')
   expect(server.writes).toBe(1)
+})
+test('17.1 · ida y vuelta aislada, integridad y protección del libro personal',async({page:p,browser})=>{
+  const {server,install}=mock()
+  const phone=await browser.newPage({viewport:{width:320,height:680},storageState:{cookies:[],origins:[]}})
+  for(const device of [p,phone]){
+    await install(device)
+    await device.click('#syncTrial summary')
+    await device.fill('#trialToken',token)
+  }
+  const send=async(device:Page,message:string)=>{
+    await device.click('#trialRun')
+    await expect(device.locator('#trialResult')).toContainText(message)
+  }
+  await send(p,'Ingreso de $50')
+  const code=await p.inputValue('#trialCode')
+  await send(p,'Pendiente')
+  await p.selectOption('#trialMode','reply')
+  await send(p,'otro dispositivo')
+  await p.selectOption('#trialMode','verify')
+  await phone.selectOption('#trialMode','reply')
+  await phone.fill('#trialCode',code.slice(0,-1)+(code.endsWith('a')?'b':'a'))
+  await send(phone,'Frase incorrecta')
+  await phone.fill('#trialCode',code)
+  const marker=server.description
+  server.description='YESS 4'
+  await send(phone,'separados')
+  expect(server.writes).toBe(1)
+  server.description=marker
+  await send(phone,'Gasto de $10')
+  await send(phone,'Gasto de $10')
+  expect(server.writes).toBe(2)
+  expect(await phone.locator('#cloud .fields').evaluate(x=>x.scrollWidth<=x.clientWidth)).toBe(true)
+  await send(p,'Ida y vuelta confirmada')
+  for(const device of [p,phone]){
+    await device.click('#closeCloud')
+    await expect(device.locator('#trialToken')).toHaveValue('')
+    expect(await device.evaluate(()=>JSON.stringify(localStorage))).not.toContain(token)
+    await device.click('#balanceNav')
+  }
+  await expect(p.locator('#total')).toHaveText('$165.00')
+  await expect(phone.locator('#total')).toHaveText('$0.00')
+  await phone.close()
 })

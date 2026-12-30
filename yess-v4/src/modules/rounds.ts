@@ -1,3 +1,4 @@
+import {adviceForm,exampleAdvice} from './roundAdvice'
 import {copyForm,distributeForm,januaryRounds,label,type Form} from './repartition'
 import {openServicePlan} from './servicePlan'
 import {$,input,pesos,safe} from '../components/ui'
@@ -115,6 +116,19 @@ export function mountRounds(real:()=>Book,save:(b:Book)=>void,form:Form){
         button('copyCycle','Copiar otro mes',()=>copyForm(b,m,form,commit))
       button('roundPlanOpen','Preparar reparto de suscripciones ›',()=>openServicePlan(b,commit,m))
     }
+    const plan=document.createElement('button')
+    plan.id='prepareAdvice'
+    plan.textContent=sample?'Probar sugerencia con deudas y metas':'Sugerir reparto del mes'
+    plan.onclick=()=>{
+      try{
+        if(sample)adviceForm(exampleAdvice(),'2027-01',form,()=>{},true)
+        else adviceForm(b,m,form,commit)
+      }catch(e){
+        form('Revisar reparto','<p class="help">'+safe((e as Error).message)+'</p>',()=>{})
+        $('saveBudget').textContent='Cerrar'
+      }
+    }
+    host.append(plan)
     if(sample||!goals)host.append(tools)
     if(inherited)host.insertAdjacentHTML('beforeend','<small class="roundNote">Propuesta basada en la última ronda anterior. Se guarda al marcar o editar este mes.</small>')
     const content=document.createElement('div')

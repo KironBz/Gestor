@@ -1,4 +1,14 @@
-# YESS 4.0 · Beta 1.9 · Desarrollo
+# YESS 4.0 · Beta 1.10 · Desarrollo
+
+## 16.5.3 · Reparto sugerido
+
+En Sobres → Mi reparto, selecciona el mes y pulsa **Sugerir reparto del mes**. Para probar con datos ficticios elige **Probar reparto de enero → Probar sugerencia con deudas y metas**. En ese escenario hay $250 por ronda, $100 de tarjeta, $158 de préstamo, $242 de suscripciones y $140 para una meta cada mes. Quedan $90 por ronda. El ejemplo nunca se guarda.
+
+- Se consultan los vencimientos pendientes de préstamos y tarjetas, incluidos los atrasos en el mes actual. Los cobros a favor quedan fuera. Los préstamos sin fecha quedan a elección del usuario. Las reglas fijas configuradas se suman por separado, por lo que conviene comprobar que no repitan un servicio.
+- Los servicios se agrupan por sus vínculos de reparto, con reservas explícitas de anualidades y redondeos existentes. Una suscripción ordinaria a crédito se sugiere en el mes de pago estimado. Si ya se registró, cuenta el cargo real pendiente de la tarjeta. El indicador de compromisos usa la ponderación habitual. No reduce el pago exigible a la tarjeta.
+- Para cada meta activa con fecha se divide el faltante actual entre los meses desde el elegido hasta el deseado, ambos incluidos. Las metas sin fecha y los destinos adicionales de la plantilla anterior empiezan en cero. Los saldos de sobres se consultan como referencia. Puedes ajustar cada importe en la propuesta sin modificar los movimientos originales.
+- El redondeo es hacia arriba por destino y ronda. En centavos se reparten los residuos entre las rondas menos cargadas. El sobrante va a Gasto libre. Es una distribución uniforme y no garantiza liquidez el día del vencimiento.
+- Solo se aplica a un mes actual o futuro sin marcas. Una plantilla guardada requiere confirmación para sustituirse. Se conservan los vínculos del mes. No se crean movimientos, vínculos nuevos ni pagos. Las cuatro rondas comienzan con avances en cero. Después de aplicar se puede editar cada ronda por separado.
 
 ## 16.5.2 · Mi reparto
 
@@ -510,7 +520,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.9-16.5.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.10-16.5.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

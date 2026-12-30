@@ -1,0 +1,15 @@
+#advicePanel h4{margin:19px 0 6px}
+#advSummary{background:color-mix(in srgb,var(--blue) 10%,transparent);padding:12px 14px;border-radius:14px}
+#advSummary strong{font-size:20px;color:var(--green)}
+#advSummary.short strong,.advWarning{color:var(--expense)}
+.advInputs,.advLine{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,37%);align-items:start;gap:12px}
+.advInputs label{margin:12px 0!important}
+.advInputs input,.advInputs select,.advLine input{width:100%;min-width:0;max-width:100%;margin:0}
+.advLine input{text-align:right}
+.advLine{border-bottom:1px solid var(--line);padding:10px 0}
+.advLine summary,.advRef summary{font-weight:600;color:var(--blue);padding:10px 0;overflow-wrap:anywhere}
+.advLine small,.advRef small{display:block;margin-bottom:8px;overflow-wrap:anywhere}
+.advRef{padding:4px 0;border-bottom:1px solid var(--line)}
+#advicePanel .loanLine{flex-wrap:wrap;font-size:14px}
+#budgetDialog:has(#advicePanel){width:min(100%,530px)}
+#roundPanel #prepareAdvice{border-radius:12px;padding:9px 13px;background:color-mix(in srgb,var(--blue) 12%,transparent);width:100%}

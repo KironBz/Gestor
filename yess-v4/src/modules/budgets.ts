@@ -18,6 +18,7 @@ export function mountBudgets(get:()=>Book,commit:(b:Book)=>void,entry:(from:stri
   }
   function form(title:string,html:string,save:()=>void){
     $('budgetTitle').textContent=title
+    $<HTMLButtonElement>('saveBudget').disabled=false
     $('saveBudget').textContent='Guardar'
     $('budgetFields').innerHTML=html
     $('budgetError').textContent=''

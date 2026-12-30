@@ -9,3 +9,17 @@
 #savingList progress{margin:14px 0}
 #savingAlert{color:var(--expense)}
 #savingFields select{max-width:100%}
+#savingTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#savingTabs button{font-size:clamp(12px,3.5vw,14px);padding:9px 1px}
+#savingList .purchased progress{margin:5px 0 12px}
+.purchased details{margin-top:12px;overflow-wrap:anywhere}
+.purchased p{font-size:14px}
+.purchaseForm select,.purchaseForm input{width:100%;min-width:0;text-overflow:ellipsis}
+.purchaseForm button{color:var(--blue);padding:10px 0}
+.purchaseForm [hidden]{display:none}
+#acqPreview{margin-top:12px}
+#savingList .budgetOps{flex-wrap:wrap}
+#acqFind{margin-bottom:12px}
+#acqPreview .help{overflow-wrap:anywhere;margin:8px 0}
+#acqExplain:empty{display:none}
+.purchased .loanLine strong{overflow-wrap:anywhere}

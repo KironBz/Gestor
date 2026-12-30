@@ -1,3 +1,4 @@
+import {acquisitionForm,purchases,type Start} from './acquisitions'
 import {dateLabel} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,enabled,find,own,path,today,type Book} from '../core/ledger'
@@ -8,9 +9,9 @@ const val=(id:string)=>input(id).value.trim()
 const fmt=(d:string)=>dateLabel(d)
 const raw=(n:number)=>(n/100).toFixed(2)
 const icon=(g:SavingGoal)=>g.type==='Ahorro'?'🐷':g.type==='Fondo de emergencia'?'🛟':'🛍️'
-const tabFor=(g:SavingGoal)=>g.completed||g.archived?2:active(g)?0:1
+const tabFor=(g:SavingGoal)=>g.acquisition?2:g.completed||g.archived?3:active(g)?0:1
 
-export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:string,to:string)=>void){
+export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:string,to:string)=>void,start:Start){
   const panel=$<HTMLDialogElement>('savings'),dialog=$<HTMLDialogElement>('savingDialog')
   let tab=0
   function form(title:string,html:string,save:()=>void){
@@ -30,6 +31,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     tab=tabFor(g)
     try{commit(next)}catch(e){tab=prev;throw e}
   }
+  const acquire=(g:SavingGoal)=>acquisitionForm(get,g,form,start,store)
   function edit(g?:SavingGoal){
     const b=get(),goals=b.goals??[]
     const accounts=b.items.filter(a=>a.type==='account'&&own(a)&&(enabled(b,a)||a.id===g?.account))
@@ -71,7 +73,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     function hint(){
       $('wishLabel').textContent=val('wishType')===types[0]?'Precio estimado · MXN':'Objetivo · MXN'
       $('sinceLabel').hidden=!row.value
-      $('wishHint').textContent=acc.value?'El avance usa el saldo directo, sin sumar apartados. Pulsa Cumplir antes de gastar para conservar el avance. Las marcas de reparto se muestran por separado.':
+      $('wishHint').textContent=acc.value?'El avance usa el saldo directo, sin sumar apartados. Usa Adquirir para vincular la compra o Cumplir para cerrar sin seguimiento. Las marcas de reparto se muestran por separado.':
         row.value?'Las marcas de ese destino se suman al avance manual desde el mes elegido. Evita registrar la misma aportación dos veces.':
         'El avance manual no modifica tus cuentas. Puedes crear destinos en Mi reparto.'
     }
@@ -97,7 +99,9 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
   }
   $('savingHome').onclick=()=>show()
   function show(focus?:string){
-    tab=get().goals?.some(active)?0:1
+    const goals=get().goals??[]
+    const selected=goals.find(x=>x.id===focus)
+    tab=selected?tabFor(selected):goals.some(active)?0:goals.some(g=>g.acquisition)?2:1
     panel.showModal()
     draw()
     panel.querySelector('.fields')!.scrollTop=0
@@ -115,7 +119,8 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     const list=$('savingList')
     list.replaceChildren()
     const rows=goals.filter(g=>tabFor(g)===tab).sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name))
-    if(!rows.length)list.innerHTML='<div class="loanBox">'+['Activa un deseo para empezar a ahorrar.','Anota algo que quieras comprar o una cantidad que quieras ahorrar.','Aquí aparecerán tus metas cumplidas y los deseos archivados.'][tab]+'</div>'
+    if(tab===2)return purchases(b,rows,list,acquire,store)
+    if(!rows.length)list.innerHTML='<div class="loanBox">'+['Activa un deseo para empezar a ahorrar.','Anota algo que quieras comprar o una cantidad que quieras ahorrar.','','Aquí aparecerán tus metas cumplidas y los deseos archivados.'][tab]+'</div>'
     for(const g of rows){
       const box=document.createElement('section'),r=report(b,g)
       box.className='loanBox'
@@ -124,8 +129,8 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
       box.innerHTML='<div class="loanLine"><strong>'+icon(g)+' '+safe(g.name)+'</strong><span>#'+g.priority+'</span></div>'+
         '<em>'+safe(g.type??types[0])+' · '+safe(name)+'</em>'+
         (tab===0?'<progress max="'+g.target+'" value="'+Math.max(0,r.saved)+'"></progress><div class="loanLine"><strong>'+pesos(r.saved)+' de '+pesos(g.target)+'</strong></div>'+
-        (r.missing?'<em>Faltan '+pesos(r.missing)+'</em><em>'+timing+'</em>':'<strong>Objetivo alcanzado</strong>'+ (g.account?'<em>Pulsa Cumplir antes de gastar para conservar el avance.</em>':'')):
-        '<strong>'+(g.target?pesos(g.target):'Importe por definir')+'</strong>'+(tab===2?'<em>'+(g.completed?'Cumplida':'Archivada')+'</em>':''))+
+        (r.missing?'<em>Faltan '+pesos(r.missing)+'</em><em>'+timing+'</em>':'<strong>Objetivo alcanzado</strong>'+ (g.account?'<em>Usa Adquirir para vincular la compra o Cumplir para cerrar sin seguimiento.</em>':'')):
+        '<strong>'+(g.target?pesos(g.target):'Importe por definir')+'</strong>'+(tab===3?'<em>'+(g.completed?'Cumplida':'Archivada')+'</em>':''))+
         (g.due?'<em>Fecha deseada · '+fmt(g.due)+'</em>':'')+
         (g.destination?'<em>Mi reparto · '+safe(g.destination)+' · '+pesos(r.marked)+(g.account?' (referencia)':' (incluido)')+'</em>':'')+
         (g.note?'<p class="help">'+safe(g.note)+'</p>':'')
@@ -139,7 +144,8 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
         btn.onclick=()=>{try{fn()}catch(e){$('savingAlert').textContent=(e as Error).message;$('savingAlert').scrollIntoView()}}
         ops.append(btn)
       }
-      if(tab===2)button('Volver a Deseos',()=>store({...g,archived:false,completed:false,active:false,final:undefined}))
+      if((!g.type||g.type==='Compra')&&!g.archived)button(g.completed?'Vincular compra':'Adquirir',()=>acquire(g))
+      if(tab===3)button('Volver a Deseos',()=>store({...g,archived:false,completed:false,active:false,final:undefined}))
       else{
         if(active(g)){
           button(g.account?'Transferir':'Aportar',()=>add(g),true)

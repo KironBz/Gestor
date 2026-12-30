@@ -1,4 +1,5 @@
 import {find,own,today,validate,type Book} from './ledger'
+import {purchase,type Acquisition} from './acquisitions'
 import {shift} from './budgets'
 
 export const types=['Compra','Ahorro','Fondo de emergencia'] as const
@@ -6,6 +7,7 @@ export type Contribution={date:string,cents:number,note:string}
 export type SavingGoal={
   id:string,name:string,target:number,priority:number,completed:boolean,archived:boolean,
   active?:boolean,type?:typeof types[number],due?:string,note?:string,account?:string,
+  acquisition?:Acquisition,
   destination?:string,since?:string,history?:Contribution[],final?:number
 }
 export const active=(g:SavingGoal)=>!!g.active&&!g.archived&&!g.completed
@@ -13,11 +15,20 @@ const validDate=(d:string)=>/^\d{4}-\d\d-\d\d$/.test(d)&&isFinite(Date.parse(d))
 const valid=(n:number)=>Number.isSafeInteger(n)&&n>=0&&n<=999999999999
 const norm=(s:string)=>s.trim().toLowerCase()
 export function validateGoals(b:Book){
+  const linked=new Set<string>()
   const goals=b.goals??[],ids=new Set<string>(),accounts=new Set<string>(),rows=new Set<string>()
   if(goals.filter(active).length>5)throw Error('Ya tienes cinco metas activas. Devuelve una a Deseos o archívala.')
   for(const g of goals){
     if(!g.id||ids.has(g.id)||!g.name.trim()||!valid(g.target)||!valid(g.priority))throw Error('Revisa nombre, identificador, precio y prioridad de la meta.')
     ids.add(g.id)
+    if(g.acquisition){
+      if(g.active||g.archived||g.completed||g.type&&g.type!=='Compra')throw Error('Estado incompatible con la adquisición.')
+      purchase(b,g.acquisition)
+      for(const id of [g.acquisition.source,g.acquisition.expense])if(id){
+        if(linked.has(id))throw Error('Ese movimiento ya está vinculado a otra meta.')
+        linked.add(id)
+      }
+    }
     if(g.active&&(!g.target||g.completed||g.archived))throw Error('Necesitas un importe positivo para activar una meta pendiente.')
     if(g.due&&!validDate(g.due))throw Error('Fecha deseada inválida.')
     if(g.final!==undefined&&!valid(g.final))throw Error('Cierre de meta inválido.')

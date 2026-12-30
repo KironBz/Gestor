@@ -435,5 +435,5 @@ export function mountLoans(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,noti
     p.rules.forEach(append)
     $('addRule').onclick=()=>append()
   }
-  return {draw,show}
+  return {draw,show,loanForm}
 }

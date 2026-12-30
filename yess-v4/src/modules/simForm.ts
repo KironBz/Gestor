@@ -83,7 +83,7 @@ export function editPlan(b:Book,source:Plan|undefined,locked:boolean,save:(p:Pla
     const pick=el.querySelector('select')!,fields=el.querySelectorAll('label')
     el.querySelector<HTMLInputElement>('.opName')!.value=c?.name??''
     pick.value=c?.kind??kinds[1]
-    const goals=b.goals?.filter(g=>!g.archived&&!g.completed&&g.target)??[]
+    const goals=b.goals?.filter(g=>!g.acquisition&&!g.archived&&!g.completed&&g.target)??[]
     const goal=document.createElement('select')
     goal.setAttribute('aria-label','Tomar precio de una meta')
     goal.add(new Option('Usar precio de una meta…',''))

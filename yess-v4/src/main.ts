@@ -315,7 +315,25 @@ function pocketEntry(from:string,to?:string,preset?:string){
 const budgets=mountBudgets(()=>book,commit,pocketEntry)
 mountAdjustments(()=>book,commit,message)
 const worth=mountWorth(()=>book,commit,loans.show)
-const savings=mountSavings(()=>book,commit,pocketEntry)
+const savings=mountSavings(()=>book,commit,pocketEntry,(what,g,cents)=>{
+  const preset=cents>0?(cents/100).toFixed(2):''
+  if(what==='loan'){
+    loans.loanForm()
+    input('loanType').value='Compra financiada'
+    input('loanType').dispatchEvent(new Event('change'))
+    input('concept').value=g.name.slice(0,60)
+    input('principal').value=preset
+    return $<HTMLDialogElement>('loanDialog')
+  }
+  const a=what==='card'?book.items.find(i=>i.card?.status==='Activa'&&enabled(book,i)):g.account&&find(book,g.account)
+  if(what==='card'&&!a)throw Error('Primero configura una tarjeta activa en Deudas.')
+  openEntry('Gasto',undefined,'',a&&a.card?a.id:undefined)
+  input('amount').value=preset
+  smart.reset(false)
+  if(a&&enabled(book,a)){input('account').value=a.id;targets();syncPicker()}
+  input('title').value=g.name
+  return editor
+})
 const agenda=mountCalendar(()=>book,e=>{
   if(e.source==='card')credit.show(e.id)
   else if(e.source==='loan')loans.show(e.id)

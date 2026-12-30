@@ -1,4 +1,15 @@
-# YESS 4.0 · Beta 1.6 · Desarrollo
+# YESS 4.0 · Beta 1.7 · Desarrollo
+
+## Beta 1.7 · Metas y compras
+
+En Metas y deseos, **Adquirir** permite elegir contado, tarjeta, préstamo o compra mixta. El botón **Cumplir** conserva el cierre sencillo. Una compra ya cerrada puede vincularse desde Archivo. Las compras vinculadas se consultan en Compras, incluidas las liquidadas. No ocupan plazas de ahorro ni aparecen como compras futuras en las simulaciones.
+
+- Cada meta guarda solo referencias en `acquisition`. El campo `expense` identifica un gasto propio de contado y `source` el cargo en tarjeta o préstamo recibido. No se reutiliza un movimiento en otra meta. Antes de borrar un movimiento vinculado, usa Desvincular para devolver la meta a Deseos. El libro conserva los movimientos.
+- Si pagaste con tarjeta o con una compra financiada, la operación ya representa el precio. Puedes sumar un segundo gasto propio si pagaste un anticipo. Si retiraste crédito o recibiste un préstamo en dinero, vincula también el gasto completo. El precio será el importe de ese gasto y los recursos propios serán la diferencia frente al principal recibido.
+- Elige operaciones completas destinadas a una sola compra. Se admite una fuente de financiamiento y un gasto de contado como máximo. No se prorratean compras divididas, resguardos ni suscripciones. El editor de movimientos y el de préstamos guardan cada operación nueva por separado. Cancelar la vinculación no deshace esos registros.
+- La adquisición representa la compra realizada. La liquidación se calcula como (costo total − pendiente) / costo total, incluyendo cargos y el aporte inicial. Las cuotas solo cuentan cuando quedan cubiertas. Para tarjeta se consultan las cuotas del cargo original y sus abonos aplicados, para préstamos se usa el historial hasta hoy y se cubre primero el contrato original. Las ampliaciones posteriores se excluyen del precio.
+- Ejemplo con $1,000 de precio y $600 a seis meses sin intereses. Dos cuotas de $100 cubiertas dejan $400 por pagar, con 100 % adquirido y 60 % liquidado. La hoja de compras y sus porcentajes de financiamiento se basan en el precio original sin cargos posteriores.
+- Los libros anteriores siguen siendo válidos. Para compartir los vínculos por Gist o respaldo, usa esta versión o una posterior en todos los dispositivos.
 
 ## Beta 1.6 · 16.3.5 · Disposiciones de crédito y metas
 
@@ -479,7 +490,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.6-16.3.5.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.7-Metas.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

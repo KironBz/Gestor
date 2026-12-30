@@ -28,9 +28,12 @@ export function cycle(b:Book,month:string):Cycle|undefined{
 export function saveCycle(b:Book,c:Cycle){
   return validate({...b,revision:b.revision+1,cycles:[...(b.cycles??[]).filter(x=>x.month!==c.month),c]})
 }
-export function template(b:Book,month:string,from:number,goals:Goal[]){
+export function template(b:Book,month:string,from:number,goals:Goal[],scope:RoundScope="remaining"){
   const c=cycle(b,month)??{month,rounds:[]}
-  for(let i=c.rounds.length?from:0;i<4;i++){
+  if(!Number.isInteger(from)||from<0||from>3)throw Error('Selecciona una ronda válida.')
+  const first=c.rounds.length&&scope!=='all'?from:0
+  const end=c.rounds.length&&scope==='one'?from+1:4
+  for(let i=first;i<end;i++){
     const old=c.rounds[i]??[]
     if(old.some(x=>x.saved&&!goals.some(g=>key(x.name)===key(g.name))))throw Error('Pon en cero los destinos con avances antes de quitarlos o renombrarlos.')
     c.rounds[i]=goals.map(g=>({...g,saved:old.find(x=>key(x.name)===key(g.name))?.saved??0}))
@@ -41,4 +44,29 @@ export function mark(b:Book,month:string,index:number,row:number,value:number){
   const c=cycle(b,month)!
   c.rounds[index]![row]!.saved=value
   return saveCycle(b,c)
+}
+
+export type RoundScope='one'|'remaining'|'all'
+
+// Un traslado de marcas conserva el avance total, las metas y los movimientos.
+export function redistribute(b:Book,m:string,index:number,from:number,to:number,cents:number){
+  const c=cycle(b,m),round=c?.rounds[index],a=round?.[from],z=round?.[to]
+  if(!c||!a||!z||a===z)throw Error('Elige dos destinos distintos en la misma ronda.')
+  if(!valid(cents)||!cents||cents>a.saved)throw Error('No puedes mover más de lo reunido en el origen.')
+  a.saved-=cents
+  z.saved+=cents
+  return saveCycle(b,c)
+}
+
+// Copiar el mes completo conserva las diferencias entre rondas, sin reutilizar abonos.
+export function copyMonth(b:Book,source:string,m:string){
+  const previous=b.cycles?.find(x=>x.month===source)
+  if(!previous||source===m)throw Error('Elige otro mes guardado.')
+  const current=cycle(b,m)
+  if(current?.rounds.some(r=>total(r,'saved')>0))throw Error('Este mes ya tiene avances. Edita su plantilla para conservarlos.')
+  const links=current?.links??[]
+  const rounds=previous.rounds.map(blank)
+  if(links.some(l=>!rounds.some(r=>r.some(g=>key(g.name)===key(l.destination)))))
+    throw Error('La plantilla no incluye un destino vinculado a tus suscripciones. Revisa el vínculo primero.')
+  return saveCycle(b,{month:m,rounds,links})
 }

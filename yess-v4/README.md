@@ -1,4 +1,14 @@
-# YESS 4.0 · Beta 1.8 · Desarrollo
+# YESS 4.0 · Beta 1.9 · Desarrollo
+
+## 16.5.2 · Mi reparto
+
+Abre Sobres → Mi reparto → Probar reparto de enero. La demo en memoria usa cuatro rondas ficticias de $250. En la primera hay $120 para Sobre 120, $50 para Suscripciones y $40 para Ahorro. Redistribuye $5 de Ahorro a Suscripciones, suma $5.50 y marca Gasto libre. Las otras rondas permanecen vacías. Salir descarta la demo. Las dos demos de Sobres son independientes.
+
+- Al crear una plantilla puedes partir del ejemplo general o del de enero. El de enero propone $120, $60.50, $35 y $34.50 por ronda. Al guardar se crean cuatro rondas vacías. No se agregan movimientos ni se transfieren fondos.
+- Toca una casilla para completar un destino o desmarcarlo. Toca el importe para sumar un abono, cambiar el total o retirar una parte. Redistribuir mueve una cantidad ya reunida entre destinos de la misma ronda, con vista previa. Las metas que siguen el reparto reflejan las nuevas marcas.
+- Editar plantilla permite cambiar una ronda, esa ronda y las siguientes, o todo el mes. El editor muestra el total mensual proyectado y protege los destinos con aportaciones. La primera ronda ofrece dos opciones porque aplicar desde ella equivale al mes completo.
+- Si no has guardado el mes, se propone repetir la última ronda anterior. Copiar otro mes permite conservar las cuatro distribuciones distintas del mes elegido, con los avances en cero. El destino debe estar sin avances. Los vínculos con suscripciones del mes de destino se conservan.
+- Se reutiliza el formato de ciclos existente. La redistribución conserva el total de la ronda y respeta los saldos de las cuentas y los sobres.
 
 ## 16.5.1 · Sobres y saldos
 
@@ -500,7 +510,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.8-16.5.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.9-16.5.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

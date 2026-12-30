@@ -17,7 +17,7 @@
 .roundTabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--blue) 9%,transparent)}
 .roundTabs button{flex:1;font-size:14px;min-width:0;padding:5px}
 #budgets .roundTabs [aria-pressed=true],#budgets .goalCheck[aria-checked=true]{background:var(--blue);color:#0d2239;border-radius:10px}
-#roundPanel>.loanLine strong{text-transform:capitalize}
+#roundPanel>.loanLine strong:first-letter{text-transform:uppercase}
 #roundPanel .loanLine{flex-wrap:wrap}
 #roundPanel .roundBox{padding:14px}
 .roundLine{display:flex;gap:9px;align-items:center;border-top:1px solid var(--line)}
@@ -47,3 +47,25 @@
 
 body:has(#budgets[open] #januaryExample:not([hidden])) #new{display:none!important}
 #januaryExample .sampleLocation span{min-width:0;overflow-wrap:anywhere}
+.roundTools{display:flex;gap:0 16px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.roundTools button{font-size:14px;text-align:left;min-height:38px}
+#roundPanel .roundMove{width:100%;margin-top:10px;background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:12px}
+#roundPanel .roundLine[data-state=done] .goalEdit small{color:var(--green)}
+#roundPanel .roundLine[data-state=partial] .goalCheck{background:color-mix(in srgb,var(--blue) 14%,transparent)}
+#roundPanel .roundLine[data-state=partial] .goalEdit small{color:var(--blue)}
+.roundNote,.exampleNotice{padding:12px;border-radius:14px;background:color-mix(in srgb,var(--blue) 8%,transparent);margin-bottom:10px}
+.exampleNotice small{margin-top:4px;line-height:1.45}
+#roundSharePreview .loanLine,#copyPreview .loanLine{flex-wrap:wrap}
+#roundPreview{font-size:14px;color:var(--blue);overflow-wrap:anywhere}
+#shareFrom,#shareTo,#roundScope,#copySource{width:100%;min-width:0;text-overflow:ellipsis}
+body:has(#budgets[open] .roundDemo:not([hidden])) #new{display:none!important}
+
+#roundPanel.roundDemo .loanLine{gap:6px}
+#roundPanel .roundBox .goalEdit small{font-weight:500}
+#roundPanel .roundBox .goalEdit em{font-size:13px}
+#roundPanel .roundBox .goalEdit{padding:9px 0}
+#roundPanel .roundBox .loanLine small{white-space:nowrap}
+#roundPanel .roundBox .goalCheck{flex-shrink:0}
+#roundPanel .roundBox .goalEdit span{overflow-wrap:anywhere}
+#roundPanel .roundTools{border-top:1px solid var(--line);padding-top:5px}
+#roundPanel.roundDemo .roundTools{border:0;padding-top:0}

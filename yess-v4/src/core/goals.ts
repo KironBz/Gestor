@@ -1,3 +1,4 @@
+import {checkSources,ensureRoom,fundingHistory,type Source} from './funding'
 import {find,own,today,validate,type Book} from './ledger'
 import {purchase,type Acquisition} from './acquisitions'
 import {shift} from './budgets'
@@ -9,7 +10,7 @@ export type SavingGoal={
   active?:boolean,type?:typeof types[number],due?:string,note?:string,account?:string,
   purpose?:string,collection?:string,shop?:string,url?:string,emoji?:string,color?:string,
   level?:'Alta'|'Media'|'Baja',tagIds?:string[],prices?:{date:string,cents:number}[],discarded?:boolean,
-  acquisition?:Acquisition,
+  sources?:Source[],acquisition?:Acquisition,
   destination?:string,since?:string,history?:Contribution[],final?:number
 }
 export const active=(g:SavingGoal)=>!!g.active&&!g.archived&&!g.completed
@@ -17,8 +18,9 @@ const validDate=(d:string)=>/^\d{4}-\d\d-\d\d$/.test(d)&&isFinite(Date.parse(d))
 const valid=(n:number)=>Number.isSafeInteger(n)&&n>=0&&n<=999999999999
 const norm=(s:string)=>s.trim().toLowerCase()
 export function validateGoals(b:Book){
+  checkSources(b)
   const linked=new Set<string>()
-  const goals=b.goals??[],ids=new Set<string>(),accounts=new Set<string>(),rows=new Set<string>()
+  const goals=b.goals??[],ids=new Set<string>(),rows=new Set<string>()
   if(goals.filter(active).length>5)throw Error('Ya tienes cinco metas activas. Devuelve una a Deseos o archívala.')
   for(const g of goals){
     if(!g.id||ids.has(g.id)||!g.name.trim()||!valid(g.target)||!valid(g.priority))throw Error('Revisa nombre, identificador, precio y prioridad de la meta.')
@@ -48,8 +50,7 @@ export function validateGoals(b:Book){
     if(g.account){
       const a=find(b,g.account)
       if(a.type!=='account'||!own(a))throw Error('Elige una cuenta o subcuenta propia.')
-      if(active(g)&&accounts.has(a.id))throw Error('El saldo ya está vinculado a otra meta activa.')
-      if(active(g))accounts.add(a.id)
+
     }
     if(g.destination){
       if(!g.since||!validDate(g.since+'-01'))throw Error('Indica desde qué mes contar el reparto.')
@@ -68,7 +69,9 @@ export function saveGoal(b:Book,g:SavingGoal){
     if(prices.length)g={...g,prices}
   }
   const goals=[...(b.goals??[]).filter(x=>x.id!==g.id),g]
-  return validate({...b,goals,revision:b.revision+1})
+  const next=validate({...b,goals,revision:b.revision+1})
+  if(active(g)&&g.account)ensureRoom(b,next)
+  return next
 }
 export function report(b:Book,g:SavingGoal,d=today()){
   const rounds:Contribution[]=[]
@@ -81,14 +84,16 @@ export function report(b:Book,g:SavingGoal,d=today()){
   }
   const sum=(events:Contribution[])=>events.reduce((n,x)=>n+x.cents,0)
   const events:Contribution[]=[]
-  if(g.account){
+  const funding=g.sources?fundingHistory(b,g):undefined
+  if(funding)events.push(...funding.events)
+  else if(g.account){
     for(const e of b.entries){
       if(e.account!==g.account&&e.to!==g.account)continue
       events.push({date:e.date,cents:e.to===g.account||e.kind==='Ingreso'?e.cents:-e.cents,note:e.title||e.category})
     }
   }else events.push(...g.history??[],...rounds)
   events.sort((a,b)=>b.date.localeCompare(a.date))
-  const opening=g.account?find(b,g.account).initial??0:0
+  const opening=funding?funding.opening:g.account?find(b,g.account).initial??0:0
   const saved=g.final??(opening+sum(events))
   const missing=Math.max(0,g.target-saved)
   const recent=events.filter(x=>x.date<=d&&x.date>shift(d,-28))

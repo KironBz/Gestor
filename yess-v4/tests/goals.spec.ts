@@ -39,6 +39,8 @@ test('deseo a meta con subcuenta y transferencia',async({page})=>{
   await page.fill('#wishName','Fondo')
   await page.selectOption('#wishType','Fondo de emergencia')
   await page.selectOption('#wishAccount','cashbag')
+  await page.selectOption('.sourceLine select','percent')
+  await page.fill('.sourceLine input','100')
   await page.fill('#wishPrice','100')
   await click('saveSaving')
   await page.locator('#savingList').getByText('Activar',{exact:true}).click()

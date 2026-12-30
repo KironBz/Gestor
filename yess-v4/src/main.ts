@@ -1,3 +1,4 @@
+import {losses} from './core/funding'
 import {automatic} from './core/renewals'
 import {setupPwa} from './services/pwa'
 import {compatible,matchesOwner} from './core/custody'
@@ -91,6 +92,8 @@ async function flush(){
 }
 function commit(next:Book,reverses?:number){
   validate(next)
+  const impacted=losses(book,next)
+  if(impacted.length&&!confirm('Este cambio reduce tu ahorro.\n'+impacted.map(x=>x.name+' · −'+pesos(x.loss)).join('\n')+'\n¿Guardar de todos modos?'))throw Error('Cancelado. Tus saldos se conservaron.')
   if(reader.temporary())reader.changed()
   else persist(next,reverses)
   diagnostics.changed(book,next)

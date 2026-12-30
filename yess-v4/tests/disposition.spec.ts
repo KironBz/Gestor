@@ -16,6 +16,8 @@ for(const width of [360,1366])test('Meta con cuenta principal y disposición des
  await p.fill('#wishPrice','265')
  await p.click('#startWish')
  await p.selectOption('#wishAccount','mp')
+  await p.selectOption('.sourceLine select','percent')
+  await p.fill('.sourceLine input','100')
  await p.click('#saveSaving')
  const list=p.locator('#savingList')
  await expect(list).toContainText('Faltan $200.00')

@@ -1,3 +1,4 @@
+import {fundingFields,setupSources,fundingDetail,savingsForm} from './funding'
 import {byPriority,level,reorder} from '../core/goals'
 import {extras,fillExtras,readExtras,details,grip} from './wishes'
 import {acquisitionForm,purchases,type Start} from './acquisitions'
@@ -61,7 +62,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
       '<label>Fecha deseada (opcional)<input type="date" id="wishDue"></label>'+
       extras(b,g)+
       '<label>Notas<textarea id="wishNote" maxlength="800"></textarea></label>'+
-      '<label>Seguimiento<select id="wishAccount"><option value="">Manual</option></select></label>'+
+      '<label>Seguimiento<select id="wishAccount"><option value="">Manual</option></select></label>'+fundingFields+
       '<label>Destino de Mi reparto (opcional)<select id="wishRow"><option value="">Sin vínculo</option></select></label>'+
       '<label id="sinceLabel">Desde el mes de<input type="month" id="wishSince"></label><p class="help" id="wishHint"></p>'+
       (!g?'<label class="tick"><input type="checkbox" id="startWish"> Activar como meta ahora</label>':''),
@@ -69,7 +70,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
         const name=val('wishName'),priority=Number(val('wishPriority')),account=val('wishAccount')||undefined,destination=val('wishRow')||undefined
         if(!name||!Number.isSafeInteger(priority)||priority<1)throw Error('Escribe un nombre y una prioridad a partir de 1.')
         if(g?.history?.length&&account)throw Error('Conserva el seguimiento manual para mantener tus aportaciones.')
-        store({...g,...readExtras(b,g),id:g?.id??crypto.randomUUID(),name,priority,account,destination,since:destination?val('wishSince'):undefined,
+        store({...g,...readExtras(b,g),id:g?.id??crypto.randomUUID(),name,priority,account,sources:readSources(),destination,since:destination?val('wishSince'):undefined,
           type:val('wishType') as SavingGoal['type'],target:val('wishPrice')?amount(val('wishPrice')):0,due:val('wishDue')||undefined,
           note:val('wishNote'),active:g?active(g):input('startWish').checked,archived:false,completed:false})
       })
@@ -98,11 +99,12 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     function hint(){
       $('wishLabel').textContent=val('wishType')===types[0]?'Precio estimado · MXN':'Objetivo · MXN'
       $('sinceLabel').hidden=!row.value
-      $('wishHint').textContent=acc.value?'El avance usa el saldo directo, sin sumar apartados. Usa Adquirir para vincular la compra o Cumplir para cerrar sin seguimiento. Las marcas de reparto se muestran por separado.':
+      $('wishHint').textContent=acc.value?'Primero se calculan porcentajes del saldo directo. El resto cubre montos fijos por prioridad. Las marcas de reparto son una referencia.':
         row.value?'Las marcas de ese destino se suman al avance manual desde el mes elegido. Evita registrar la misma aportación dos veces.':
         'El avance manual no modifica tus cuentas. Puedes crear destinos en Mi reparto.'
     }
     acc.onchange=row.onchange=$('wishType').onchange=hint
+    const readSources=setupSources(b,g,acc)
     hint()
   }
   function add(g:SavingGoal){
@@ -133,6 +135,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     panel.querySelector('.fields')!.scrollTop=0
     if(focus)Array.from($('savingList').children).find(el=>(el as HTMLElement).dataset.goal===focus)?.scrollIntoView({block:'start'})
   }
+  $('fundSavings').onclick=()=>savingsForm(get(),form,commit)
   $('newWish').onclick=()=>edit()
   $('savingTabs').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{clear();tab=i;draw()})
   function draw(){
@@ -140,6 +143,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     $('savingHome').innerHTML='<span>Metas y deseos</span><span>'+count+' de 5 activas ›</span>'
     if(!panel.open)return
     $('savingTabs').querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(tab===i)))
+    $('fundSavings').hidden=tab!==0||!count
     $('savingCount').textContent=count+' de 5 activas'
     $('savingAlert').textContent=''
     const list=$('savingList')
@@ -166,7 +170,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
         (r.missing?'<em>Faltan '+pesos(r.missing)+'</em><em>'+timing+'</em>':'<strong>Objetivo alcanzado</strong>'+ (g.account?'<em>Usa Adquirir para vincular la compra o Cumplir para cerrar sin seguimiento.</em>':'')):
         '<strong>'+(g.target?pesos(g.target):'Importe por definir')+'</strong>'+(tab===3?'<em>'+(g.completed?'Cumplida':g.discarded?'Descartada':'Archivada')+'</em>':''))+
         (g.due?'<em>Fecha deseada · '+fmt(g.due)+'</em>':'')+
-        details(b,g)+'<em>'+safe(g.type??types[0])+' · '+safe(name)+'</em>'+
+        details(b,g)+fundingDetail(b,g)+'<em>'+safe(g.type??types[0])+' · '+safe(name)+'</em>'+
         (g.destination?'<em>Mi reparto · '+safe(g.destination)+' · '+pesos(r.marked)+(g.account?' (referencia)':' (incluido)')+'</em>':'')+
         '</details>'
       const ops=document.createElement('div')
@@ -183,7 +187,11 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
       if(tab===3)button('Volver a Deseos',()=>store({...g,archived:false,discarded:false,completed:false,active:false,final:undefined}))
       else{
         if(active(g)){
-          button(g.account?'Transferir':'Aportar',()=>add(g),true)
+          button(g.account?'Transferir':'Aportar',()=>{
+            if(!g.sources||g.sources.length<2)return add(g)
+            form('Elegir destino','<label>Cuenta de la meta<select id="goalTransfer"></select></label>',()=>add({...g,account:val('goalTransfer')}))
+            for(const s of g.sources)$<HTMLSelectElement>('goalTransfer').add(new Option(path(b,find(b,s.account)),s.account))
+          },true)
           if(!r.missing)button('Cumplir',()=>store({...g,active:false,completed:true,final:r.saved}))
           button('Volver a Deseos',()=>store({...g,active:false}))
         }else button('Activar',()=>store({...g,active:true}),true)
@@ -204,7 +212,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
       if(tab===0||r.events.length){
         const details=document.createElement('details')
         details.innerHTML='<summary>Historial · '+r.events.length+'</summary>'+
-          (g.account?'<em>Saldo inicial · '+pesos(r.opening)+'</em>':'')+
+          (g.account?'<em>Saldo inicial con las reglas actuales · '+pesos(r.opening)+'</em>':'')+
           r.events.map(h=>'<div class="loanLine"><span>'+safe(h.note||'Movimiento')+'<em>'+fmt(h.date)+'</em></span><strong>'+pesos(h.cents)+'</strong></div>').join('')+
           '<em>Estimación según el avance neto de los últimos 28 días con al menos dos fechas. Las rondas se ubican en los días 1, 8, 15 y 22.</em>'
         box.append(details)

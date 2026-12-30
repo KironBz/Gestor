@@ -612,6 +612,7 @@
             "minimum": 0,
             "maximum": 999999999999
           },
+          "sources":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["account","mode","value"],"properties":{"account":{"type":"string"},"mode":{"type":"string","enum":["fixed","percent"]},"value":{"type":"integer","minimum":1,"maximum":999999999999}}}},
           "acquisition":{"type":"object","additionalProperties":false,"properties":{"expense":{"type":"string","minLength":1},"source":{"type":"string","minLength":1}}},
           "completed": {
             "type": "boolean"

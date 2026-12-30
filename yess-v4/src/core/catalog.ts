@@ -75,7 +75,7 @@ export function merge(b:Book,source:string[],target:string,name?:string){
       throw Error('Solo se combinan cuentas sin crédito del mismo dueño, reserva y sobre.')
     const involved=new Set([...ids,target])
     if(b.entries.some(e=>e.to&&involved.has(e.account)&&involved.has(e.to)))throw Error('Hay transferencias entre estas cuentas. Fusión bloqueada para conservar su historial.')
-    if(b.checks?.some(c=>involved.has(c.account))||b.goals?.some(g=>g.account&&involved.has(g.account))||b.budget?.plans.some(p=>p.accounts.some(id=>involved.has(id))))
+    if(b.checks?.some(c=>involved.has(c.account))||b.goals?.some(g=>g.account&&involved.has(g.account)||g.sources?.some(s=>involved.has(s.account)))||b.budget?.plans.some(p=>p.accounts.some(id=>involved.has(id))))
       throw Error('Hay conciliaciones, metas o presupuestos vinculados. Conserva estas cuentas por separado.')
     next.primary=map(next.primary)
   }

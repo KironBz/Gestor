@@ -1,4 +1,14 @@
-# YESS 4.0 · Beta 1.12 · Desarrollo
+# YESS 4.0 · Beta 1.13 · Desarrollo
+
+## 16.6.2 · Ahorro y fuentes de una meta
+
+En **Metas y deseos → Activas → Asignar ahorro**, selecciona la cuenta que contiene el dinero. Revisa la propuesta antes de guardar. La distribución por prioridad asigna tres partes por meta alta, dos por media y una por baja. La opción secuencial completa primero la de mayor prioridad. Ambas respetan el faltante y dejan sin asignar lo que sobre. Para asignar a una meta concreta usa Editar → Seguimiento.
+
+- Cada fuente usa una cantidad fija en centavos o un porcentaje en centésimas de punto. Cada cuenta aporta su saldo directo positivo. Los apartados se eligen por separado. Añadir un sobre incorpora sus integrantes actuales una sola vez. Cambiar después la composición del sobre no cambia esas fuentes.
+- Los porcentajes se calculan sobre el saldo directo, redondeados hacia abajo al centavo. Después se cubren importes fijos por prioridad. Si se retiran fondos, un importe fijo vuelve a cubrirse al recuperar el saldo. Una asignación no crea transferencias, no modifica el disponible global ni descuenta compromisos futuros. Los fondos de terceros y el crédito quedan fuera.
+- La vista previa de Asignar ahorro excluye metas con historial manual, seguimiento solo por reparto o un porcentaje de la cuenta elegida. Para una meta vinculada a cuentas, Mi reparto solo sirve de referencia. Los libros anteriores conservan su vínculo completo hasta que se edite. Para nuevas fuentes debe indicarse el monto o porcentaje explícitamente.
+- Al guardar movimientos que reducen el ahorro neto de una meta activa se pide confirmación. El historial calcula el impacto de los movimientos con las reglas actuales, usando concepto, nota o categoría. Si cambias las asignaciones se recalcula. No constituye una bitácora histórica de reglas.
+- El respaldo incorpora el campo opcional `goals[].sources`. La primera fuente figura en `account` como destino predeterminado. Para probar esta beta usa una copia de tu libro y mantén la sincronización separada de versiones anteriores.
 
 ## 16.6.1 · Organizar metas y deseos
 
@@ -11,7 +21,6 @@ Abre **Metas y deseos → + Deseo**. Basta el nombre para guardar una idea. Aña
 
 ### Decisiones para los siguientes bloques
 
-- 16.6.2. Asignar importes o porcentajes explícitos, admitir varias fuentes, impedir doble asignación y distinguir el reparto del saldo real. Advertir antes de gastar dinero asignado y registrar el motivo. Distribuir por prioridad de forma predeterminada u optar por completar una meta a la vez.
 - 16.6.3. Distinguir dinero reunido, adquisición y liquidación. Incluir compras, ahorro, deudas, servicios y tipos personalizados. Contemplar regalo, compra compartida, segunda mano, cambios de precio y combinación de crédito con fondos propios. Proponer reasignar el sobrante.
 - 16.6.4. Estimar con historial, reparto, fecha deseada y proyecciones. Incluir objetivo de precio, estadísticas de ahorro y faltantes, cumplimiento, descuentos, financiación e inactividad. No registrar cambios de prioridad o pausas. Conectar con 16.7 para consultar qué se puede comprar conservando los pagos del siguiente mes.
 
@@ -544,7 +553,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.12-16.6.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.13-16.6.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

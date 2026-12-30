@@ -45,3 +45,12 @@
  #savingList.wishGrid:has(section+section) section{padding:9px;font-size:14px}
  #savingList.wishGrid .budgetOps button{max-width:100%;padding:8px 4px}
 }
+.productData summary,.purchased .reviewSavings{color:var(--blue);padding:12px 0;cursor:pointer}
+.productData[open] label{margin-top:10px}
+.purchaseForm .tick input{width:auto}
+#extraRows>div{display:flex;gap:8px;align-items:center}
+#extraRows select{flex:1}
+#paidBox{margin:12px 0}
+.purchased .loanLine,.purchaseForm .loanLine{flex-wrap:wrap;overflow-wrap:anywhere}
+.purchased .loanLine:first-child{margin-bottom:6px}
+.purchased progress{accent-color:var(--green)}

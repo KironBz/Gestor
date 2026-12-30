@@ -1,9 +1,9 @@
 import {checkSources,ensureRoom,fundingHistory,type Source} from './funding'
 import {find,own,today,validate,type Book} from './ledger'
-import {purchase,type Acquisition} from './acquisitions'
+import {linkedIds,purchase,type Acquisition} from './acquisitions'
 import {shift} from './budgets'
 
-export const types=['Compra','Ahorro','Fondo de emergencia'] as const
+export const types=['Compra','Ahorro','Fondo de emergencia','Liquidar deuda','Servicio','Personalizada'] as const
 export type Contribution={date:string,cents:number,note:string}
 export type SavingGoal={
   id:string,name:string,target:number,priority:number,completed:boolean,archived:boolean,
@@ -39,7 +39,7 @@ export function validateGoals(b:Book){
     if(g.acquisition){
       if(g.active||g.archived||g.completed||g.type&&g.type!=='Compra')throw Error('Estado incompatible con la adquisición.')
       purchase(b,g.acquisition)
-      for(const id of [g.acquisition.source,g.acquisition.expense])if(id){
+      for(const id of linkedIds(g.acquisition))if(id){
         if(linked.has(id))throw Error('Ese movimiento ya está vinculado a otra meta.')
         linked.add(id)
       }

@@ -84,9 +84,9 @@ export function fundingDetail(b:Book,g:SavingGoal){
     return '<em>'+safe(path(b,find(b,s.account)))+' · '+pesos(assigned)+' de '+(s.mode==='fixed'?pesos(s.value):raw(s.value)+' % del saldo')+'</em>'
   }).join('')
 }
-export function savingsForm(b:Book,form:Form,commit:(b:Book)=>void){
+export function savingsForm(b:Book,form:Form,commit:(b:Book)=>void,limit?:number){
   const rows=choices(b),bal=balances(b).balance
-  form('Asignar ahorro','<p class="help">Elige dinero que ya tienes. Asignarlo deja tus saldos y movimientos intactos. Sin asignar solo descuenta metas activas y puede incluir dinero destinado a otros pagos.</p>'+
+  form('Asignar ahorro',(limit?'<p>La diferencia de '+pesos(limit)+' es una estimación. Elige la cuenta donde conservas ese dinero y revisa el importe antes de guardar.</p>':'')+'<p class="help">Elige dinero que ya tienes. Asignarlo deja tus saldos y movimientos intactos. Sin asignar solo descuenta metas activas y puede incluir dinero destinado a otros pagos.</p>'+
     '<label>Cuenta o apartado<select id="fundFrom"></select></label><strong id="fundFree"></strong>'+
     '<label>Cuánto asignar · MXN<input id="fundAmount" inputmode="decimal"></label>'+
     '<label>Distribución<select id="fundMode"><option value="weighted">Por prioridad · 3 / 2 / 1</option><option value="first">Completar la primera antes de seguir</option></select></label>'+
@@ -106,7 +106,7 @@ export function savingsForm(b:Book,form:Form,commit:(b:Book)=>void){
   function change(){
     const free=pool(b,from.value).free
     $('fundFree').textContent='Sin asignar a metas · '+pesos(free)
-    value.value=raw(free)
+    value.value=raw(Math.min(free,limit??free))
     show()
   }
   from.onchange=change

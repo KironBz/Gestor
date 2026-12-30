@@ -1,4 +1,15 @@
-# YESS 4.0 · Beta 1.13 · Desarrollo
+# YESS 4.0 · Beta 1.14 · Desarrollo
+
+## 16.6.3 · Compras, regalos y pagos pendientes
+
+En Metas y deseos elige **Adquirir**. En cuadrícula con varias tarjetas, abre **Detalles**. En Compras verás qué has adquirido y qué saldo queda por pagar. La adquisición libera un espacio de meta activa. Los pagos de tarjeta y préstamo se actualizan desde sus movimientos.
+
+- **Me lo regalaron** pide fecha, admite descripción y segunda mano, y no registra gastos ni ingresos. Puedes conservar el nombre general de la meta y detallar el modelo en Producto y condición.
+- **Contado** admite uno o varios gastos propios ya registrados. En **Mixta** puedes combinar esos gastos con una fuente de crédito. Para un préstamo en efectivo o una disposición se vincula el gasto completo. Para el cargo directo se agrega solo lo pagado por separado. Un movimiento nuevo permanece aunque canceles el vínculo.
+- **Compra dividida** muestra tu parte y la de otras personas. El saldo con el banco incluye todas las partes pendientes. Las cuotas se agrupan por periodo. Cobrar a otra persona no liquida una cuota bancaria.
+- El comparativo descuenta del precio estimado el costo con cargos menos el importe base de terceros. Cuando hay diferencia favorable y la deuda está liquidada, puedes revisar una nueva asignación si quedan metas activas, dejar los fondos donde están o preparar una transferencia desde un apartado vinculado al disponible en Desglose e historial. La transferencia propuesta se limita al saldo positivo sin asignar y requiere guardar el movimiento. La diferencia de precio no es dinero nuevo.
+- Liquidar deuda, Servicio y Personalizada son tipos de seguimiento de ahorro. Cumplir una meta de deuda no registra un abono. El abono se registra en Deudas.
+- Los campos opcionales de adquisición son `gift`, `product`, `used` y `more`. Los vínculos anteriores siguen funcionando. Prueba con una copia antes de intercambiar archivos con otra versión.
 
 ## 16.6.2 · Ahorro y fuentes de una meta
 
@@ -21,7 +32,6 @@ Abre **Metas y deseos → + Deseo**. Basta el nombre para guardar una idea. Aña
 
 ### Decisiones para los siguientes bloques
 
-- 16.6.3. Distinguir dinero reunido, adquisición y liquidación. Incluir compras, ahorro, deudas, servicios y tipos personalizados. Contemplar regalo, compra compartida, segunda mano, cambios de precio y combinación de crédito con fondos propios. Proponer reasignar el sobrante.
 - 16.6.4. Estimar con historial, reparto, fecha deseada y proyecciones. Incluir objetivo de precio, estadísticas de ahorro y faltantes, cumplimiento, descuentos, financiación e inactividad. No registrar cambios de prioridad o pausas. Conectar con 16.7 para consultar qué se puede comprar conservando los pagos del siguiente mes.
 
 ## 16.5.4 · Cierre mensual e historial de repartos
@@ -553,7 +563,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.13-16.6.2.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.14-16.6.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

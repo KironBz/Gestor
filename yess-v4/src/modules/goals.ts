@@ -14,7 +14,7 @@ const raw=(n:number)=>(n/100).toFixed(2)
 const icon=(g:SavingGoal)=>g.type==='Ahorro'?'🐷':g.type==='Fondo de emergencia'?'🛟':'🛍️'
 const tabFor=(g:SavingGoal)=>g.acquisition?2:g.completed||g.archived?3:active(g)?0:1
 
-export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:string,to:string)=>void,start:Start){
+export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:string,to:string,preset?:string)=>void,start:Start){
   const panel=$<HTMLDialogElement>('savings'),dialog=$<HTMLDialogElement>('savingDialog')
   let tab=0
   const viewKey='yess.wishes.view'
@@ -155,7 +155,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     const query=norm(val('wishFind'))
     const rows=goals.filter(g=>tabFor(g)===tab&&(!query||norm([g.name,g.purpose,g.collection,g.shop,g.note,...(b.tags??[]).filter(t=>g.tagIds?.includes(t.id)).map(t=>t.name)].join(' ')).includes(query))).sort(byPriority)
     if(query&&!rows.length){list.textContent='Sin coincidencias en esta sección.';return}
-    if(tab===2)return purchases(b,rows,list,acquire,store)
+    if(tab===2)return purchases(b,rows,list,acquire,store,n=>savingsForm(b,form,commit,n),transfer)
     if(!rows.length)list.innerHTML='<div class="loanBox">'+['Activa un deseo para empezar a ahorrar.','Anota algo que quieras comprar o una cantidad que quieras ahorrar.','','Aquí aparecerán tus metas cumplidas y los deseos archivados.'][tab]+'</div>'
     for(const g of rows){
       const box=document.createElement('section'),r=report(b,g)

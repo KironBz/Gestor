@@ -1,5 +1,5 @@
 import {balances,find,own,validate,type Book} from './ledger'
-import {active,byPriority,level,report,type SavingGoal} from './goals'
+import {active,byPriority,level,report,recordChanges,type SavingGoal} from './goals'
 
 export type Source={account:string,mode:'fixed'|'percent',value:number}
 export function sources(g:SavingGoal):Source[]{
@@ -102,7 +102,7 @@ export function distributeSavings(b:Book,id:string,cents:number,first:boolean){
     const match=list.find(s=>s.account===id)
     if(match)match.value+=n
     else list.push({account:id,mode:'fixed',value:n})
-    return {...g,account:list[0]!.account,sources:list}
+    return recordChanges(b,g,{...g,account:list[0]!.account,sources:list})
   })
   const next=validate({...b,goals,revision:b.revision+1})
   ensureRoom(b,next)

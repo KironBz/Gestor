@@ -597,6 +597,11 @@
             "minimum": 0,
             "maximum": 999999999999
           },
+          "buyAt":{"type":"integer","minimum":1,"maximum":999999999999},
+          "createdOn":{"type":"string","format":"date"},
+          "startedOn":{"type":"string","format":"date"},
+          "finishedOn":{"type":"string","format":"date"},
+          "changes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["date","text"],"properties":{"date":{"type":"string","format":"date"},"text":{"type":"string","maxLength":2000}}}},
           "purpose": {"type": "string", "maxLength": 160},
           "collection": {"type": "string", "maxLength": 50},
           "emoji": {"type": "string", "maxLength": 16},

@@ -1,0 +1,13 @@
+#goalOverview summary,.giHistory summary{color:var(--blue);padding:12px 0;cursor:pointer;font-size:14px}
+#goalOverview{margin:6px 0;border-block:1px solid var(--line)}
+.giSummary{padding:0 2px 14px}
+.giSummary h4{margin:18px 0 8px}
+.giSummary select,.giHistory select{max-width:100%;width:100%;font-size:14px;text-overflow:ellipsis}
+.giLine{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:6px 0;font-size:14px;overflow-wrap:anywhere}
+.giLine span{min-width:0}
+.giLine strong{margin-left:auto;text-align:right}
+.giYear,.giCalc{border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:10px}
+.giRows{max-height:42dvh;overflow:auto;overflow-wrap:anywhere}
+.giRows small{display:block;padding-top:10px}
+.giSummary small,.giCalc small{display:block;overflow-wrap:anywhere;line-height:1.45}
+#wishMargin .giLine:nth-child(3) strong,.giPrice{color:var(--blue)}

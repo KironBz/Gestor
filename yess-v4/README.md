@@ -1,4 +1,16 @@
-# YESS 4.0 · Beta 1.14 · Desarrollo
+# YESS 4.0 · Beta 1.15 · Desarrollo
+
+## 16.6.4 · Estimaciones, historial y estadísticas de metas
+
+En **Metas y deseos** abre **Resumen y compras posibles**. Es una consulta. No crea movimientos, reserva dinero ni modifica las metas.
+
+- **Tarjetas y detalle.** La fecha principal usa el avance neto de los últimos 28 días con al menos dos fechas. En su ausencia usa las rondas futuras del destino vinculado, con días de referencia 1, 8, 15 y 22. El cálculo descuenta marcas existentes, omite meses cerrados y supone que R4 se repite en meses sin guardar. Busca hasta diez años. Con fecha deseada, divide lo pendiente entre las semanas restantes, incluyendo la semana parcial y redondeando al centavo superior. Una fecha vencida no genera cuotas negativas.
+- **Precio.** Al crear o editar una compra introduce el precio observado y, opcionalmente, el precio al que te interesaría comprar. Las tarjetas destacan cuando el precio registrado es igual o inferior. Detalles muestra los extremos observados. El historial registra los cambios introducidos a mano. No se consultan tiendas automáticamente.
+- **Historial.** Incluye aportaciones, retiros, precios, fecha deseada, fuentes, notas y cumplimiento. Los movimientos de cuentas se calculan con las asignaciones actuales. No registra cambios de prioridad ni pausas. Compras conserva su desglose, abonos y datos anteriores de la meta.
+- **Resumen.** El ahorro en cuentas y el avance manual o de reparto se muestran por separado. Tras 60 días sin avance se señala una meta activa incompleta con una fecha de referencia. La duración media usa la primera activación conocida y la adquisición o cumplimiento. Se agrupa por año del logro y cada compra mixta cuenta una vez como financiada. El ahorro frente a la estimación suma diferencias positivas entre el objetivo y el costo personal con cargos, excluyendo regalos. Las metas antiguas sin fecha de cierre aparecen aparte.
+- **Margen.** Se excluyen saldos ajenos, crédito, dinero reservado y asignaciones de cuentas activas. Se descuentan las renovaciones pendientes del mes hasta hoy y los pagos previstos por Proyecciones hasta el final del mes siguiente. Se conserva el mínimo diario. Por defecto no se anticipan ingresos ni cobros. Puedes elegir un escenario local que cubra ambos meses para incluir sus supuestos. No descuenta aportaciones manuales, gastos imprevistos ni deudas sin fecha. Revisa esas cantidades antes de gastar.
+- **Cada opción por separado.** Dos deseos que aparecen juntos podrían superar el margen al comprarlos a la vez. Para estimar cuándo cubrir una meta vinculada se usa el faltante. Para una meta manual se exige el importe total por posible solapamiento con el saldo actual.
+- **Compatibilidad.** Los campos opcionales de respaldo son `createdOn`, `startedOn`, `finishedOn`, `buyAt` y `changes`. Se conservan registros antiguos sin reconstruir fechas desconocidas. Utiliza copias de prueba en versiones compatibles.
 
 ## 16.6.3 · Compras, regalos y pagos pendientes
 
@@ -29,10 +41,6 @@ Abre **Metas y deseos → + Deseo**. Basta el nombre para guardar una idea. Aña
 - Personalizar y organizar permite añadir una colección, hasta dos etiquetas del catálogo, emoji, color, tienda y enlace. La búsqueda funciona por nombre, finalidad, notas, tienda, colección o etiqueta dentro de la pestaña. Las compras vinculadas conservan su vista financiera.
 - Se ordena primero por nivel y luego por número. Arrastra desde ⠿ dentro del mismo nivel o pulsa Subir y Bajar en Detalles. La búsqueda debe estar vacía para reordenar. Los libros sin nivel se tratan como Media.
 - La fecha deseada es opcional. El historial de precios registra los importes introducidos desde esta versión. Vincular una compra no añade un precio artificial. Los campos nuevos son opcionales. Para intercambiar respaldos con nuevos campos usa versiones compatibles en ambos dispositivos.
-
-### Decisiones para los siguientes bloques
-
-- 16.6.4. Estimar con historial, reparto, fecha deseada y proyecciones. Incluir objetivo de precio, estadísticas de ahorro y faltantes, cumplimiento, descuentos, financiación e inactividad. No registrar cambios de prioridad o pausas. Conectar con 16.7 para consultar qué se puede comprar conservando los pagos del siguiente mes.
 
 ## 16.5.4 · Cierre mensual e historial de repartos
 
@@ -563,7 +571,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.14-16.6.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.15-16.6.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

@@ -1,3 +1,4 @@
+import {priceInfo} from './goalInsights'
 import {pool,sources} from '../core/funding'
 import {acquisitionReport,indirect,linkedIds,role,type Acquisition} from '../core/acquisitions'
 import {enabled,own,find,path,today,type Book,type Entry} from '../core/ledger'
@@ -176,10 +177,15 @@ export function purchases(b:Book,goals:SavingGoal[],list:HTMLElement,edit:(g:Sav
        '<progress max="'+r.cost+'" value="'+(r.cost-r.left)+'"></progress><em>Liquidación · '+r.percent+' %'+(r.count>1?' · '+r.covered+' de '+r.count+' cuotas':'')+'</em>':'<em>Pagado de contado</em>')+
        difference(g,r))+
       '<details><summary>'+(gift?'Detalles del regalo':'Desglose e historial')+'</summary>'+
-      (g.target?line('Precio estimado',g.target):'')+amounts(r)+
+      (g.target?line('Precio estimado',g.target):'')+amounts(r)+priceInfo(g)+
+      (g.startedOn?'<em>Inicio de meta · '+dateLabel(g.startedOn)+'</em>':'')+
+      (g.prices??[]).map(x=>line(dateLabel(x.date)+' · Precio registrado',x.cents)).join('')+
+      (g.changes??[]).map(x=>'<em>'+safe(dateLabel(x.date)+' · '+x.text)+'</em>').join('')+
+      (g.history??[]).map(x=>line(safe(dateLabel(x.date)+' · '+(x.note||'Aportación')),x.cents)).join('')+
       (r.others?'<p>La parte de otras personas se cobra en Deudas. Cobrarla no paga la tarjeta.</p>':'')+
       (r.source?'<em>La liquidación incluye el pago inicial y los abonos aplicados a esta deuda.</em>':'')+
       [r.source,r.expense,...r.more].map(e=>e?'<p>'+safe(name(b,e))+'</p>':'').join('')+
+      (r.source&&!r.left&&r.events.length?'<em>Último abono aplicado · '+dateLabel(r.events[0]!.date)+'</em>':'')+
       r.events.map(e=>line(dateLabel(e.date)+' · '+e.label,e.cents)).join('')+
       '<div class="budgetOps"><button>'+(gift?'Editar regalo':'Editar vínculos')+'</button><button>Desvincular</button></div></details>'
     const [change,remove]=box.querySelectorAll('button')

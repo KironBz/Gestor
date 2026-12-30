@@ -1,3 +1,4 @@
+import {estimate,history,priceInfo,summary} from './goalInsights'
 import {fundingFields,setupSources,fundingDetail,savingsForm} from './funding'
 import {byPriority,level,reorder} from '../core/goals'
 import {extras,fillExtras,readExtras,details,grip} from './wishes'
@@ -14,7 +15,7 @@ const raw=(n:number)=>(n/100).toFixed(2)
 const icon=(g:SavingGoal)=>g.type==='Ahorro'?'🐷':g.type==='Fondo de emergencia'?'🛟':'🛍️'
 const tabFor=(g:SavingGoal)=>g.acquisition?2:g.completed||g.archived?3:active(g)?0:1
 
-export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:string,to:string,preset?:string)=>void,start:Start){
+export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:string,to:string,preset?:string)=>void,start:Start,scenarioKey:()=>string){
   const panel=$<HTMLDialogElement>('savings'),dialog=$<HTMLDialogElement>('savingDialog')
   let tab=0
   const viewKey='yess.wishes.view'
@@ -57,6 +58,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
       '<label>¿Para qué lo quiero?<input id="wishPurpose" maxlength="160" placeholder="Ej. Simulaciones de la escuela"></label>'+
       '<label>Tipo<select id="wishType">'+types.map(t=>'<option>'+t+'</option>').join('')+'</select></label>'+
       '<label><span id="wishLabel">Precio estimado · MXN</span><input id="wishPrice" inputmode="decimal" placeholder="Opcional hasta activar"></label>'+
+      '<label id="wishBuyBox">Precio objetivo de compra · MXN<input id="wishBuyAt" inputmode="decimal" placeholder="Opcional"></label>'+
       '<small id="wishSuggest"></small><label>Prioridad<select id="wishLevel"><option>Alta</option><option selected>Media</option><option>Baja</option></select></label>'+
       '<label>Orden dentro del nivel · 1 es primero<input type="number" id="wishPriority" min="1" step="1"></label>'+
       '<label>Fecha deseada (opcional)<input type="date" id="wishDue"></label>'+
@@ -71,6 +73,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
         if(!name||!Number.isSafeInteger(priority)||priority<1)throw Error('Escribe un nombre y una prioridad a partir de 1.')
         if(g?.history?.length&&account)throw Error('Conserva el seguimiento manual para mantener tus aportaciones.')
         store({...g,...readExtras(b,g),id:g?.id??crypto.randomUUID(),name,priority,account,sources:readSources(),destination,since:destination?val('wishSince'):undefined,
+          buyAt:val('wishType')==='Compra'&&val('wishBuyAt')?amount(val('wishBuyAt')):undefined,
           type:val('wishType') as SavingGoal['type'],target:val('wishPrice')?amount(val('wishPrice')):0,due:val('wishDue')||undefined,
           note:val('wishNote'),active:g?active(g):input('startWish').checked,archived:false,completed:false})
       })
@@ -84,6 +87,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     $('wishPrice').oninput=suggest
     input('wishName').value=g?.name??''
     input('wishType').value=g?.type??types[0]
+    input('wishBuyAt').value=g?.buyAt?raw(g.buyAt):''
     input('wishPrice').value=g?.target?raw(g.target):''
     suggest()
     input('wishPriority').value=String(g?.priority||goals.length+1)
@@ -97,6 +101,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     row.value=g?.destination??''
     input('wishSince').value=g?.since??today().slice(0,7)
     function hint(){
+      $('wishBuyBox').hidden=val('wishType')!=='Compra'
       $('wishLabel').textContent=val('wishType')===types[0]?'Precio estimado · MXN':'Objetivo · MXN'
       $('sinceLabel').hidden=!row.value
       $('wishHint').textContent=acc.value?'Primero se calculan porcentajes del saldo directo. El resto cubre montos fijos por prioridad. Las marcas de reparto son una referencia.':
@@ -130,11 +135,14 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     const selected=goals.find(x=>x.id===focus)
     tab=selected?tabFor(selected):goals.some(active)?0:goals.some(g=>g.acquisition)?2:1
     clear()
+    $<HTMLDetailsElement>('goalOverview').open=false
     panel.showModal()
     draw()
     panel.querySelector('.fields')!.scrollTop=0
     if(focus)Array.from($('savingList').children).find(el=>(el as HTMLElement).dataset.goal===focus)?.scrollIntoView({block:'start'})
   }
+  const overview=$<HTMLDetailsElement>('goalOverview')
+  overview.ontoggle=()=>{if(overview.open)summary($('goalStats'),get(),scenarioKey())}
   $('fundSavings').onclick=()=>savingsForm(get(),form,commit)
   $('newWish').onclick=()=>edit()
   $('savingTabs').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{clear();tab=i;draw()})
@@ -142,6 +150,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     const b=get(),goals=b.goals??[],count=goals.filter(active).length
     $('savingHome').innerHTML='<span>Metas y deseos</span><span>'+count+' de 5 activas ›</span>'
     if(!panel.open)return
+    if(overview.open)summary($('goalStats'),b,scenarioKey())
     $('savingTabs').querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(tab===i)))
     $('fundSavings').hidden=tab!==0||!count
     $('savingCount').textContent=count+' de 5 activas'
@@ -162,15 +171,16 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
       box.className='loanBox'
       if(g.color)box.style.borderTop='3px solid '+g.color
       const name=g.account?path(b,find(b,g.account)):'Manual'
-      const timing=r.estimate?'Estimación · '+fmt(r.estimate):'Estimación pendiente de más aportaciones'
+      const forecast=estimate(b,g,r)
       box.innerHTML='<div class="loanLine"><strong>'+safe(g.emoji||icon(g))+' '+safe(g.name)+'</strong><span>'+level(g)+' · #'+g.priority+'</span></div>'+
         (g.purpose?'<p class="purpose">'+safe(g.purpose)+'</p>':'')+
 
         (tab===0?'<progress max="'+g.target+'" value="'+Math.max(0,r.saved)+'"></progress><div class="loanLine"><strong>'+pesos(r.saved)+' de '+pesos(g.target)+'</strong></div>'+
-        (r.missing?'<em>Faltan '+pesos(r.missing)+'</em><em>'+timing+'</em>':'<strong>Objetivo alcanzado</strong>'+ (g.account?'<em>Usa Adquirir para vincular la compra o Cumplir para cerrar sin seguimiento.</em>':'')):
+        (r.missing?'<em>Faltan '+pesos(r.missing)+'</em><em>'+forecast.brief+'</em>':'<strong>Objetivo alcanzado</strong>'+ (g.account?'<em>Usa Adquirir para vincular la compra o Cumplir para cerrar sin seguimiento.</em>':'')):
         '<strong>'+(g.target?pesos(g.target):'Importe por definir')+'</strong>'+(tab===3?'<em>'+(g.completed?'Cumplida':g.discarded?'Descartada':'Archivada')+'</em>':''))+
         (g.due?'<em>Fecha deseada · '+fmt(g.due)+'</em>':'')+
-        details(b,g)+fundingDetail(b,g)+'<em>'+safe(g.type??types[0])+' · '+safe(name)+'</em>'+
+        (g.buyAt&&g.target&&g.target<=g.buyAt?'<em class="giPrice">Dentro del precio objetivo</em>':'')+
+        details(b,g)+forecast.detail+priceInfo(g)+fundingDetail(b,g)+'<em>'+safe(g.type??types[0])+' · '+safe(name)+'</em>'+
         (g.destination?'<em>Mi reparto · '+safe(g.destination)+' · '+pesos(r.marked)+(g.account?' (referencia)':' (incluido)')+'</em>':'')+
         '</details>'
       const ops=document.createElement('div')
@@ -209,14 +219,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
         const info=box.querySelector('.wishInfo')!
         for(const btn of Array.from(ops.children))if(!btn.classList.contains('primary'))info.append(btn)
       }
-      if(tab===0||r.events.length){
-        const details=document.createElement('details')
-        details.innerHTML='<summary>Historial · '+r.events.length+'</summary>'+
-          (g.account?'<em>Saldo inicial con las reglas actuales · '+pesos(r.opening)+'</em>':'')+
-          r.events.map(h=>'<div class="loanLine"><span>'+safe(h.note||'Movimiento')+'<em>'+fmt(h.date)+'</em></span><strong>'+pesos(h.cents)+'</strong></div>').join('')+
-          '<em>Estimación según el avance neto de los últimos 28 días con al menos dos fechas. Las rondas se ubican en los días 1, 8, 15 y 22.</em>'
-        box.append(details)
-      }
+      history(box,g,r)
       box.dataset.goal=g.id
       list.append(box)
     }

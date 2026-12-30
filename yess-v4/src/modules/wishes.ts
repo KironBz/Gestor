@@ -35,8 +35,7 @@ export function details(b:Book,g:SavingGoal){
   const info=[g.collection,g.shop,...tags(b,g).filter(t=>g.tagIds?.includes(t.id)).map(t=>t.emoji+' '+t.name)].filter(Boolean).join(' · ')
   return '<details class="wishInfo"><summary>Detalles</summary>'+
     (info?'<p>'+safe(info)+'</p>':'')+(g.url?'<a href="'+attr(g.url)+'" target="_blank" rel="noopener noreferrer">Ver producto ↗</a>':'')+
-    (g.note?'<p class="help">'+safe(g.note)+'</p>':'')+
-    (g.prices?.length?'<strong>Precios registrados</strong>'+[...g.prices].reverse().map(x=>'<em>'+dateLabel(x.date)+' · '+pesos(x.cents)+'</em>').join(''):'')
+    (g.note?'<p class="help">'+safe(g.note)+'</p>':'')
 }
 export function grip(box:HTMLElement,g:SavingGoal,rows:SavingGoal[],move:(id:string)=>void){
   const group=rows.filter(x=>level(x)===level(g)),i=group.indexOf(g)

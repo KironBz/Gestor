@@ -336,7 +336,7 @@ const savings=mountSavings(()=>book,commit,pocketEntry,(what,g,cents)=>{
   if(a&&enabled(book,a)){input('account').value=a.id;targets();syncPicker()}
   input('title').value=g.name
   return editor
-})
+},()=>'yess.sim11.'+scope()+(reader.temporary()?'import':'demo'))
 const agenda=mountCalendar(()=>book,e=>{
   if(e.source==='card')credit.show(e.id)
   else if(e.source==='loan')loans.show(e.id)

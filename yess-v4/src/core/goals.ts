@@ -8,6 +8,8 @@ export type Contribution={date:string,cents:number,note:string}
 export type SavingGoal={
   id:string,name:string,target:number,priority:number,completed:boolean,archived:boolean,
   active?:boolean,type?:typeof types[number],due?:string,note?:string,account?:string,
+  createdOn?:string,startedOn?:string,finishedOn?:string,buyAt?:number,
+  changes?:{date:string,text:string}[],
   purpose?:string,collection?:string,shop?:string,url?:string,emoji?:string,color?:string,
   level?:'Alta'|'Media'|'Baja',tagIds?:string[],prices?:{date:string,cents:number}[],discarded?:boolean,
   sources?:Source[],acquisition?:Acquisition,
@@ -25,6 +27,9 @@ export function validateGoals(b:Book){
   for(const g of goals){
     if(!g.id||ids.has(g.id)||!g.name.trim()||!valid(g.target)||!valid(g.priority))throw Error('Revisa nombre, identificador, precio y prioridad de la meta.')
     ids.add(g.id)
+    for(const d of [g.createdOn,g.startedOn,g.finishedOn])if(d!==undefined&&(typeof d!=='string'||!validDate(d)))throw Error('Fecha de seguimiento inválida.')
+    if(g.buyAt!==undefined&&(!valid(g.buyAt)||!g.buyAt))throw Error('Revisa el precio objetivo.')
+    if(g.changes!==undefined&&(!Array.isArray(g.changes)||g.changes.some(x=>!x||typeof x.date!=='string'||!validDate(x.date)||typeof x.text!=='string'||!x.text.trim()||x.text.length>2000)))throw Error('Historial de meta inválido.')
     for(const [field,max] of [['purpose',160],['collection',50],['shop',90],['emoji',16],['url',2048]] as const){
       const v=g[field]
       if(v!==undefined&&(typeof v!=='string'||v.length>max))throw Error('Revisa los detalles del deseo.')
@@ -61,8 +66,25 @@ export function validateGoals(b:Book){
     for(const h of g.history??[])if(!validDate(h.date)||!valid(Math.abs(h.cents))||!h.cents)throw Error('Aportación inválida.')
   }
 }
+export function recordChanges(b:Book,prev:SavingGoal|undefined,g:SavingGoal){
+  if(!prev&&g.acquisition)return g
+  const date=today(),changes=[...prev?.changes??[]]
+  const log=(text:string)=>changes.push({date,text:text.slice(0,2000)})
+  const funding=(x:SavingGoal)=>x.sources?.map(s=>(b.items.find(a=>a.id===s.account)?.name??s.account)+' '+(s.mode==='percent'?(s.value/100)+' %':'$'+(s.value/100).toFixed(2))).join(', ')||
+    (x.account?b.items.find(a=>a.id===x.account)?.name:'Manual')
+  if(prev?.due!==g.due)log('Fecha deseada · '+(g.due??'Sin fecha'))
+  if(prev?.note!==g.note&&(prev?.note||g.note))log(g.note?'Nota · '+g.note:'Nota eliminada')
+  if(prev?.buyAt!==g.buyAt)log('Precio objetivo · '+(g.buyAt?'$'+(g.buyAt/100).toFixed(2):'Sin objetivo'))
+  if(prev?.account!==g.account||JSON.stringify(prev?.sources)!==JSON.stringify(g.sources))log('Seguimiento · '+funding(g))
+  if(prev?.destination!==g.destination||prev?.since!==g.since)log('Reparto · '+(g.destination?g.destination+' desde '+g.since:'Sin vínculo'))
+  return {...g,...(!prev?{createdOn:date}:{}),
+    ...(!g.startedOn&&active(g)&&(!prev||!active(prev))?{startedOn:date}:{}),
+    ...(g.completed&&!prev?.completed?{finishedOn:date}:!g.completed&&g.finishedOn?{finishedOn:undefined}:{}),
+    ...(changes.length?{changes}:{})}
+}
 export function saveGoal(b:Book,g:SavingGoal){
   const prev=b.goals?.find(x=>x.id===g.id)
+  g=recordChanges(b,prev,g)
   if(!g.acquisition&&(g.type??'Compra')==='Compra'&&prev?.target!==g.target){
     const prices=[...g.prices??[]]
     if(g.target)prices.push({date:today(),cents:g.target})

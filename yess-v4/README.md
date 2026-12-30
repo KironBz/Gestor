@@ -1,4 +1,19 @@
-# YESS 4.0 · Beta 1.11 · Desarrollo
+# YESS 4.0 · Beta 1.12 · Desarrollo
+
+## 16.6.1 · Organizar metas y deseos
+
+Abre **Metas y deseos → + Deseo**. Basta el nombre para guardar una idea. Añade el propósito, importe, nivel, número y fecha deseada cuando los conozcas. Desde $500 se sugiere activarla y puedes decidirlo también para compras escolares menores. Hay cinco espacios activos. Volver a Deseos conserva las aportaciones y saca la meta de las sugerencias del reparto. El archivo distingue entre descartadas, archivadas y cumplidas.
+
+- La cuadrícula es inicial en móvil y la lista en escritorio. Este navegador recuerda la última vista. En cuadrícula con varias tarjetas, abre Detalles para editar y consultar las acciones secundarias.
+- Personalizar y organizar permite añadir una colección, hasta dos etiquetas del catálogo, emoji, color, tienda y enlace. La búsqueda funciona por nombre, finalidad, notas, tienda, colección o etiqueta dentro de la pestaña. Las compras vinculadas conservan su vista financiera.
+- Se ordena primero por nivel y luego por número. Arrastra desde ⠿ dentro del mismo nivel o pulsa Subir y Bajar en Detalles. La búsqueda debe estar vacía para reordenar. Los libros sin nivel se tratan como Media.
+- La fecha deseada es opcional. El historial de precios registra los importes introducidos desde esta versión. Vincular una compra no añade un precio artificial. Los campos nuevos son opcionales. Para intercambiar respaldos con nuevos campos usa versiones compatibles en ambos dispositivos.
+
+### Decisiones para los siguientes bloques
+
+- 16.6.2. Asignar importes o porcentajes explícitos, admitir varias fuentes, impedir doble asignación y distinguir el reparto del saldo real. Advertir antes de gastar dinero asignado y registrar el motivo. Distribuir por prioridad de forma predeterminada u optar por completar una meta a la vez.
+- 16.6.3. Distinguir dinero reunido, adquisición y liquidación. Incluir compras, ahorro, deudas, servicios y tipos personalizados. Contemplar regalo, compra compartida, segunda mano, cambios de precio y combinación de crédito con fondos propios. Proponer reasignar el sobrante.
+- 16.6.4. Estimar con historial, reparto, fecha deseada y proyecciones. Incluir objetivo de precio, estadísticas de ahorro y faltantes, cumplimiento, descuentos, financiación e inactividad. No registrar cambios de prioridad o pausas. Conectar con 16.7 para consultar qué se puede comprar conservando los pagos del siguiente mes.
 
 ## 16.5.4 · Cierre mensual e historial de repartos
 
@@ -529,7 +544,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.11-16.5.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.12-16.6.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

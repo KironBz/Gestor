@@ -9,4 +9,4 @@ const html=text('dist/index.html')
   .replace(/<script type="module"[^>]*src="\/([^"]+)"[^>]*><\/script>/,(_,path)=>'<script type="module">'+text('dist/'+path).replaceAll('</script','<\\/script')+'</script>')
 if(html.includes('/assets/'))throw Error('Quedan archivos externos.')
 const standalone=html+'\n<!--\n'+text('node_modules/lucide/LICENSE')+'\n-->'
-writeFileSync('dist/YESS-4-Beta1.11-16.5.4.html',standalone)
+writeFileSync('dist/YESS-4-Beta1.12-16.6.1.html',standalone)

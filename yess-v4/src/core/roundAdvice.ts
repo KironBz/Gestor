@@ -1,7 +1,7 @@
 import {budget} from './budgets'
 import {calendar} from './calendar'
 import {installments,onDay} from './cards'
-import {active,report} from './goals'
+import {active,report,byPriority} from './goals'
 import {find,today,type Book} from './ledger'
 import {monthly,owed,policy,progress} from './loans'
 import {cycle,saveCycle,total,type Goal} from './rounds'
@@ -65,7 +65,7 @@ export function advice(b:Book,m:string,day=today()){
       add('Suscripciones',x.monthly,'service',x.name+' · anual · '+cash(x.monthly)+' al mes')
     }
   }
-  for(const g of [...b.goals??[]].filter(active).sort((a,z)=>a.priority-z.priority)){
+  for(const g of [...b.goals??[]].filter(active).sort(byPriority)){
     const {missing}=report(b,g,asOf)
     if(!missing||g.since&&g.since>m)continue
     const n=g.due?Math.ceil(missing/Math.max(1,months(month(g.due))-months(m)+1)):0

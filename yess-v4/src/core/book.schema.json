@@ -597,6 +597,16 @@
             "minimum": 0,
             "maximum": 999999999999
           },
+          "purpose": {"type": "string", "maxLength": 160},
+          "collection": {"type": "string", "maxLength": 50},
+          "emoji": {"type": "string", "maxLength": 16},
+          "url": {"type": "string", "maxLength": 2048},
+          "shop": {"type": "string", "maxLength": 90},
+          "color": {"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"},
+          "level": {"type":"string","enum": ["Alta", "Media", "Baja"]},
+          "discarded": {"type": "boolean"},
+          "tagIds": {"type": "array", "maxItems": 2, "uniqueItems": true, "items": {"type": "string"}},
+          "prices": {"type": "array", "items": {"type": "object", "required": ["date", "cents"], "properties": {"date": {"type": "string", "format": "date"}, "cents": {"type": "integer", "minimum": 1, "maximum": 999999999999}}}},
           "priority": {
             "type": "integer",
             "minimum": 0,

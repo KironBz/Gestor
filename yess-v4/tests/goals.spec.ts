@@ -20,7 +20,7 @@ for(const width of [320,1366])test('deseos, activación y ahorro manual '+width,
   }else await page.fill('#savingAmount','500')
   await click('saveSaving')
   await expect(list).toContainText('Faltan $12,000.00')
-  await action('Pausar')
+  await action('Volver a Deseos')
   await action('Activar')
   await page.reload()
   await expect(page.locator('#total')).toHaveText('$165.00')

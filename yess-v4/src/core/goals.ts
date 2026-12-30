@@ -7,6 +7,8 @@ export type Contribution={date:string,cents:number,note:string}
 export type SavingGoal={
   id:string,name:string,target:number,priority:number,completed:boolean,archived:boolean,
   active?:boolean,type?:typeof types[number],due?:string,note?:string,account?:string,
+  purpose?:string,collection?:string,shop?:string,url?:string,emoji?:string,color?:string,
+  level?:'Alta'|'Media'|'Baja',tagIds?:string[],prices?:{date:string,cents:number}[],discarded?:boolean,
   acquisition?:Acquisition,
   destination?:string,since?:string,history?:Contribution[],final?:number
 }
@@ -21,6 +23,17 @@ export function validateGoals(b:Book){
   for(const g of goals){
     if(!g.id||ids.has(g.id)||!g.name.trim()||!valid(g.target)||!valid(g.priority))throw Error('Revisa nombre, identificador, precio y prioridad de la meta.')
     ids.add(g.id)
+    for(const [field,max] of [['purpose',160],['collection',50],['shop',90],['emoji',16],['url',2048]] as const){
+      const v=g[field]
+      if(v!==undefined&&(typeof v!=='string'||v.length>max))throw Error('Revisa los detalles del deseo.')
+    }
+    if(g.url!==undefined&&(!URL.canParse(g.url)||!['https:','http:'].includes(new URL(g.url).protocol)))throw Error('Usa un enlace que empiece con https:// o http://.')
+    if(g.color!==undefined&&(typeof g.color!=='string'||!/^#[0-9a-f]{6}$/i.test(g.color))||
+       g.level!==undefined&&!['Alta','Media','Baja'].includes(g.level)||
+       g.discarded!==undefined&&(typeof g.discarded!=='boolean'||g.discarded&&!g.archived))throw Error('Revisa el color, prioridad o estado del deseo.')
+    if(g.tagIds!==undefined&&(!Array.isArray(g.tagIds)||g.tagIds.length>2||new Set(g.tagIds).size!==g.tagIds.length||
+      g.tagIds.some(id=>!b.tags?.some(t=>t.id===id))))throw Error('Elige hasta dos etiquetas distintas.')
+    if(g.prices!==undefined&&(!Array.isArray(g.prices)||g.prices.some(p=>!p||typeof p.date!=='string'||!validDate(p.date)||!valid(p.cents)||!p.cents)))throw Error('Revisa el historial de precios.')
     if(g.acquisition){
       if(g.active||g.archived||g.completed||g.type&&g.type!=='Compra')throw Error('Estado incompatible con la adquisición.')
       purchase(b,g.acquisition)
@@ -48,6 +61,12 @@ export function validateGoals(b:Book){
   }
 }
 export function saveGoal(b:Book,g:SavingGoal){
+  const prev=b.goals?.find(x=>x.id===g.id)
+  if(!g.acquisition&&(g.type??'Compra')==='Compra'&&prev?.target!==g.target){
+    const prices=[...g.prices??[]]
+    if(g.target)prices.push({date:today(),cents:g.target})
+    if(prices.length)g={...g,prices}
+  }
   const goals=[...(b.goals??[]).filter(x=>x.id!==g.id),g]
   return validate({...b,goals,revision:b.revision+1})
 }
@@ -82,4 +101,21 @@ export function contribute(b:Book,g:SavingGoal,h:Contribution){
   if(!active(g)||g.account||h.date>today())throw Error('Revisa la meta y la fecha de aportación.')
   if((g.history??[]).reduce((n,x)=>n+x.cents,0)+h.cents<0)throw Error('El retiro supera las aportaciones manuales. Ajusta las marcas desde Mi reparto.')
   return saveGoal(b,{...g,history:[...g.history??[],h]})
+}
+
+export const level=(g:SavingGoal)=>g.level??'Media'
+export function byPriority(a:SavingGoal,b:SavingGoal){
+  const ranks={Alta:0,Media:1,Baja:2}
+  return ranks[level(a)]-ranks[level(b)]||a.priority-b.priority||a.name.localeCompare(b.name)
+}
+export function reorder(b:Book,from:string,to:string){
+  const g=b.goals?.find(x=>x.id===from)
+  if(!g||g.completed||g.archived||g.acquisition)throw Error('Elige una meta o deseo.')
+  const group=b.goals!.filter(x=>!x.completed&&!x.archived&&!x.acquisition&&active(x)===active(g)&&level(x)===level(g)).sort(byPriority)
+  const i=group.indexOf(g),j=group.findIndex(x=>x.id===to)
+  if(j<0)throw Error('Arrastra dentro del mismo nivel. Para cambiar de nivel usa Editar.')
+  group.splice(i,1)
+  group.splice(j,0,g)
+  const ranks=new Map(group.map((x,k)=>[x,k+1]))
+  return validate({...b,revision:b.revision+1,goals:b.goals!.map(x=>ranks.has(x)?{...x,priority:ranks.get(x)!}:x)})
 }

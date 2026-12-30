@@ -23,3 +23,25 @@
 #acqPreview .help{overflow-wrap:anywhere;margin:8px 0}
 #acqExplain:empty{display:none}
 .purchased .loanLine strong{overflow-wrap:anywhere}
+#savings{width:min(740px,100%)}
+#wishTools:not([hidden]){display:flex;gap:8px;margin:10px 0;align-items:center}
+#wishTools input{flex:1;min-width:0;font-size:14px}
+#wishTools button,.wishInfo button,.wishInfo a,.wishExtras summary,.wishInfo summary,.wishGrip{color:var(--blue);font-size:14px;padding:9px 4px;cursor:pointer}
+#wishTools button{white-space:nowrap}
+.wishGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:start;gap:10px}
+#savingList section{min-width:0;overflow-wrap:anywhere}
+#savingList .purpose{margin:5px 0;font-size:14px}
+#savingList.wishGrid section{margin:0;padding:12px}
+#savingList.wishGrid .loanLine{gap:5px}
+#savingList.wishGrid :is(em,small,.loanLine span){font-size:13px;white-space:normal}
+#savingList.wishGrid progress{max-width:100%}
+#savingList .wishGrip{touch-action:none;cursor:grab;font-size:22px;min-width:36px;user-select:none}
+#savingList .wishDrop{outline:2px solid var(--blue);outline-offset:-2px}
+.wishExtras[open]{display:grid;gap:12px}
+.wishInfo{margin-top:8px}
+.wishInfo em{display:block;margin:6px 0}
+@media(max-width:520px){
+ #savingList.wishGrid:has(section+section){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #savingList.wishGrid:has(section+section) section{padding:9px;font-size:14px}
+ #savingList.wishGrid .budgetOps button{max-width:100%;padding:8px 4px}
+}

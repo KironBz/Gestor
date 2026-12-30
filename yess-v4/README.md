@@ -1,4 +1,13 @@
-# YESS 4.0 · Beta 1.10 · Desarrollo
+# YESS 4.0 · Beta 1.11 · Desarrollo
+
+## 16.5.4 · Cierre mensual e historial de repartos
+
+En Sobres → Mi reparto, abre un mes guardado y elige **Revisar y cerrar mes**. Puedes probarlo en la demo de enero, que simula el 31 de enero sin guardar en el libro. Despliega cada ronda para consultar lo reunido frente al objetivo.
+
+- El cierre es manual y reversible para meses actuales y anteriores. Se puede cerrar con pendientes. El historial muestra los meses guardados del más reciente al más antiguo. Las propuestas sin guardar quedan fuera.
+- Una ronda completa requiere cubrir cada destino. El dinero de más en un destino no completa otro automáticamente. El cierre conserva las casillas y los importes originales y no genera movimientos.
+- **Ver el mes siguiente** abre el reparto existente o una propuesta basada en R4. **Copiar cuatro rondas** guarda cada objetivo con avance cero, solo si el mes siguiente aún no está guardado. Si cambian tus deudas, usa la sugerencia del nuevo mes.
+- El JSON guarda la fecha de cierre en el campo opcional `cycles[].closedOn`. Los libros anteriores se leen como abiertos. Al reabrir se elimina esa fecha y se habilita la edición. El historial muestra el estado actual de cada mes, sin conservar versiones sucesivas de un mismo cierre.
 
 ## 16.5.3 · Reparto sugerido
 
@@ -520,7 +529,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.10-16.5.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.11-16.5.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

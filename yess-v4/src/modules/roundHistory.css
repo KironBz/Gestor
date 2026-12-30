@@ -1,0 +1,10 @@
+.cycleHistory,.cycleReport{margin:10px 0;overflow-wrap:anywhere}
+.cycleHistory summary,.cycleReport summary{cursor:pointer;color:var(--blue);padding:12px 0}
+.cycleHistory button,.cycleReport details>div{display:flex;width:100%;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;text-align:left;padding:10px 0}
+.cycleHistory button,.cycleReport details{border-top:1px solid var(--line)}
+.cycleReport{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.cycleReport strong{font-size:1.2rem}
+.cycleReport progress{width:100%;accent-color:var(--green)}
+.cycleReport span,.cycleReport small{min-width:0;white-space:normal}
+#roundPanel :is(#closeCycle,#gotoNextCycle,#carryCycle,#reopenCycle){padding:12px 8px;min-height:44px}
+#roundPanel :is(#closeCycle,#gotoNextCycle){background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:12px;width:100%}

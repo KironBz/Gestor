@@ -1,7 +1,7 @@
 import {checkLinks,type PlanLink} from './servicePlan'
-import {validate,type Book} from './ledger'
+import {today,validate,type Book} from './ledger'
 export type Goal={name:string,target:number,saved:number}
-export type Cycle={links?:PlanLink[],month:string,rounds:Goal[][]}
+export type Cycle={closedOn?:string,links?:PlanLink[],month:string,rounds:Goal[][]}
 const key=(s:string)=>s.trim().toLowerCase()
 const valid=(n:number)=>Number.isSafeInteger(n)&&n>=0&&n<=999999999999
 export const total=(goals:Goal[],field:'target'|'saved')=>goals.reduce((sum,g)=>sum+g[field],0)
@@ -9,6 +9,11 @@ export function validateRounds(b:Book){
   const seen=new Set<string>()
   for(const c of b.cycles??[]){
     if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(c.month)||seen.has(c.month)||c.rounds.length!==4)throw Error('Revisa el mes y sus cuatro rondas.')
+    if(c.closedOn!==undefined){
+      const d=c.closedOn
+      if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d||d.slice(0,7)<c.month)
+        throw Error('Revisa la fecha de cierre del reparto.')
+    }
     seen.add(c.month)
     checkLinks(c.links||[])
     for(const r of c.rounds){
@@ -26,6 +31,10 @@ export function cycle(b:Book,month:string):Cycle|undefined{
   if(last)return {month,links:last.links,rounds:Array.from({length:4},()=>blank(last.rounds[3]!))}
 }
 export function saveCycle(b:Book,c:Cycle){
+  if(c.closedOn!==undefined||b.cycles?.some(x=>x.month===c.month&&x.closedOn))throw Error('Reabre el mes antes de editar el reparto.')
+  return replaceCycle(b,c)
+}
+function replaceCycle(b:Book,c:Cycle){
   return validate({...b,revision:b.revision+1,cycles:[...(b.cycles??[]).filter(x=>x.month!==c.month),c]})
 }
 export function template(b:Book,month:string,from:number,goals:Goal[],scope:RoundScope="remaining"){
@@ -69,4 +78,23 @@ export function copyMonth(b:Book,source:string,m:string){
   if(links.some(l=>!rounds.some(r=>r.some(g=>key(g.name)===key(l.destination)))))
     throw Error('La plantilla no incluye un destino vinculado a tus suscripciones. Revisa el vínculo primero.')
   return saveCycle(b,{month:m,rounds,links})
+}
+
+export function setClosed(b:Book,m:string,close:boolean,day=today()){
+  const stored=b.cycles?.find(x=>x.month===m)
+  if(!stored)throw Error('Guarda el reparto de este mes primero.')
+  if(Boolean(stored.closedOn)===close)throw Error('El estado del mes ya cambió.')
+  const c={...stored}
+  if(close){
+    if(m>day.slice(0,7))throw Error('No puedes cerrar un mes futuro.')
+    c.closedOn=day
+  }else delete c.closedOn
+  return replaceCycle(b,c)
+}
+
+export function recap(c:Cycle){
+  const rows=c.rounds.flat(),target=total(rows,'target'),saved=total(rows,'saved')
+  const extra=rows.reduce((n,g)=>n+Math.max(0,g.saved-g.target),0)
+  const complete=c.rounds.filter(r=>r.every(g=>g.saved>=g.target)).length
+  return {target,saved,extra,complete,remaining:target-saved,missing:target-saved+extra}
 }

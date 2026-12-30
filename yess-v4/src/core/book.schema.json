@@ -920,6 +920,7 @@
           "rounds"
         ],
         "properties": {
+          "closedOn": {"type": "string", "format": "date"},
           "links": {
             "type": "array",
             "items": {

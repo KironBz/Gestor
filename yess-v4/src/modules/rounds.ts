@@ -1,3 +1,4 @@
+import {historyPanel} from './roundHistory'
 import {adviceForm,exampleAdvice} from './roundAdvice'
 import {copyForm,distributeForm,januaryRounds,label,type Form} from './repartition'
 import {openServicePlan} from './servicePlan'
@@ -107,7 +108,7 @@ export function mountRounds(real:()=>Book,save:(b:Book)=>void,form:Form){
     }
     if(sample){
       $('prevCycle').hidden=$('nextCycle').hidden=true
-      host.insertAdjacentHTML('beforeend','<div class="exampleNotice"><strong>Demo · $250 por ronda</strong><small>Prueba pasar $5 de Ahorro a Suscripciones. Al salir se descartan los cambios.</small></div>')
+      host.insertAdjacentHTML('beforeend','<div class="exampleNotice"><strong>Demo · $250 por ronda</strong><small>'+(c?.closedOn?'Mes de prueba cerrado.':'Prueba pasar $5 de Ahorro a Suscripciones.')+' Al salir se descartan los cambios.</small></div>')
       button('resetRoundsDemo','Reiniciar',exampleMonth)
       button('leaveRoundsDemo','Salir de la demo',()=>{reset();draw()})
     }else{
@@ -115,6 +116,14 @@ export function mountRounds(real:()=>Book,save:(b:Book)=>void,form:Form){
       if(b.cycles?.some(x=>x.month!==m)&&!c?.rounds.some(r=>total(r,'saved')))
         button('copyCycle','Copiar otro mes',()=>copyForm(b,m,form,commit))
       button('roundPlanOpen','Preparar reparto de suscripciones ›',()=>openServicePlan(b,commit,m))
+    }
+    const history=()=>historyPanel(host,b,m,!!sample,form,commit,next=>{
+      m=next;index=0;draw();host.parentElement!.scrollTop=0
+    })
+    if(c?.closedOn){
+      if(sample)host.append(tools)
+      history()
+      return
     }
     const plan=document.createElement('button')
     plan.id='prepareAdvice'
@@ -134,6 +143,7 @@ export function mountRounds(real:()=>Book,save:(b:Book)=>void,form:Form){
     const content=document.createElement('div')
     host.append(content)
     if(!sample&&goals)host.append(tools)
+    history()
     if(!goals||!c){
       content.innerHTML='<div class="loanBox"><strong>¿Cómo repartes tu semana?</strong><p>Define cuánto quieres juntar para cada destino. Repite la lista cuatro veces al mes, cada vez desde cero.</p><button class="primary" id="makeRound">Crear plantilla</button></div>'
       $('makeRound').onclick=edit

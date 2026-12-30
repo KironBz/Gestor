@@ -149,7 +149,7 @@ export function mountLoanPad(prefix:string){
       return
     }
     // El cambio de altura antes del clic puede desplazar la casilla bajo el dedo.
-    if((prefix==='saving'||prefix==='sim')&&el instanceof HTMLInputElement&&el.type==='checkbox'&&!tray.hidden){
+    if((prefix==='saving'||prefix==='sim'||prefix==='budget')&&el instanceof HTMLInputElement&&el.type==='checkbox'&&!tray.hidden){
       el.addEventListener('click',hide,{once:true})
       return
     }

@@ -4,7 +4,7 @@ export const capacity=50
 export const sections={
   items:'Cuentas, categorías y personas',primary:'Cuenta principal',templates:'Plantillas',bundles:'Plantillas múltiples',
   tags:'Etiquetas',catalogOrder:'Orden del catálogo',checks:'Conciliaciones',cycles:'Reparto',
-  budget:'Sobres y presupuesto',subscriptions:'Suscripciones',goals:'Metas y deseos',policy:'Compromisos'
+  envelopeTargets:'Objetivos de sobres',budget:'Sobres y presupuesto',subscriptions:'Suscripciones',goals:'Metas y deseos',policy:'Compromisos'
 } satisfies Record<Exclude<keyof Book,'revision'|'version'|'entries'>,string>
 type Section=keyof typeof sections
 type Row={id:string,before?:Entry,after?:Entry,previous?:string,following?:string}

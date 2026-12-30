@@ -854,6 +854,7 @@
         }
       }
     },
+    "envelopeTargets":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","cents"],"properties":{"name":{"type":"string"},"cents":{"type":"integer","minimum":1,"maximum":999999999999}}}},
     "budget": {
       "type": "object",
       "additionalProperties": false,

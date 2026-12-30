@@ -1,4 +1,4 @@
-import {enabled,find,own,validate,type Book,type Item} from './ledger'
+import {balances,enabled,find,own,validate,type Book,type Item} from './ledger'
 
 // Compatibilidad de lectura con los planes de Alpha 7. La agrupación actual vive en Item.envelope.
 export type Plan={id:string,bag:string,start:string,end:string,target:number,accounts:string[]}
@@ -13,6 +13,11 @@ export const monday=(date:string)=>shift(date,-((new Date(date+'T12:00:00Z').get
 const valid=(d:string)=>/^\d{4}-\d\d-\d\d$/.test(d)&&isFinite(Date.parse(d))&&shift(d,0)===d
 const money=(n:number)=>Number.isSafeInteger(n)&&n>=0&&n<=999999999999
 export function validateBudget(b:Book){
+  const names=new Set<string>()
+  for(const t of b.envelopeTargets??[]){
+    if(!t.name.trim()||names.has(t.name)||!money(t.cents)||!t.cents)throw Error('Revisa el importe objetivo de cada sobre.')
+    names.add(t.name)
+  }
   const {plans,weekly}=budget(b)
   if(!money(weekly))throw Error('Revisa el tope semanal.')
   const seen=new Set<string>()
@@ -100,9 +105,30 @@ export function status(b:Book,p:Plan,date:string){
 }
 
 // Cambiar el grupo nunca modifica el saldo ni el estado de reserva.
-export function groupAccounts(b:Book,previous:string|undefined,name:string,parents:string[],members:string[]){
+export function groupAccounts(b:Book,previous:string|undefined,name:string,parents:string[],members:string[],target?:number){
   const source=previous?{...b,items:b.items.map(x=>x.envelope===previous?{...x,envelope:undefined}:x)}:b
   if(members.some(id=>!pockets(source).some(a=>a.id===id&&!a.envelope)))throw Error('Elige apartados reservados sin otro sobre.')
   const next=previous&&!name&&!parents.length&&!members.length?source:createBag(source,name,parents,members)
-  return validate({...next,revision:b.revision+1})
+  const goals=(b.envelopeTargets??[]).filter(x=>x.name!==previous&&x.name!==name.trim())
+  const cents=target??b.envelopeTargets?.find(x=>x.name===previous)?.cents
+  if(name.trim()&&cents)goals.push({name:name.trim(),cents})
+  return validate({...next,envelopeTargets:goals.length?goals:undefined,revision:b.revision+1})
+}
+
+// El tipo del lugar físico o digital se toma de la cuenta principal.
+export function envelopeView(b:Book){
+  const {balance,sum}=balances(b)
+  const items=pockets(b).filter(a=>a.envelope)
+  const cash=(a:Item)=>(a.parent?find(b,a.parent):a).nature==='Efectivo'
+  const split=(group:Item[])=>{
+    const held=sum(group),physical=sum(group.filter(cash))
+    return {held,physical,digital:held-physical}
+  }
+  const bags=Array.from(new Set(items.map(a=>a.envelope!)),name=>{
+    const members=items.filter(x=>x.envelope===name)
+    const totals=split(members)
+    const target=b.envelopeTargets?.find(x=>x.name===name)?.cents
+    return {...totals,name,members,target,difference:target===undefined?undefined:totals.held-target}
+  })
+  return {...split(items),items,balance,bags}
 }

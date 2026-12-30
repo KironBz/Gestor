@@ -31,3 +31,19 @@
 .roundEdit input,.roundEdit button{margin:0;min-width:0;padding:6px;font-size:15px}
 #goalSum{display:block;margin-top:8px}
 #roundAlert{color:var(--expense)}
+.bagPlaces{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bagPlaces>div{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--blue) 7%,transparent);overflow-wrap:anywhere}
+.bagPlaces strong{display:block;margin-top:3px;font-size:18px}
+.bagMeter{margin-bottom:14px}
+.bagMeter span{font-weight:600;font-size:13px;color:var(--blue)}
+.bagMeter[data-full=true] span{color:var(--green)}
+.bagMeter[data-full=true] progress::-webkit-progress-value{background:var(--green)}
+.bagMeter .loanLine,#januaryExample .loanLine{flex-wrap:wrap}
+#tryJanuary{font-size:14px}
+#januaryExample .sampleLocation{display:flex;width:100%;justify-content:space-between;text-align:left;border-top:1px solid var(--line);font-size:14px}
+.sampleLocation strong{flex:none}
+#bagTo{width:100%;max-width:100%;text-overflow:ellipsis}
+#bagPreview{margin:14px 0}
+
+body:has(#budgets[open] #januaryExample:not([hidden])) #new{display:none!important}
+#januaryExample .sampleLocation span{min-width:0;overflow-wrap:anywhere}

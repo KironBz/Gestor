@@ -1,4 +1,14 @@
-# YESS 4.0 · Beta 1.7 · Desarrollo
+# YESS 4.0 · Beta 1.8 · Desarrollo
+
+## 16.5.1 · Sobres y saldos
+
+Abre Sobres → Sobres y saldos → Probar con $250. La demo de enero de 2027 usa un libro de ejemplo en memoria que se descarta al salir. No se guarda, exporta ni sincroniza. Comienza con $70 físicos y $50 digitales en Sobre 120, $50 en Suscripciones, $40 en Ahorro y $40 libres. La referencia de suscripciones es $242 entre cuatro rondas. Prueba mover $10.50 del efectivo libre a Suscripciones o trasladar $20 entre los apartados de Sobre 120.
+
+- Cada sobre agrupa cuentas o subcuentas propias reservadas y activas. Para incluir el saldo directo de una cuenta, primero debe estar excluida del disponible. Los importes de apartados hijos se contabilizan por separado. La ubicación se clasifica por la naturaleza de la cuenta principal. Efectivo se muestra como físico y el resto como digital.
+- El objetivo opcional de saldo se conserva en `envelopeTargets` por nombre de sobre y en centavos. Desde Editar sobre se puede renombrar, cambiar el objetivo o vaciarlo para dejar de comparar. El objetivo acompaña al nuevo nombre y se elimina al desagrupar. Los respaldos antiguos no necesitan objetivos.
+- El avance mide el dinero que hay ahora. Al gastar puede bajar. Los sobrantes de un sobre no cancelan automáticamente los faltantes de otro. Mi reparto conserva sus casillas y rondas de forma independiente.
+- Mover abre una vista previa y luego el formulario de transferencia. Solo el guardado final crea un movimiento. Dentro del mismo sobre cambia la ubicación. Entre sobres cambian ambos saldos. Las disposiciones de tarjeta a un apartado pasan por la validación del crédito.
+- Actualiza ambos dispositivos antes de sincronizar libros con objetivos de saldo.
 
 ## Beta 1.7 · Metas y compras
 
@@ -490,7 +500,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.7-Metas.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.8-16.5.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

@@ -70,6 +70,7 @@ export interface Book {
   catalogOrder?:'smart'|'name'|'usage'|'manual'
   checks?:Checkpoint[]
   cycles?:Cycle[]
+  envelopeTargets?:{name:string,cents:number}[]
   budget?:Budget
   subscriptions?:Service[]
   goals?:SavingGoal[]

@@ -35,7 +35,7 @@ import './styles/base.css'
 import './styles/preferences.css'
 import {initPreferences} from './components/preferences'
 import {PanelLeft,CalendarDays,ChartColumn,CreditCard,Target,Repeat,TrendingUp,createIcons, Eye,EyeOff,LayoutDashboard,HandCoins,Mail,Grid2x2,Settings,Layers,FileSearch,Plus,ArrowRightLeft,Wallet,Star,ChevronRight,Sun,Moon,Keyboard,Delete} from 'lucide'
-import {balances,validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
+import {own,balances,validate,find,path,enabled,kinds,amount,update,today,type Book,type Entry,type Kind,type Account} from './core/ledger'
 import {library,type Library} from './services/books'
 import {mountExports} from './modules/exportPanel'
 import {mountPrivacy} from './modules/privacy'
@@ -231,7 +231,7 @@ $('entry').onsubmit=ev=>{
     if(!row.to && !$('who').hidden && input('person').value)row.person=input('person').value
     if(!row.category)throw Error('Agrega una categoría compatible.')
     if(kind==='Transferencia'&&!row.to)throw Error('Elige otra cuenta compatible para esta transferencia.')
-    if(!editing&&row.to&&find(book,row.to).envelope&&!find(book,row.account).reserved&&!find(book,row.account).owner&&
+    if(!editing&&row.to&&find(book,row.to).envelope&&own(find(book,row.account))&&!find(book,row.account).reserved&&
       row.cents>balances(book).balance[row.account]!)throw Error('Saldo insuficiente en el origen. Elige otra cuenta o reduce el importe.')
     tags.apply(row)
     credit.apply(row)

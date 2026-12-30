@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.7 · Metas <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.8 · 16.5.1 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -213,10 +213,12 @@
 <div class="fields">
 <div class="roundTabs"><button id="showRounds" aria-pressed="true">Mi reparto</button><button id="showPockets" aria-pressed="false">Sobres y saldos</button></div>
 <div id="roundPanel"></div>
-<div id="pocketPanel" hidden>
+<div id="pocketPanel" hidden><div id="januaryExample" hidden></div><div id="realPockets">
 <div class="loanLine"><strong id="budgetTotals"></strong><button class="primary" id="newBag">+ Sobre</button></div>
-<em>Elige una subcuenta para apartar, liberar o gastar dinero.</em>
-<div id="budgetList"></div></div></div></dialog>
+<div id="bagBreakdown"></div>
+<button id="tryJanuary">Probar con $250 · Demo de enero →</button>
+<em>Abre un apartado para mover dinero. Las casillas de Mi reparto se marcan por separado.</em>
+<div id="budgetList"></div></div></div></div></dialog>
 <dialog id="budgetDialog" aria-labelledby="budgetTitle"><form id="budgetForm" novalidate>
 <div class="top"><h3 id="budgetTitle"></h3><button data-close type="button" aria-label="Cerrar">✕</button></div>
 <div class="fields" id="budgetFields"></div>

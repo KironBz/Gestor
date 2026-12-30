@@ -157,6 +157,7 @@ export function mountPicker(get:()=>Book,commit:(b:Book)=>void,context:()=>{kind
       if(!$('purchase').hidden&&input('purchaseMode').value==='Meses con intereses')
         try{total=calculate(input('termTotal').value)}catch{cents=0}
     }
+    if(entry&&!$('drawLabel').hidden)total=(total??cents)+Math.round(Number(input('drawCost').value.replace(',','.'))*100||0)
     preview=category(field)||person(field)?undefined:previewBalances(book,kind,cents,entry?previous:undefined,total)
     view.hidden=false
     view.textContent=grid()?'Lista':'Cuadrícula'

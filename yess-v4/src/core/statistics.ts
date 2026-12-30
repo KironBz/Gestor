@@ -8,13 +8,14 @@ export const special={fee:'fee',finance:'finance'}
 export function facts(b:Book){
   const rows:Fact[]=[]
   for(const e of b.entries){
-    if(e.to||e.adjustment||e.review||e.account&&find(b,e.account).owner)continue
+    if(e.adjustment||e.review||e.account&&find(b,e.account).owner)continue
     const add=(amount:number,category:string,label:string,date=e.date,income=false)=>{
       if(!amount)return
       const a=category.startsWith('cat:')?find(b,category.slice(4)):undefined
       rows.push({tagIds:e.tagIds,id:e.id,date,amount,income,category,parent:a?.parent?'cat:'+a.parent:category,
         account:e.account,label:label||(a?path(b,a):category===special.fee?'Intereses y cargos':'Financiamiento')})
     }
+    if(e.to){if(e.terms)add(myFee(e),special.fee,e.title,e.terms.from);continue}
     if(e.parts){
       for(const p of e.parts)if(!p.person)add(p.cents,'cat:'+p.category,p.title||e.title)
     }else{

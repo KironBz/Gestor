@@ -11,7 +11,7 @@ export function previewBalances(book:Book,kind:Kind,cents:number,editing?:Entry,
   return (a:Item,destination:boolean)=>{
     const raw=balance[a.id]!
     const available=(n:number)=>a.card?a.card.limit+Math.min(0,n):n
-    const delta=destination||kind==='Ingreso'?cents:-(a.card&&kind==='Gasto'?total??cents:cents)
+    const delta=destination||kind==='Ingreso'?cents:-(a.card?total??cents:cents)
     return {now:available(current[a.id]!),after:cents?available(raw+delta):undefined}
   }
 }

@@ -23,8 +23,8 @@ export function validateGoals(b:Book){
     if(g.final!==undefined&&!valid(g.final))throw Error('Cierre de meta inválido.')
     if(g.account){
       const a=find(b,g.account)
-      if(!a.parent||a.type!=='account'||!own(a))throw Error('Elige una subcuenta propia.')
-      if(active(g)&&accounts.has(a.id))throw Error('La subcuenta ya está vinculada a otra meta activa.')
+      if(a.type!=='account'||!own(a))throw Error('Elige una cuenta o subcuenta propia.')
+      if(active(g)&&accounts.has(a.id))throw Error('El saldo ya está vinculado a otra meta activa.')
       if(active(g))accounts.add(a.id)
     }
     if(g.destination){

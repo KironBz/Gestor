@@ -203,7 +203,7 @@ export function validate(book:Book){
     if(e.loan){check(e.kind!=='Transferencia')}else if(e.kind==='Transferencia'){
       check(e.to && e.to!==e.account && find(book,e.to).type==='account','Selecciona dos cuentas distintas.')
       const from=find(book,e.account),to=find(book,e.to)
-      check(!(from.owner&&to.nature==='Crédito'||to.owner&&from.nature==='Crédito'),'Los pagos de crédito requieren fondos propios.')
+      check(!(from.owner&&to.nature==='Crédito'||to.owner&&from.nature==='Crédito'&&!from.card),'Los pagos de crédito requieren fondos propios.')
     }else{
       check(!e.to)
       const cat=find(book,e.category)
@@ -239,7 +239,7 @@ export function update(book:Book, id:string, entry?:Entry) {
     if(entry.cardAction==='advance'&&entry.to&&!find(book,entry.to).card?.advances&&
       !book.entries.some(x=>x.id===entry.id&&x.to===entry.to&&x.cardAction==='advance'))throw Error('Esta tarjeta no tiene habilitados los adelantos.')
     const c=find(book,entry.account).card
-    if(c&&entry.kind==='Gasto'&&c.status!=='Activa')throw Error('Activa la tarjeta para registrar compras.')
+    if(c&&entry.kind!=='Ingreso'&&c.status!=='Activa')throw Error('Activa la tarjeta para registrar compras o disposiciones.')
     if((c||entry.to&&find(book,entry.to).card)&&entry.date>today())throw Error('La operación de tarjeta no puede ser futura.')
   }
   const exists = book.entries.some(e=>e.id===id)

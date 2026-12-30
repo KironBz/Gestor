@@ -288,7 +288,7 @@ const syncPicker=mountPicker(()=>book,commit,()=>({kind,previous:editing?book.en
 const smart=mountHabits(()=>book,()=>kind,syncPicker,()=>scope(),()=>tags.current(),ids=>tags.prepare({tagIds:ids} as Entry))
 const agreement=mountAgreement(()=>book)
 const credit=mountCards(()=>book,commit,openEntry)
-for(const id of ['purchaseMode','termMonths','termTotal','amount','date','to'])$(id).addEventListener('input',()=>credit.sync(kind))
+for(const id of ['drawCost','purchaseMode','termMonths','termTotal','amount','date','to'])$(id).addEventListener('input',()=>credit.sync(kind))
 $('to').onchange=()=>credit.sync(kind)
 const loans=mountLoans(()=>book,commit,syncPicker,message)
 const localRule=(id:string)=>'yess.renewals.'+db.current.id+'.'+id
@@ -378,9 +378,7 @@ const sheet=mountMovementSheet(()=>book,commit,e=>openEntry(e.kind,e),e=>{
     credit.sync(kind)
   }
   if(e.terms){
-    input('purchaseMode').value=e.terms.fee?'Meses con intereses':'Meses sin intereses'
-    input('termMonths').value=String(e.terms.count)
-    input('termTotal').value=((e.cents+e.terms.fee)/100).toFixed(2)
+    credit.prepare(e,true)
     credit.sync(kind)
   }
 },message)

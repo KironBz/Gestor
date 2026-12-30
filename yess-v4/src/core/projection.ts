@@ -54,7 +54,7 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate){
   for(const e of b.entries){
     if(!e.account||e.date>now)continue
     const delta=cashDelta(b,e)
-    add(e.date,e.title||(e.to?'Pago de tarjeta':e.loan?'Préstamo':find(b,e.category).name),delta,'real')
+    add(e.date,e.title||(e.to?(find(b,e.account).card?'Disposición de crédito':'Pago de tarjeta'):e.loan?'Préstamo':find(b,e.category).name),delta,'real')
   }
   let undated=0,overdue=0,beyond=0
   // Round the cumulative amount per agreement, not each instalment independently.

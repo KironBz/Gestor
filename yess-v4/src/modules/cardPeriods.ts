@@ -14,7 +14,7 @@ export function breakdown(b:Book,record:CardRecord){
   const lines=record.parts.map(({slice:x,cents,phase})=>{
     const purchase=b.entries.find(e=>e.id===x.id)
     const part=x.part===undefined?undefined:purchase?.parts?.[x.part]
-    const label=part?.title||purchase?.title||(purchase?find(b,part?.category||purchase.category).name:'Saldo inicial')
+    const label=part?.title||purchase?.title||(purchase?.to?'Disposición · '+find(b,purchase.to).name:purchase?find(b,part?.category||purchase.category).name:'Saldo inicial')
     return {label:phase+' · '+dateLabel(x.cut),value:label+(x.count>1?' · '+x.index+'/'+x.count:'')+' · '+pesos(cents)}
   })
   if(record.surplus)lines.push({label:'Saldo a favor al registrar',value:pesos(record.surplus)})

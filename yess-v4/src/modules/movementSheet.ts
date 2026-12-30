@@ -70,7 +70,8 @@ export function mountMovementSheet(get:()=>Book,commit:(b:Book)=>void,edit:(e:En
       const record=statement(b,bank,today()).history.get(e.id)
       if(record)for(const x of breakdown(b,record))field(x.label,x.value)
     }
-    if(e.terms)field('Financiamiento',e.terms.count+' meses · '+pesos(e.cents+e.terms.fee),'purchaseMode')
+    if(e.terms?.commission)field('Comisión',pesos(e.terms.commission),'drawCost')
+    if(e.terms&&e.terms.count>1)field('Financiamiento',e.terms.count+' meses · '+pesos(e.cents+e.terms.fee),'purchaseMode')
     if(e.note||editable)field('Notas',e.note,'note')
     if(e.tagIds?.length||editable)field('Etiquetas',e.tagIds?.map(id=>b.tags?.find(t=>t.id===id)?.name).join(' · ')??'','entryTags')
     const ids=new Set([e.claim?.id,e.loan?.id,...e.parts?.map(p=>p.claim?.id)??[]].filter(Boolean))

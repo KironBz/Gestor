@@ -32,7 +32,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
   }
   function edit(g?:SavingGoal){
     const b=get(),goals=b.goals??[]
-    const accounts=b.items.filter(a=>a.type==='account'&&a.parent&&own(a)&&(enabled(b,a)||a.id===g?.account))
+    const accounts=b.items.filter(a=>a.type==='account'&&own(a)&&(enabled(b,a)||a.id===g?.account))
     const destinations=new Set<string>()
     if(g?.destination)destinations.add(g.destination)
     for(const c of b.cycles??[])for(const r of c.rounds)for(const x of r)destinations.add(x.name)
@@ -71,7 +71,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
     function hint(){
       $('wishLabel').textContent=val('wishType')===types[0]?'Precio estimado · MXN':'Objetivo · MXN'
       $('sinceLabel').hidden=!row.value
-      $('wishHint').textContent=acc.value?'El avance usa todo el saldo de la subcuenta. Las marcas de reparto se muestran por separado.':
+      $('wishHint').textContent=acc.value?'El avance usa el saldo directo, sin sumar apartados. Pulsa Cumplir antes de gastar para conservar el avance. Las marcas de reparto se muestran por separado.':
         row.value?'Las marcas de ese destino se suman al avance manual desde el mes elegido. Evita registrar la misma aportación dos veces.':
         'El avance manual no modifica tus cuentas. Puedes crear destinos en Mi reparto.'
     }
@@ -81,8 +81,9 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
   function add(g:SavingGoal){
     if(g.account){
       const b=get(),a=find(b,g.account)
-      if(!enabled(b,a))throw Error('Reactiva la subcuenta para aportar.')
-      const source=b.items.find(x=>x.id===a.parent&&own(x)&&enabled(b,x))
+      if(!enabled(b,a))throw Error('Reactiva la cuenta para aportar.')
+      const choices=b.items.filter(x=>x.type==='account'&&x.id!==a.id&&enabled(b,x)&&(own(x)||x.card?.status==='Activa'))
+      const source=choices.find(x=>x.id===a.parent)||choices.find(x=>x.id===b.primary)||choices.find(own)||choices[0]
       if(!source)throw Error('Revisa la cuenta de origen.')
       transfer(source.id,a.id)
       return
@@ -123,7 +124,7 @@ export function mountSavings(get:()=>Book,commit:(b:Book)=>void,transfer:(from:s
       box.innerHTML='<div class="loanLine"><strong>'+icon(g)+' '+safe(g.name)+'</strong><span>#'+g.priority+'</span></div>'+
         '<em>'+safe(g.type??types[0])+' · '+safe(name)+'</em>'+
         (tab===0?'<progress max="'+g.target+'" value="'+Math.max(0,r.saved)+'"></progress><div class="loanLine"><strong>'+pesos(r.saved)+' de '+pesos(g.target)+'</strong></div>'+
-        (r.missing?'<em>Faltan '+pesos(r.missing)+'</em><em>'+timing+'</em>':'<strong>Objetivo alcanzado</strong>'):
+        (r.missing?'<em>Faltan '+pesos(r.missing)+'</em><em>'+timing+'</em>':'<strong>Objetivo alcanzado</strong>'+ (g.account?'<em>Pulsa Cumplir antes de gastar para conservar el avance.</em>':'')):
         '<strong>'+(g.target?pesos(g.target):'Importe por definir')+'</strong>'+(tab===2?'<em>'+(g.completed?'Cumplida':'Archivada')+'</em>':''))+
         (g.due?'<em>Fecha deseada · '+fmt(g.due)+'</em>':'')+
         (g.destination?'<em>Mi reparto · '+safe(g.destination)+' · '+pesos(r.marked)+(g.account?' (referencia)':' (incluido)')+'</em>':'')+

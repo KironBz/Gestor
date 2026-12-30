@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.5 · 16.4.4 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.6 · 16.3.5 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -72,6 +72,7 @@
 <label class="tick"><input type="checkbox" id="canAdvance"> Mi tarjeta permite adelantar mensualidades</label><details id="cardExtras"><summary>Datos opcionales</summary>
 <label>Institución<input id="issuer" maxlength="48"></label>
 <div class="cardPair"><label>Red<input id="network" maxlength="18" placeholder="Visa"></label><label>Últimos 4 dígitos<input id="digits" maxlength="4" inputmode="numeric"></label></div>
+<div class="cardPair"><label>Comisión al disponer<select id="drawUnit"><option value="fixed">Fija · MXN</option><option value="percent">Porcentaje</option></select></label><label>Valor<input id="drawDefault" inputmode="decimal" placeholder="0.00"></label></div>
 <div class="cardPair"><label>Tasa anual · %<input id="rate" inputmode="decimal"></label><label>Anualidad · MXN<input id="annual" inputmode="decimal"></label></div>
 <p class="help">Datos de referencia. Registra la anualidad cuando se cobre y el total financiado que indique tu banco.</p></details>
 </div>
@@ -117,6 +118,7 @@
 <div class="pickField" id="target">Destino<select id="to" hidden></select><button type="button" id="pick-to" aria-haspopup="dialog"></button></div>
 <div class="pickField" id="cat">Categoría<select id="category" hidden></select><button type="button" id="pick-category" aria-haspopup="dialog"></button></div></div>
 <div id="purchase" hidden>
+<label id="drawLabel" hidden>Comisión de disposición · MXN<input id="drawCost" inputmode="decimal" placeholder="0.00"><small>Se suma al cargo de la tarjeta. Puedes cambiarla solo para esta operación.</small></label>
 <label>Modalidad<select id="purchaseMode"><option>Contado</option><option>Meses sin intereses</option><option>Meses con intereses</option></select></label>
 <div class="cardPair"><label id="monthsLabel">Meses<input id="termMonths" type="number" min="2" max="120" value="3"></label><label id="costLabel">Total con intereses<input id="termTotal" inputmode="decimal" placeholder="MXN"></label></div>
 </div><p class="help" id="cardHint" hidden></p>

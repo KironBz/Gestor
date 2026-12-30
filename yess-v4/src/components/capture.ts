@@ -90,7 +90,7 @@ export function mountCapture(kind:()=>Kind,open:(k:Kind)=>void,scope:()=>string,
       [transfer?'Origen':'Cuenta',selected('account'),2],[transfer?'Destino':'Categoría',selected(dest),3],
       ['Fecha',dateLabel(value('date'))+' '+value('entryTime'),4]]
     if(value('person')&&!$('who').hidden)buttons.push(['Persona',selected('person'),4])
-    if(!$('purchase').hidden)buttons.push(['Tarjeta',value('purchaseMode'),4])
+    if(!$('purchase').hidden)buttons.push(['Tarjeta',value('purchaseMode')+($('drawLabel').hidden?'':' · Comisión $'+value('drawCost')),4])
     recap.replaceChildren()
     for(const [label,text,to] of buttons){
       const b=document.createElement('button'),t=document.createElement('small')

@@ -3,7 +3,7 @@ import {actions,actionName,details,periods} from './cardPeriods'
 import type {CardAction} from '../core/cards'
 import {dateLabel,rememberPanel} from '../components/format'
 import {amount,enabled,find,today,type Book,type Entry,type Kind} from '../core/ledger'
-import {exposure,reduction,cards,installments,related,statement,type Card} from '../core/cards'
+import {drawCommission,exposure,reduction,cards,installments,related,statement,type Card} from '../core/cards'
 import {exceeds,policy} from '../core/loans'
 import {$,input,pesos,safe} from '../components/ui'
 import {movement} from '../components/movement'
@@ -15,6 +15,8 @@ const date=(d:string)=>dateLabel(d)
 const line=(label:string,v:string)=>'<div class="loanLine"><span>'+safe(label)+'</span><strong>'+safe(v)+'</strong></div>'
 
 export function fillCard(c?:Card){
+  input('drawUnit').value=c?.drawFee?.unit??'fixed'
+  input('drawDefault').value=c?.drawFee?fmt(c.drawFee.value):''
   input('canAdvance').checked=!!c?.advances
   input('creditLine').value=c?fmt(c.limit):''
   input('cutDay').value=c?String(c.cut):''
@@ -26,7 +28,8 @@ export function fillCard(c?:Card){
   $<HTMLDetailsElement>('cardExtras').open=false
 }
 export function readCard(c?:Card):Card{
-  return {advances:input('canAdvance').checked,confirmed:c?.confirmed,limit:amount(value('creditLine')),cut:Number(value('cutDay')),pay:Number(value('payDay')),
+  return {drawFee:value('drawDefault')?{unit:value('drawUnit')==='percent'?'percent':'fixed',value:amount(value('drawDefault'),true)}:undefined,
+    advances:input('canAdvance').checked,confirmed:c?.confirmed,limit:amount(value('creditLine')),cut:Number(value('cutDay')),pay:Number(value('payDay')),
     issuer:value('issuer'),network:value('network'),digits:value('digits'),status:value('cardState') as Card['status'],
     annual:value('annual')?amount(value('annual'),true):undefined,rate:value('rate')?Number(value('rate').replace(',','.')):undefined,
     since:c?.since||today(),minimums:c?.minimums||{}}
@@ -55,7 +58,7 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
     const upcoming=new Map<string,number>()
     for(const x of future)upcoming.set(x.due,(upcoming.get(x.due)||0)+x.left)
     const cutMin=c.minimums[s.cut]
-    const labels=new Map(events.map(e=>[e.id,e.title||(!e.to?find(b,e.category).name:'')]))
+    const labels=new Map(events.map(e=>[e.id,e.title||(!e.to?find(b,e.category).name:'Disposición · '+find(b,e.to).name)]))
     const ranges=exposure(b,s.slices,today())
     const rows=(due?:string)=>s.slices.map((x,i)=>{
       if(!x.left||!(due?x.due===due:x.cut<=s.cut))return ''
@@ -69,16 +72,16 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
       '<small>Crédito disponible</small><div class="creditNumber">'+pesos(s.available)+'</div>'+
       '<progress value="'+s.net+'" max="'+c.limit+'"></progress>'+line('Utilizado',pesos(s.net)+' / '+pesos(c.limit))+
       '<small>'+safe([c.issuer,c.network,c.digits?'•••• '+c.digits:''].filter(Boolean).join(' · '))+'</small></div>'+
-      '<div class="cardOps"><button class="primary" id="buyCard" '+(c.status!=='Activa'?'disabled':'')+'>Comprar</button><button id="payCard">Pagar</button><button id="rewardCard">Otros abonos</button></div>'+
+      '<div class="cardOps"><button class="primary" id="buyCard" '+(c.status!=='Activa'?'disabled':'')+'>Comprar</button><button id="drawCard" '+(c.status!=='Activa'?'disabled':'')+'>Transferir o retirar</button><button id="payCard">Pagar</button><button id="rewardCard">Otros abonos</button></div>'+
       line('Deuda neta',pesos(s.net))+(s.credits?line('Saldo a favor',pesos(s.credits)):'')+
       '<section class="loanBox"><em>Corte del '+date(s.cut)+'</em>'+line('Facturado pendiente',pesos(s.billed))+line('Vencido primero',pesos(s.overdue))+line('Facturado sin vencer',pesos(s.billed-s.overdue))+
-      (s.billed?'<details><summary>Compras incluidas</summary>'+rows()+'</details>':'')+
+      (s.billed?'<details><summary>Cargos incluidos</summary>'+rows()+'</details>':'')+
       line('Fecha de pago del corte',date(s.due))+
       line('Mínimo pendiente',s.minimum===undefined?'Sin registrar':pesos(s.minimum))+
       '<details><summary>Registrar mínimo del corte</summary><label>Importe original del estado de cuenta<input id="minBill" inputmode="decimal" value="'+(cutMin===undefined?'':fmt(cutMin))+'"></label><button id="saveMin">Guardar mínimo</button><em id="minError" role="alert"></em></details>'+
       '<em>Estimación con tus movimientos. Confirma importes y fechas en el estado de cuenta.</em></section>'+
       '<details class="loanBox"><summary>Confirmar y comparar cortes</summary><em>La diferencia se conserva como referencia. Confirma con el total al cierre, antes de pagos posteriores.</em>'+periods(b,a,s)+'</details>'+
-      '<details class="loanBox"><summary>En curso · '+pesos(s.current)+'</summary>'+line('Próximo corte',date(s.next))+line('Compras después del corte',pesos(s.after))+
+      '<details class="loanBox"><summary>En curso · '+pesos(s.current)+'</summary>'+line('Próximo corte',date(s.next))+line('Cargos después del corte',pesos(s.after))+
       [...new Set(s.slices.filter(x=>x.cut===s.next).map(x=>x.due))].map(d=>rows(d)).join('')+'</details>'+
       line('Cuotas posteriores',pesos(s.future))+
       '<details id="futurePayments" class="loanBox"><summary>Mensualidades futuras · '+upcoming.size+'</summary>'+
@@ -106,6 +109,12 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
       })
     })
     $('buyCard').onclick=()=>open('Gasto',undefined,'',a.id)
+    $('drawCard').onclick=()=>{
+      open('Transferencia')
+      input('account').value=a.id
+      input('account').dispatchEvent(new Event('change',{bubbles:true}))
+      $('caption').textContent='Transferir o retirar · '+a.name
+    }
     $('payCard').onclick=()=>open('Transferencia',undefined,s.billed?fmt(s.billed):'',a.id)
     $('rewardCard').onclick=()=>open('Ingreso',undefined,'',a.id)
     $('saveMin').onclick=()=>{
@@ -126,28 +135,40 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
   }
   select.onchange=()=>draw()
   $('cardHome').onclick=()=>show()
-  function prepare(e?:Entry){
-    previous=e
+  let manual=''
+  input('drawCost').oninput=()=>{manual=value('account')}
+  function prepare(e?:Entry,copy=false){
+    manual=e?.to&&find(get(),e.account).card?e.account:''
+    input('drawCost').value=manual?fmt(e?.terms?.commission??0):''
+    previous=copy?undefined:e
     $('cardAction').replaceChildren()
-    $<HTMLSelectElement>('purchaseMode').selectedIndex=e?.terms?e.terms.fee?2:1:0
-    input('termMonths').value=String(e?.terms?.count||3)
-    input('termTotal').value=e?.terms?.fee?fmt(e.cents+e.terms.fee):''
+    $<HTMLSelectElement>('purchaseMode').selectedIndex=e?.terms&&e.terms.count>1?e.terms.fee>(e.terms.commission??0)?2:1:0
+    input('termMonths').value=String(e?.terms&&e.terms.count>1?e.terms.count:3)
+    input('termTotal').value=e?.terms?.fee?fmt(e.cents+e.terms.fee-(e.terms.commission??0)):''
   }
   function sync(k:Kind){
-    const id=value(k==='Transferencia'?'to':'account')
+    const draw=k==='Transferencia'&&!!value('account')&&!!find(get(),value('account')).card
+    const id=value(k==='Transferencia'&&!draw?'to':'account')
+    $('drawLabel').hidden=!draw
+    if(draw&&manual!==id){
+      manual=''
+      let cents=0
+      try{cents=calculate(value('amount'))}catch{}
+      input('drawCost').value=fmt(drawCommission(find(get(),id).card!,cents))
+    }
     const card=id?find(get(),id).card:undefined
-    $('purchase').hidden=!card||k!=='Gasto'
+    $('purchase').hidden=!card||k!=='Gasto'&&!draw
     if($('purchase').hidden&&$('purchase').contains($('pad')))$('amount').focus()
-    $('cardAllocation').hidden=!card||k==='Gasto'
+    $('cardAllocation').hidden=!card||k==='Gasto'||draw
     $('cardHint').hidden=!card
     if(!card)return
     const mode=$<HTMLSelectElement>('purchaseMode').selectedIndex
     $('monthsLabel').hidden=mode===0
     $('costLabel').hidden=mode!==2
-    if(mode!==2&&$('purchase').contains($('pad')))$('amount').focus()
+    if(mode!==2&&(!draw||document.activeElement===input('termTotal'))&&$('purchase').contains($('pad')))$('amount').focus()
     const hint=$('cardHint')
     hint.textContent=k==='Ingreso'?'Abono a la tarjeta por cashback. No aumenta el efectivo.':k==='Transferencia'?'Pago de tarjeta. Reduce la deuda sin duplicar el gasto.':''
-    if(k!=='Gasto'){
+    if(k!=='Gasto'&&!draw){
       const select=$<HTMLSelectElement>('cardAction')
       const opts:CardAction[]=k==='Ingreso'?['cashback','refund','adjustment']:['payment','billed','deposit']
       if(k==='Transferencia'&&(card.advances||previous?.cardAction==='advance'&&previous.to===id))opts.push('advance')
@@ -169,17 +190,19 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
       return
     }
     try{
-      const cents=amount(value('amount')),n=mode?Number(value('termMonths')):1
-      const total=mode===2?amount(value('termTotal')):cents
-      const d=previous&&!previous.terms&&mode?today():previous?.terms?.from||value('date')
+      const cents=calculate(value('amount')),n=mode?Number(value('termMonths')):1
+      const commission=draw?amount(value('drawCost')||'0',true):0
+      const total=(mode===2?amount(value('termTotal')):cents)+commission
+      const d=previous&&(!previous.terms||previous.terms.count===1)&&mode?today():previous?.terms?.from||value('date')
       const first=installments(card,'',d,total,n)[0]!
-      hint.textContent=(previous&&!previous.terms&&mode?'Diferir desde hoy · ':'')+'Primer pago estimado · '+pesos(first.amount)+' el '+date(first.due)
+      hint.textContent=(draw?'Destino '+pesos(cents)+' · Cargo total '+pesos(total)+(mode===2?' (indica el total con intereses sin comisión)':'')+' · ':'')+(previous&&(!previous.terms||previous.terms.count===1)&&mode?'Diferir desde hoy · ':'')+'Primer pago estimado · '+pesos(first.amount)+' el '+date(first.due)
     }catch{hint.textContent='Ingresa el importe para ver el primer pago.'}
   }
   function apply(row:Entry){
     const b=get()
     if(!related(b,row))return
-    if(row.to||row.kind==='Ingreso'){
+    const draw=!!row.to&&!!find(b,row.account).card
+    if((!draw&&row.to)||row.kind==='Ingreso'){
       row.cardAction=value('cardAction') as CardAction
       if(row.cardAction==='advance'&&!related(b,row)?.advances&&previous?.cardAction!=='advance')throw Error('Activa los adelantos en esta tarjeta.')
       if(row.cardAction==='advance'){
@@ -191,21 +214,26 @@ export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:En
       return
     }
     const mode=$<HTMLSelectElement>('purchaseMode').selectedIndex
-    if(!mode)return
-    const fee=mode===2?amount(value('termTotal'))-row.cents:0
-    if(mode===2&&fee<=0)throw Error('El total con intereses debe superar el precio.')
-    const defer=previous&&!previous.terms&&previous.account===row.account&&previous.kind==='Gasto'
+    const commission=draw?amount(value('drawCost')||'0',true):0
+    if(commission<0)throw Error('La comisión no puede ser negativa.')
+    if(!mode){
+      if(commission)row.terms={count:1,fee:commission,commission,from:row.date}
+      return
+    }
+    const fee=commission+(mode===2?amount(value('termTotal'))-row.cents:0)
+    if(mode===2&&fee<=commission)throw Error('El total con intereses debe superar el precio.')
+    const defer=previous&&(!previous.terms||previous.terms.count===1)&&previous.account===row.account&&previous.kind===row.kind
     if(defer){
       const s=statement(b,find(b,row.account),today())
-      if(s.slices.some(x=>x.id===previous!.id&&x.left!==x.amount))throw Error('Solo se pueden diferir compras pendientes sin abonos.')
+      if(s.slices.some(x=>x.id===previous!.id&&x.left!==x.amount))throw Error('Solo se pueden diferir cargos pendientes sin abonos.')
     }
-    row.terms={count:Number(value('termMonths')),fee,from:defer?today():previous?.terms&&previous.terms.from>previous.date?previous.terms.from:row.date}
+    row.terms={commission:commission||undefined,count:Number(value('termMonths')),fee,from:defer?today():previous?.terms&&previous.terms.from>previous.date?previous.terms.from:row.date}
   }
   function accept(next:Book,e:Entry){
-    if(!related(next,e)||e.kind!=='Gasto'||policy(next).mode==='Informativo')return true
+    if(!related(next,e)||e.kind!=='Gasto'&&!(e.to&&find(next,e.account).card)||policy(next).mode==='Informativo')return true
     const m=exceeds(get(),next)
     if(!m)return true
-    if(policy(next).mode==='Restrictivo')throw Error('La compra excede el límite de compromisos en '+m+'.')
+    if(policy(next).mode==='Restrictivo')throw Error('La operación excede el límite de compromisos en '+m+'.')
     return confirm('Excedes el límite de compromisos en '+m+'. ¿Continuar?')
   }
   return {show,draw,prepare,sync,apply,accept}

@@ -39,7 +39,7 @@ export function initPreferences(){
   const compact=matchMedia('(max-width:640px), (pointer:coarse)')
   let replace=true
   function display(integrated:boolean){
-    for(const el of [primary,cost]){
+    for(const el of [primary,cost,input('drawCost')]){
       el.readOnly=integrated
       el.inputMode=integrated?'none':'decimal'
     }
@@ -82,8 +82,8 @@ export function initPreferences(){
     if(el===primary)$('operators').after(pad)
     else $('purchase').append(pad)
   }
-  for(const el of [primary,cost])el.onfocus=()=>activate(el)
-  primary.onkeydown=cost.onkeydown=event=>{
+  for(const el of [primary,cost,input('drawCost')])el.onfocus=()=>activate(el)
+  primary.onkeydown=cost.onkeydown=input('drawCost').onkeydown=event=>{
     const key=event.key===','?'.':event.key
     if(!field.readOnly||event.ctrlKey||event.metaKey||event.altKey)return
     if((field===primary&&/^[+*/%-]$/.test(key))||/^[0-9.]$/.test(key)||key==='Backspace'||key==='Delete'){

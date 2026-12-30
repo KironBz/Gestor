@@ -1,4 +1,14 @@
-# YESS 4.0 · Beta 1.5 · Desarrollo
+# YESS 4.0 · Beta 1.6 · Desarrollo
+
+## Beta 1.6 · 16.3.5 · Disposiciones de crédito y metas
+
+Esta revisión incorpora las suscripciones de 16.4.4. El número 16.3.5 identifica el módulo de tarjetas.
+
+- Desde Tarjetas → Transferir o retirar o desde Movimientos → Transferencia, selecciona una tarjeta activa como origen. El destino puede ser una cuenta propia, efectivo o un resguardo ajeno. No se permite otra tarjeta. El resguardo requiere confirmar el cambio de propietario y no genera préstamo automático.
+- La cuenta de destino recibe el importe capturado. El cargo consume saldo a favor o genera deuda en la tarjeta. El capital transferido no suma ingresos ni gastos. Solo los cargos financieros entran en gastos. Por defecto se aplica al corte correspondiente a la fecha. Se admiten mensualidades con o sin intereses.
+- En Datos opcionales de la tarjeta, drawFee guarda una comisión fija en centavos o un porcentaje en centésimas de punto porcentual. Se redondea al centavo y se puede sustituir por un monto en cada movimiento. En meses con intereses, captura el total sin la comisión. Se distribuye el cargo completo entre las cuotas. terms.fee incluye intereses y comisión, terms.commission identifica la parte de comisión. count = 1 solo se admite en disposiciones con comisión al contado.
+- En Metas → Seguimiento elige saldo directo de una cuenta o subcuenta propia. Se excluyen apartados hijos, resguardos y tarjetas. Solo una meta activa por saldo. Al alcanzar el objetivo, pulsa Cumplir antes de registrar la compra. La cifra queda guardada en final y la operación de compra se registra aparte. Alcanzar el importe con crédito no reduce la deuda.
+- Los libros anteriores conservan sus vínculos. Para abrir un respaldo con disposiciones, actualiza los dispositivos a esta versión antes de sincronizar.
 
 ## Beta 1.5 · 16.4.4 · Suscripciones, avisos y simulación
 
@@ -469,7 +479,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.5-16.4.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.6-16.3.5.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

@@ -9,7 +9,8 @@ export function matchesOwner(b:Book,e:Entry,filter:string){
   return filter==='other'?!!ids.length:ids.includes(filter.slice(2))
 }
 export function compatible(from:Item,to:Item){
-  if(from.id===to.id||from.card)return false
+  if(from.id===to.id)return false
+  if(from.card)return to.nature!=='Crédito'&&!to.card
   if(from.owner&&to.nature==='Crédito'||to.owner&&from.nature==='Crédito')return false
   return !to.card||from.nature!=='Crédito'
 }

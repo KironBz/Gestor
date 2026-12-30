@@ -34,7 +34,7 @@ export function native(data:unknown){
     for(const id of [e.account,e.to,e.person,e.loan||e.to?undefined:e.category])if(id)check(ids.has(id),'Referencia inexistente en entries['+i+'] · '+id)
     if(e.loan)check(!e.loan.opening||!e.loan.waived,'Origen de préstamo inválido en '+e.id)
     if(e.review)check(!e.loan&&!e.claim&&!e.terms&&!e.parts&&!e.to,'Revisión incompatible en '+e.id)
-    if(e.terms)check(!e.to&&!e.loan&&isDate(e.terms.from),'Plan inválido en '+e.id)
+    if(e.terms)check(!e.loan&&isDate(e.terms.from),'Plan inválido en '+e.id)
     if(e.loan?.opening?.purchase)check(e.loan.opening.purchase.trim(),'Falta la compra vinculada.')
   }
   for(const a of b.items){

@@ -11,16 +11,23 @@ export interface Card {
   digits:string
   rate?:number
   annual?:number
+  drawFee?:{unit:'fixed'|'percent',value:number}
   status:'Activa'|'Bloqueada'|'Cancelada'
   advances?:boolean
   confirmed?:Record<string,number>
   minimums:Record<string,number>
 }
-export interface Terms { count:number, fee:number, from:string }
+export interface Terms { count:number, fee:number, from:string, commission?:number }
+export function drawCommission(c:Card,cents:number){
+  const rule=c.drawFee
+  if(!rule)return 0
+  // El porcentaje se guarda en centésimas. Redondear una sola vez a centavos.
+  return rule.unit==='fixed'?rule.value:Number((BigInt(cents)*BigInt(rule.value)+5000n)/10000n)
+}
 export interface Slice {part?:number,id:string,cut:string,due:string,amount:number,left:number,index:number,count:number}
 export function cards(b:Book){return b.items.filter(x=>x.card)}
 export function related(b:Book,e:Entry){
-  const id=e.to||e.account
+  const id=e.account&&find(b,e.account).card?e.account:e.to||e.account
   return id?find(b,id).card:undefined
 }
 function assert(ok:unknown,msg:string):asserts ok{if(!ok)throw Error(msg)}
@@ -56,7 +63,8 @@ export type CardRecord={entry:Entry,parts:Allocation[],surplus:number,applied:Al
 export function statement(b:Book,a:Item,date:string){
   const c=a.card!,cut=lastCut(c,date),next=onDay(cut,c.cut,1)
   const events=b.entries.filter(e=>(e.account===a.id||e.to===a.id)&&e.date<=date).reverse()
-  events.sort((x,y)=>x.date.localeCompare(y.date)||Number(y.kind==='Gasto')-Number(x.kind==='Gasto'))
+  const charge=(e:Entry)=>e.account===a.id&&e.kind!=='Ingreso'
+  events.sort((x,y)=>x.date.localeCompare(y.date)||Number(charge(y))-Number(charge(x)))
   const slices:Slice[]=[]
   const history=new Map<string,CardRecord>()
   const pending:{from:string,left:number,record?:CardRecord}[]=[]
@@ -82,11 +90,11 @@ export function statement(b:Book,a:Item,date:string){
     }
   }
   for(const e of events){
-    if(e.kind==='Gasto'){
+    if(charge(e)){
       const terms=e.terms&&e.terms.from<=date?e.terms:undefined
       slices.push(...dividePlan({...e,terms},installments(c,e.id,terms?.from||e.date,e.cents+(terms?.fee||0),terms?.count||1)))
       dirty=true
-      if(e.date>cut)after+=e.cents
+      if(e.date>cut)after+=e.cents+(terms?.commission??0)
       continue
     }
     sort()
@@ -204,13 +212,14 @@ export function validateCards(b:Book){
     assert(['Activa','Bloqueada','Cancelada'].includes(c.status)&&c.minimums&&Object.values(c.minimums).every(valid),'Revisa el estado y el pago mínimo.')
     assert(c.advances===undefined||typeof c.advances==='boolean','Revisa la autorización de adelantos.')
     if(c.confirmed!==undefined)assert(c.confirmed&&typeof c.confirmed==='object'&&!Array.isArray(c.confirmed)&&Object.entries(c.confirmed).every(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&onDay(d,Number(d.slice(-2)))===d&&valid(v)),'Revisa el corte confirmado.')
+    if(c.drawFee!==undefined)assert(c.drawFee&&['fixed','percent'].includes(c.drawFee.unit)&&valid(c.drawFee.value)&&(c.drawFee.unit!=='percent'||c.drawFee.value<=10000),'Revisa la comisión de disposición.')
     assert(valid(c.limit)&&c.limit>0,'Ingresa una línea de crédito positiva.')
     assert([c.cut,c.pay].every(n=>Number.isInteger(n)&&n>=1&&n<=31),'Corte y pago deben estar entre 1 y 31.')
     assert(!c.digits||/^\d{4}$/.test(c.digits),'Usa solo los últimos cuatro dígitos.')
     assert((c.rate===undefined||Number.isFinite(c.rate)&&c.rate>=0)&&(c.annual===undefined||valid(c.annual)),'Revisa tasa y anualidad.')
     for(const e of b.entries){
       if(e.to===a.id)assert(e.kind==='Transferencia'&&own(find(b,e.account)),'El pago requiere una cuenta propia.')
-      if(e.account===a.id)assert(!e.to&&!e.loan,'Usa una cuenta propia para pagar.')
+      if(e.account===a.id)assert(!e.loan&&(!e.to||!e.cardAction&&find(b,e.to).nature!=='Crédito'),'Una disposición no puede pagar otra tarjeta.')
     }
     const s=statement(b,a,'9998-12-31')
     assert(s.net<=c.limit,'La operación supera la línea de crédito.')
@@ -221,7 +230,9 @@ export function validateCards(b:Book){
   }
   for(const e of b.entries)if(e.terms){
     const t=e.terms
-    assert(e.kind==='Gasto'&&find(b,e.account).card&&t.from>=e.date&&valid(t.fee)&&
-      Number.isInteger(t.count)&&t.count>=2&&t.count<=Math.min(120,e.cents),'Revisa las mensualidades (2 a 120) y el importe.')
+    const draw=e.kind==='Transferencia'&&!!e.to
+    if(t.commission!==undefined)assert(draw&&valid(t.commission)&&t.commission<=t.fee,'Comisión de disposición inválida.')
+    assert((draw||e.kind==='Gasto')&&find(b,e.account).card&&t.from>=e.date&&valid(t.fee)&&
+      Number.isInteger(t.count)&&((draw&&t.count===1&&t.fee>0&&t.fee===t.commission&&t.from===e.date)||t.count>=2&&t.count<=Math.min(120,e.cents)),'Revisa las mensualidades (2 a 120) y el importe.')
   }
 }

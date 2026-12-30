@@ -58,7 +58,7 @@ export function movements(b:Book,p:Period,details:boolean,code?:Codes):Table{
   }
   const rows=b.entries.filter(e=>inPeriod(e.date,p)).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{
     const category=e.loan?'Financiamiento':e.to?'Transferencia':e.parts?'Compra dividida':label(e.category)
-    const kind=e.adjustment?'Ajuste · '+e.adjustment.reason:e.review?'En revisión':(e.account&&find(b,e.account).owner||e.to&&find(b,e.to).owner)?'Dinero ajeno':e.loan?'Préstamo':e.claim?'Por cobrar':e.renewal?'Suscripción':e.terms?'A plazos':'Ordinario'
+    const kind=e.adjustment?'Ajuste · '+e.adjustment.reason:e.review?'En revisión':(e.account&&find(b,e.account).owner||e.to&&find(b,e.to).owner)?'Dinero ajeno':e.loan?'Préstamo':e.claim?'Por cobrar':e.renewal?'Suscripción':e.to&&find(b,e.account).card?'Disposición de crédito':e.terms?'A plazos':'Ordinario'
     const tags=(e.tagIds??[]).map(id=>code?code('Etiqueta',id):b.tags?.find(t=>t.id===id)?.name).join(' · ')
     const row=[e.date,e.kind,e.cents/100,label(e.account),label(e.to),category,kind,tags]
     if(details){

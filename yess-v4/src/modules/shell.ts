@@ -70,7 +70,7 @@ export function mountShell(get:()=>Book,commit:(b:Book)=>void,render:()=>void,ac
     const weights:Record<string,number>={accountBlock:100,quickBlock:99,activityBlock:98}
     const credit=new Set(b.items.filter(a=>a.card).map(a=>a.id))
     for(const e of b.entries.slice(0,40)){
-      const id=e.renewal?'serviceHome':e.loan?'loanHome':credit.has(e.to||e.account)?'cardHome':e.to?'budgetHome':''
+      const id=e.renewal?'serviceHome':e.loan?'loanHome':credit.has(e.account)||credit.has(e.to||e.account)?'cardHome':e.to?'budgetHome':''
       if(id)weights[id]=(weights[id]??0)+1
     }
     if(b.cycles?.length)weights.budgetHome=(weights.budgetHome??0)+3

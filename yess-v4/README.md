@@ -1,4 +1,16 @@
-# YESS 4.0 · Beta 1.15 · Desarrollo
+# YESS 4.0 · Beta 1.16 · Desarrollo
+
+## 16.7.1 · Calendario financiero
+
+La vista inicial es el mes actual. Cambia de periodo con las flechas o desliza horizontalmente en la cuadrícula. Semana respeta el día inicial configurado. Semestre usa enero–junio y julio–diciembre. Toca un mes para abrirlo, el título para saltar a otro mes o «Ir a fecha» para abrir un día.
+
+- En móvil se muestra el neto diario y en escritorio las entradas y salidas. Los puntos distinguen ingresos, gastos, transferencias, pendientes, metas, avisos y eventos cubiertos. El detalle se abre abajo en móvil y a la derecha en escritorio.
+- Un abono anticipado figura en la fecha real. «Cubierto» en el vencimiento es una referencia opcional sin efecto en los totales. Un pago parcial deja pendiente la diferencia. Los vencidos conservan su fecha y se reúnen en el encabezado.
+- Los filtros afectan eventos e importes registrados. Los saldos usan el libro completo y solo dinero propio. Un ajuste puede modificar el saldo aunque no aparezca como actividad. Se excluyen movimientos ajenos, conciliaciones, rondas y recordatorios independientes.
+- Desde un día pasado o actual puedes abrir los formularios de movimientos, préstamos, abonos y suscripciones. La conciliación compara con el saldo actual y se abre desde Hoy.
+- Las previsiones se guardan en calendarPlans, opcional para libros anteriores. Un evento personal necesita presupuesto o días sin clases. El costo se aplica una vez al inicio. «Sin clases» interrumpe el ingreso y transporte escolar en Proyecciones. Registrar un movimiento y vincularlo al evento retira la previsión del cálculo. Eliminar la previsión conserva el movimiento.
+- El cierre proyectado usa hasta 120 meses, sin suponer cobros futuros de préstamos ni ingresos escolares automáticos. El cálculo hacia adelante incluye las previsiones y renovaciones de hoy pendientes desde mañana, respetando el vencimiento de la tarjeta. Los importes vencidos de préstamos y tarjetas se descuentan al iniciar la proyección. Los eventos personales anteriores sin confirmar quedan para revisión. Las metas por sí solas no generan gastos.
+
 
 ## 16.6.4 · Estimaciones, historial y estadísticas de metas
 
@@ -571,7 +583,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.15-16.6.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.16-16.7.1.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

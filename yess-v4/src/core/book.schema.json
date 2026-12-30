@@ -1,6 +1,7 @@
 {
   "type": "object",
   "properties": {
+    "calendarPlans":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","title","date","end","kind","cents","noSchool"],"properties":{"id":{"type":"string"},"title":{"type":"string"},"date":{"type":"string"},"end":{"type":"string"},"kind":{"type":"string","enum":["Ingreso","Gasto","Evento"]},"cents":{"type":"integer"},"noSchool":{"type":"boolean"},"entry":{"type":"string"}}}},
     "version": {
       "type": "integer",
       "minimum": 4,

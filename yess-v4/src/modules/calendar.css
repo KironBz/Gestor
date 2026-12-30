@@ -27,3 +27,52 @@
 .calEvent>strong{text-align:right}
 .calEvent small{display:block;font-size:12px;margin-bottom:2px}
 #calEvents .calEvent em{margin:2px 0}
+#calendar{width:min(900px,100%)}
+#calTabs{display:grid;grid-template-columns:1fr .75fr 1.23fr .72fr}
+#calTabs button{padding:6px 1px;font-size:clamp(12px,3.3vw,15px)}
+#calRange #calMonth{font-size:clamp(13px,3.6vw,18px);font-weight:700;text-transform:capitalize;min-width:0}
+.calBar,#calPicker:not([hidden]){display:flex;gap:10px;align-items:center;justify-content:space-between}
+.calBar button:not(.primary),#calPicker button,#calChooser button,#calLate summary,#calExtra summary,#calNumbers summary{color:var(--blue);padding:10px 3px;margin:0;font-size:14px;cursor:pointer}
+#calOptions:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#calOptions>*{min-width:0;width:100%;font-size:14px;margin:0;text-overflow:ellipsis}
+#calOptions .tick{grid-column:1/-1}
+#calGrid{touch-action:pan-y pinch-zoom;user-select:none}
+#calGrid button{border:1px solid var(--line);min-width:0;min-height:60px;justify-content:flex-start;padding:6px 0;overflow:hidden}
+#calGrid button span{gap:2px;flex-wrap:wrap}
+#calGrid i{width:4px;height:4px}
+#calGrid button small{display:block;max-width:100%;font-size:12px;overflow-wrap:anywhere}
+#calGrid button .calNet{display:none}
+#calGrid.months{grid-template-columns:repeat(auto-fit,minmax(min(100%,172px),1fr));gap:8px}
+#calGrid.months button{padding:12px;align-items:flex-start;text-align:left;gap:5px}
+#calGrid.months strong{text-transform:capitalize}
+#calTotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+#calTotals small{grid-column:1/-1;max-height:84px;overflow:auto}
+#calNumbers>div,#calNumbers details div,#calLimit div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:14px;overflow-wrap:anywhere}
+#calAction,#calDate{flex:1;min-width:0;width:auto}
+#calDay .fields,#calPlan .fields{min-height:0}
+#calDay .calBar{padding:12px 0}
+#calChooser button{width:100%;text-align:left;overflow-wrap:anywhere}
+:is(#calendar,#calDay) .pending,#calLate summary{color:#bd641e}
+:is(#calendar,#calDay) .goal{color:#9252bc}
+:is(#calendar,#calDay) .notice{color:#a47e00}
+[data-theme=dark] :is(#calendar,#calDay) .pending,[data-theme=dark] #calLate summary{color:#ffb269}
+[data-theme=dark] :is(#calendar,#calDay) .goal{color:#d3a4f5}
+[data-theme=dark] :is(#calendar,#calDay) .notice{color:#f6d36a}
+:is(#calendar,#calDay) .done{color:var(--muted)}
+#calDay .pay,#calPlanError{color:var(--expense)}
+#calDay .collect{color:var(--green)}
+#calDay .other{color:var(--blue)}
+.calEvent[data-state=plan]{opacity:.86;border-bottom-style:dashed}
+.calEvent[data-state=done]{opacity:.77}
+#calLate details[open]{max-height:230px;overflow:auto}
+#calPlan select{max-width:100%;text-overflow:ellipsis}
+@media(max-width:710px){
+ #calGrid button small.calFull{display:none}
+ #calGrid button .calNet{display:block;font-size:clamp(9px,2.4vw,12px)}
+ #calGrid.months{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #calDay{width:100%;margin:auto auto 0;border-radius:20px 20px 0 0}
+}
+@media(min-width:711px){
+ #calDay{margin:0 0 0 auto;max-height:100dvh;height:100dvh;border-radius:22px 0 0 22px}
+ #calGrid:not(.months) button{min-height:76px}
+}

@@ -69,7 +69,7 @@ export function mountProjection(get:()=>Book,temporary:()=>boolean,scope:()=>str
       $('simStartNow').onclick=()=>edit()
       return
     }
-    const b=get(),p=s.plan,now=today(),r=project(b,p,now),d=r.days,t=schoolTotal(p)
+    const b=get(),p=s.plan,now=today(),r=project(b,p,now),d=r.days,t=schoolTotal(p,b)
     const actual=d.filter(x=>x.date<=now),i=actual.length-1,low=d.filter(x=>x.date>now&&x.close<0)[0]
     const options=saved.filter(x=>x.id!==s.id&&x.plan.start===p.start&&x.plan.months===p.months)
     const alternative=options.find(x=>x.id===compare)

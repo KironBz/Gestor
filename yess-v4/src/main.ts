@@ -342,6 +342,20 @@ const agenda=mountCalendar(()=>book,e=>{
   else if(e.source==='loan')loans.show(e.id)
   else if(e.source==='service')services.show(e.date.slice(0,7),e.id)
   else savings.show(e.id)
+},{
+  commit,
+  entry:(kind,date,row)=>{
+    openEntry(kind,row)
+    if(!row){input('date').value=date;$<HTMLDetailsElement>('details').open=true;credit.sync(kind)}
+  },
+  loan:(date,e)=>{
+    if(e)loans.pay(e,false)
+    else loans.loanForm()
+    const field=input(e?'payDate':'origin')
+    field.value=date
+    field.dispatchEvent(new Event('input',{bubbles:true}))
+  },
+  service:services.confirmDate
 })
 const split=mountSplit(()=>book,commit,loans.show,syncPicker,credit.accept)
 $('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}

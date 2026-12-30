@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.15 · 16.6.4 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.16 · 16.7.1 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -178,13 +178,31 @@
 <dialog id="calendar" aria-labelledby="calTitle">
 <div class="top"><h3 id="calTitle">Calendario financiero</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
-<div class="roundTabs" id="calTabs"><button id="agendaTab">Agenda</button><button id="monthTab">Mes</button></div>
-<div class="loanLine" id="calRange"><button id="calPrev" aria-label="Mes anterior">‹</button><strong id="calMonth"></strong><button id="calNext" aria-label="Mes siguiente">›</button></div>
-<div class="loanLine calTools"><strong id="calPeriod"></strong><select id="calFilter" aria-label="Filtrar eventos"><option value="">Todos</option><option value="pay">Pagos</option><option value="collect">Cobros</option><option value="renew">Renovaciones</option><option value="notice">Avisos</option><option value="cut">Cortes</option><option value="goal">Metas</option></select></div>
-<div id="calGrid"></div><div id="calTotals"></div>
-<button id="calAll">Ver mes completo</button><div id="calEvents"></div>
-<p class="help">Los pagos y cobros muestran el saldo pendiente. Las renovaciones esperan confirmación. Los cortes y las metas son recordatorios. Los préstamos sin fecha se consultan en Préstamos y deudas.</p>
-</div></dialog>
+<div class="roundTabs" id="calTabs"><button data-view="week">Semana</button><button data-view="month" id="monthTab">Mes</button><button data-view="half">Semestre</button><button data-view="year">Año</button></div>
+<div class="loanLine" id="calRange"><button id="calPrev" aria-label="Periodo anterior">‹</button><button id="calMonth" title="Elegir mes"></button><button id="calNext" aria-label="Periodo siguiente">›</button></div>
+<div class="calBar"><button id="calToday">Hoy</button><button id="calJump">Ir a fecha</button><button id="calFilters">Filtros</button></div>
+<div id="calPicker" hidden><input type="date" id="calDate" aria-label="Fecha o mes"><button id="calGo">Ir</button></div>
+<div class="loanLine calTools"><strong id="calPeriod"></strong><select id="calFilter" aria-label="Filtrar eventos"><option value="">Todos</option><option value="in">Ingresos</option><option value="out">Gastos</option><option value="transfer">Transferencias</option><option value="loan">Préstamos</option><option value="payment">Abonos</option><option value="pay">Pagos</option><option value="collect">Cobros</option><option value="renew">Renovaciones</option><option value="notice">Avisos de servicio</option><option value="cut">Cortes</option><option value="goal">Metas</option><option value="expectedIn">Ingreso previsto</option><option value="expectedOut">Gasto previsto</option><option value="event">Eventos personales</option></select></div>
+<div id="calOptions" hidden>
+<input id="calQuery" type="search" placeholder="Buscar concepto…" aria-label="Buscar en calendario">
+<select id="calState" aria-label="Estado"><option value="">Cualquier estado</option><option value="real">Realizados</option><option value="plan">Previstos</option><option value="done">Cubiertos u omitidos</option><option value="late">Vencidos</option></select>
+<select id="calAccount" aria-label="Cuenta"></select><select id="calCategory" aria-label="Categoría"></select>
+<select id="calPerson" aria-label="Persona"></select><select id="calTag" aria-label="Etiqueta"></select>
+<input id="calMin" type="number" min="0" placeholder="Desde $" aria-label="Desde pesos"><input id="calMax" type="number" min="0" placeholder="Hasta $" aria-label="Hasta pesos">
+<label class="tick"><input id="calHide" type="checkbox"> Ocultar cubiertos y omitidos</label><button id="calClear">Limpiar filtros</button></div>
+<div id="calLate"></div><div id="calGrid"></div><div id="calTotals"></div><details id="calExtra"><summary>Próximo compromiso y límite mensual</summary><div id="calLimit"></div></details>
+<div id="calEvents"></div></div></dialog>
+<dialog id="calDay" aria-labelledby="calDayHeading"><div class="top"><h3 id="calDayHeading"></h3><button id="calAll" aria-label="Volver al calendario">✕</button></div>
+<div class="fields"><div id="calNumbers"></div><div class="calBar"><select id="calAction" aria-label="Acción del día"></select><button id="calStart" class="primary">Abrir</button></div><div id="calChooser"></div><div id="calRows"></div></div></dialog>
+<dialog id="calPlan" aria-labelledby="planHeading"><div class="top"><h3 id="planHeading"></h3><button id="planClose" aria-label="Cerrar evento">✕</button></div><div class="fields">
+<label>Tipo<select id="planKind"><option>Ingreso</option><option>Gasto</option><option>Evento</option></select></label>
+<label>Concepto<input id="planName" maxlength="100" placeholder="Ej. Inscripción"></label>
+<label>Fecha<input type="date" id="planDate"></label>
+<label>Importe previsto · MXN<input id="planAmount" inputmode="decimal"></label>
+<div id="planSpecial"><label>Último día<input type="date" id="planEnd"></label><label class="tick"><input type="checkbox" id="planBreak"> Sin clases · suspender ingreso escolar y transporte</label>
+<p class="help">El presupuesto se descuenta una sola vez al inicio. Para días sin clases puedes dejar el importe vacío.</p></div>
+<label>Vincular movimiento registrado<select id="planEntry"></select></label><p class="help">Solo afecta la proyección. Al vincular un movimiento deja de contar como previsto. Las fechas sin clases se mantienen.</p>
+<div role="alert" id="calPlanError"></div></div><div class="actions"><button id="planDelete">Eliminar evento</button><button class="primary" id="calPlanSave">Guardar</button></div></dialog>
 <dialog id="worth" aria-labelledby="worthHeading">
 <div class="top"><h3 id="worthHeading">Balance patrimonial</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div id="worthBody"></div>

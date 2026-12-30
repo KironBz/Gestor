@@ -32,15 +32,15 @@ export function school(p:Plan,date:string){
   }
   return income
 }
-export function schoolTotal(p:Plan){
+export function schoolTotal(p:Plan,b?:Book){
   let days=0,gross=0
   for(let date=p.begin;date<=p.end;date=shift(date,1)){
-    const income=school(p,date)
+    const income=b?.calendarPlans?.some(x=>x.noSchool&&x.date<=date&&date<=x.end)?undefined:school(p,date)
     if(income!==undefined){days++;gross+=income}
   }
   return {days,gross,net:gross-days*p.travel}
 }
-export function project(b:Book,p:Plan,now:string,rate=p.rate){
+export function project(b:Book,p:Plan,now:string,rate=p.rate,includeToday=false){
   const start=p.start+'-01',end=last(p),tomorrow=shift(now,1)
   const flows=new Map<string,Flow[]>()
   let opening=b.items.filter(a=>a.type==='account'&&own(a)).reduce((n,a)=>n+a.initial!,0)
@@ -85,12 +85,12 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate){
         if(r.date<tomorrow)overdue+=r.cents
         add(r.date<tomorrow?tomorrow:r.date,'Pago · '+r.title,-r.cents,'commit')
       }
-      if(r.kind==='renew'&&r.date>=tomorrow){
+      if(r.kind==='renew'&&(r.date>=tomorrow||includeToday&&r.date===now)){
         const service=b.subscriptions!.find(s=>s.id===r.id)!
         if(p.cancellations?.some(c=>c.id===chain(service)&&r.date>=c.from))continue
         const card=service.sharing?.mode==='owed'?undefined:find(b,service.account).card
         const date=card?installments(card,r.id,r.date,r.cents,1)[0]!.due:r.date
-        add(date,r.title+(card?' · Tarjeta':''),-r.cents,'commit')
+        add(date===now?tomorrow:date,r.title+(card?' · Tarjeta':''),-r.cents,'commit')
       }
     }
     for(const rule of b.policy?.rules??[]){
@@ -119,11 +119,13 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate){
       }
     }
   }
+  for(const x of b.calendarPlans??[])if(!x.entry&&x.cents)
+    add(includeToday&&x.date===now?tomorrow:x.date,x.title,x.kind==='Ingreso'?x.cents:-x.cents,x.kind==='Ingreso'?'income':'expense')
   const estimate=historic(b,now),small=p.useHistory?estimate:p.small
   const days:Day[]=[]
   let close=opening
   for(let date=start;date<=end;date=shift(date,1)){
-    const income=school(p,date)
+    const income=b?.calendarPlans?.some(x=>x.noSchool&&x.date<=date&&date<=x.end)?undefined:school(p,date)
     if(income!==undefined){
       add(date,'Ingreso diario',income,'income')
       add(date,'Transporte',-p.travel,'expense')

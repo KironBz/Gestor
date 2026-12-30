@@ -415,5 +415,5 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
     dialog.showModal()
     dialog.querySelector('.fields')!.scrollTop=0
   }
-  return {draw,show}
+  return {draw,show,confirmDate:(date:string,id:string,key:string)=>{show(date.slice(0,7),id);form(get().subscriptions!.find(x=>x.id===id),true,undefined,key);input("svcDate").value=date;input("svcDate").dispatchEvent(new Event("input"))}}
 }

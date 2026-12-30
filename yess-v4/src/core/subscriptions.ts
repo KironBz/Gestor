@@ -9,6 +9,7 @@ export const actions=['Preparar para confirmar','Solo recordar','Registrar autom
 export const reasons=['Omitido','Pagado externamente','Periodo gratuito o bonificado'] as const
 export type Exception={period:string,reason:typeof reasons[number],note:string}
 export type Service={
+  logo?:string,noticeDays?:number,cancelDays?:number[]
   sharing?:Sharing
   action?:typeof actions[number],autoFrom?:string,exceptions?:Exception[],holds?:string[]
   id:string,name:string,cents:number,start:string,end?:string,every:number,
@@ -108,6 +109,8 @@ export function validateServices(b:Book){
     check(s.action!==actions[2]||s.autoFrom&&(!s.mode||s.mode==='Fijo'),'El registro automático requiere importe fijo y fecha de activación.')
     check(!s.exceptions||s.exceptions.every(x=>s.skips.includes(x.period)&&reasons.includes(x.reason)&&typeof x.note==='string'&&x.note.length<=300)&&new Set(s.exceptions.map(x=>x.period)).size===s.exceptions.length,'Revisa los periodos omitidos.')
     check(!s.holds||s.holds.every(p=>scheduled(s,p)),'Revisa las renovaciones manuales.')
+    check(s.noticeDays===undefined||Number.isInteger(s.noticeDays)&&s.noticeDays>=-1&&s.noticeDays<=30,'Configura el aviso entre 0 y 30 días.')
+    check(!s.cancelDays||s.cancelDays.every(n=>Number.isInteger(n)&&n>=0&&n<=30)&&new Set(s.cancelDays).size===s.cancelDays.length,'Elige días de cancelación entre 0 y 30.')
     validateSharing(b,s)
     services.set(s.id,s)
   }

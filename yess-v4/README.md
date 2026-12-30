@@ -1,5 +1,14 @@
-# YESS 4.0 · Beta 1.4 · Desarrollo
+# YESS 4.0 · Beta 1.5 · Desarrollo
 
+## Beta 1.5 · 16.4.4 · Suscripciones, avisos y simulación
+
+En **Suscripciones** revisa el resumen del mes elegido y los próximos cobros desde hoy. Las tarjetas agrupan los periodos de cada servicio. Ábrelas para confirmar, editar o consultar el historial. La lista y la cuadrícula se recuerdan en este navegador.
+
+- En **Icono y recordatorios** elige detección por nombre, insignia del catálogo, iniciales o emoji. Configura el emoji y color en Personalización. El catálogo incluye marcas de entretenimiento, productividad, plataformas, telefonía y comercio. Incluye trazados SVG de Simple Icons 15.22.0 y 11.15.0 (CC0, https://simpleicons.org) e insignias tipográficas para Meli+, Telcel, Telmex, Disney+ y Starlink. Funciona sin consultar servicios externos.
+- Los avisos aparecen en Balance, Suscripciones y Calendario. El filtro Avisos permite revisar fechas sin sumar gastos. Se anticipan tres días al cobro, cambio de precio o último día gratuito. La cancelación manual se recuerda siete y tres días antes y el mismo día. Puedes personalizar estos intervalos entre cero y treinta días o vaciarlos. No se envían notificaciones del sistema ni se cancelan contratos.
+- **Análisis rápido** muestra equivalentes a la tarifa del cierre del mes elegido. Un año equivalente supone mantener el precio y la frecuencia durante todo el año. Los registros y la estimación de periodos anteriores a YESS se muestran por separado. Al simular una baja, los cobros evitados a 365 días consideran pagos ya registrados, omisiones, promociones y fechas de finalización. El porcentaje representa la parte del límite atribuible a suscripciones antes de otras deudas.
+- En **Proyecciones → Crear o editar escenario → Simular cancelaciones** elige una fecha para cada baja. El escenario compara el saldo final con el que tendrías manteniendo los servicios. Se conservan los pagos ya registrados y los vencimientos de compras con tarjeta. Los escenarios se guardan en el navegador y no modifican el libro ni sus repartos.
+- El respaldo del servicio admite los campos opcionales `logo`, `noticeDays` y `cancelDays`. Prueba la versión con un libro independiente del Gist de producción.
 ## Beta 1.4 · 16.4.3 · Suscripciones y reparto
 
 Abre **Preparar reparto** desde Suscripciones o desde Sobres → Reparto. Se propone el próximo mes o el mes futuro seleccionado. Elige un destino de la plantilla, todas las suscripciones o una selección y el redondeo hacia arriba. Revisa los importes antes de aplicar. YESS suma los conceptos antes de dividir entre cuatro y redondear. El importe exacto se redondea hacia arriba al centavo para evitar faltantes.
@@ -31,10 +40,6 @@ En **Más → Suscripciones** elige un mes y pulsa **Editar**. También puedes e
 - En **Variable**, indica un importe estimado para planear. Manual deja el campo en blanco al confirmar. Último importe y Promedio usan los pagos registrados de la serie.
 - En **Promociones, precios y personalización**, el último día gratuito está incluido. El precio base es el que pagarás al terminar la prueba. Para un descuento temporal, indica el precio promocional como base y programa el precio posterior. En **Precios y detalles** puedes consultar las variaciones y su equivalente mensual y anual estimado.
 - Cada versión conserva su identificador. Las ediciones comparten el campo opcional `series`, con `until` como límite exclusivo de la versión anterior. El campo `renewal.period` conserva YYYY-MM en frecuencias mensuales y usa YYYY-MM-DD en intervalos de días. Las versiones anteriores de YESS pueden rechazar estos campos nuevos. Prueba con datos ficticios o con una copia independiente, sin vincular el Gist habitual.
-
-### Decisiones pendientes de implementación
-
-- **16.4.4** añadirá los avisos de promoción y cancelación, las vistas, las iniciales y el catálogo de logotipos. El historial diferenciará importes registrados y estimados. No se requiere reconstruir los movimientos anteriores a diciembre.
 
 ## Despliegue y uso diario
 
@@ -464,7 +469,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-El archivo dist/YESS-4-Beta1.4-16.4.3.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
+El archivo dist/YESS-4-Beta1.5-16.4.4.html incluye CSS, JavaScript y la licencia de Lucide. Al abrirlo directamente la persistencia depende del navegador y de la ubicación. Playwright acepta CHROMIUM_PATH para usar una instalación local. El servidor de pruebas utiliza dist en el puerto 4173. Netlify publica la compilación web de YESS 4.
 
 Las pruebas cubren dominio y captura en Chromium. Verificar con teclado virtual real antes de publicar. No hay sincronización con bancos, reglas semanales de sobres, cuentas multiusuario ni restauración definitiva en esta versión.
 

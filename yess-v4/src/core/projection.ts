@@ -1,13 +1,13 @@
 import {cashDelta,find,own,type Book} from './ledger'
 import {shift} from './budgets'
-import {month,moveMonth} from './subscriptions'
+import {chain,month,moveMonth} from './subscriptions'
 import {onDay,installments} from './cards'
 import {owed,progress} from './loans'
 import {calendar} from './calendar'
 
 export const kinds=['Compra de contado','Compra a meses','Préstamo recibido','Suscripción','Vacaciones','Cambio de ingreso'] as const
 export type WhatIf={kind:typeof kinds[number],name:string,date:string,end:string,cents:number,count:number,final:number,first:string}
-export type Plan={name:string,start:string,months:number,daily:number,travel:number,weekdays:number[],begin:string,end:string,
+export type Plan={cancellations?:{id:string,from:string,name:string}[],name:string,start:string,months:number,daily:number,travel:number,weekdays:number[],begin:string,end:string,
   rate:number,collection:string,small:number,useHistory:boolean,limit:number,changes:WhatIf[]}
 export type Scenario={id:string,created:string,plan:Plan,original:number[]}
 type Flow={label:string,cents:number,kind:'real'|'income'|'collection'|'expense'|'commit'}
@@ -87,6 +87,7 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate){
       }
       if(r.kind==='renew'&&r.date>=tomorrow){
         const service=b.subscriptions!.find(s=>s.id===r.id)!
+        if(p.cancellations?.some(c=>c.id===chain(service)&&r.date>=c.from))continue
         const card=service.sharing?.mode==='owed'?undefined:find(b,service.account).card
         const date=card?installments(card,r.id,r.date,r.cents,1)[0]!.due:r.date
         add(date,r.title+(card?' · Tarjeta':''),-r.cents,'commit')

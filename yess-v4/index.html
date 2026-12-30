@@ -3,7 +3,7 @@
 <body inert><header><div class="wrap bar"><strong class="logo"><img src="/zafiro-192.png" width="28" height="28" alt="" id="yessLogo"> YESS</strong><button id="bookSwitch" aria-haspopup="dialog">Personal</button>
 <nav id="destinations" aria-label="Principal"><button id="railToggle" aria-label="Contraer menú"><i data-lucide="panel-left"></i><span>Menú</span></button><button id="balanceNav"><i data-lucide="layout-dashboard"></i>Balance</button><button id="movesNav"><i data-lucide="arrow-right-left"></i>Movimientos</button><button id="loansNav"><i data-lucide="hand-coins"></i>Préstamos</button><button id="bagsNav"><i data-lucide="mail"></i>Sobres</button><button id="moreNav"><i data-lucide="grid-2x2"></i><span>Más</span></button></nav><button id="eye" aria-label="Ocultar importes" aria-pressed="false"><i data-lucide="eye"></i><i data-lucide="eye-off"></i></button><button id="gear" aria-label="Configuración"><i data-lucide="settings"></i></button><button id="theme" aria-label="Cambiar tema"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
 </div></header>
-<main class="wrap"><button id="backupDue" hidden></button><button id="syncNotice" hidden></button><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><button hidden id="criticalNotice"></button><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
+<main class="wrap"><button id="backupDue" hidden></button><button id="syncNotice" hidden></button><button id="trial" class="outline" hidden></button><nav hidden id="nav"><button>Balance</button><button>Cuentas</button><button>Categorías</button><button>Personas</button></nav><section id="home"><div id="balanceNotices" hidden></div><button hidden id="criticalNotice"></button><div class="heading"><div><small id="today"></small><h1 id="screenName">Balance</h1></div><button class="primary" id="new"><i data-lucide="plus"></i> Movimiento</button></div>
 <section class="hero" id="overview"><div id="heroMoney"><button id="view">Disponible ▾</button><h2 id="total"></h2><div id="ownAmount"></div><div id="stats"></div></div><div id="heroAlt" hidden></div>
 <svg class="scene" viewBox="0 0 460 200" aria-hidden="true">
 <circle cx="307" cy="94" r="83" fill="#ffd891"/>
@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.4 · 16.4.3 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.5 · 16.4.4 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -178,7 +178,7 @@
 <div class="fields">
 <div class="roundTabs" id="calTabs"><button id="agendaTab">Agenda</button><button id="monthTab">Mes</button></div>
 <div class="loanLine" id="calRange"><button id="calPrev" aria-label="Mes anterior">‹</button><strong id="calMonth"></strong><button id="calNext" aria-label="Mes siguiente">›</button></div>
-<div class="loanLine calTools"><strong id="calPeriod"></strong><select id="calFilter" aria-label="Filtrar eventos"><option value="">Todos</option><option value="pay">Pagos</option><option value="collect">Cobros</option><option value="renew">Renovaciones</option><option value="cut">Cortes</option><option value="goal">Metas</option></select></div>
+<div class="loanLine calTools"><strong id="calPeriod"></strong><select id="calFilter" aria-label="Filtrar eventos"><option value="">Todos</option><option value="pay">Pagos</option><option value="collect">Cobros</option><option value="renew">Renovaciones</option><option value="notice">Avisos</option><option value="cut">Cortes</option><option value="goal">Metas</option></select></div>
 <div id="calGrid"></div><div id="calTotals"></div>
 <button id="calAll">Ver mes completo</button><div id="calEvents"></div>
 <p class="help">Los pagos y cobros muestran el saldo pendiente. Las renovaciones esperan confirmación. Los cortes y las metas son recordatorios. Los préstamos sin fecha se consultan en Préstamos y deudas.</p>
@@ -246,8 +246,11 @@
 <dialog id="services" aria-labelledby="servicesHeading">
 <div class="top"><h3 id="servicesHeading">Suscripciones</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div class="loanLine"><button id="servicePrev" aria-label="Mes anterior">‹</button><input type="month" id="serviceMonth" aria-label="Mes de renovaciones"><button id="serviceNext" aria-label="Mes siguiente">›</button></div>
-<div id="serviceSummary"></div><button id="svcPlanOpen">Preparar reparto ›</button><button class="primary" id="serviceNew">+ Servicio</button>
-<div role="alert" id="serviceNotice"></div><div id="serviceList"></div></div></dialog>
+<div id="serviceSummary"></div><div id="svcNotices" hidden></div>
+<div class="svcBar"><button id="svcPlanOpen">Preparar reparto ›</button><button class="primary" id="serviceNew">+ Servicio</button></div>
+<h4>Próximos cobros</h4><div id="svcUpcoming"></div>
+<div class="svcBar"><h4>Mis suscripciones</h4><div id="svcViews"><button id="svcGrid" aria-label="Cuadrícula">▦</button><button id="svcRows" aria-label="Lista">☰</button></div></div>
+<div role="alert" id="serviceNotice"></div><div id="serviceList"></div><details id="svcAnalysis"></details></div></dialog>
 <dialog id="serviceDialog" aria-labelledby="serviceHeading"><form id="serviceForm" novalidate>
 <div class="top"><h3 id="serviceHeading"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
 <div class="fields"><div id="serviceFields"></div>

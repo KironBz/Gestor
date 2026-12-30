@@ -77,8 +77,10 @@ export function mountProjection(get:()=>Book,temporary:()=>boolean,scope:()=>str
     const otherName=alternative?.plan.name??(compare?'Cobros al '+compare+' %':'')
     const other=alternative?alt:compare?project(b,p,now,Number(compare)).days.map(x=>x.close):[]
     const original=s.original.at(-1)!
+    const without=p.cancellations?.length?project(b,{...p,cancellations:[]},now).days:undefined
     host.innerHTML='<div class="budgetOps"><button id="simEdit">Editar</button><button id="simCopy">Duplicar</button><button id="simDelete">Eliminar</button></div>'+
       '<div class="simHero"><em>Saldo propio al '+fmt(last(p))+'</em><strong id="simClose">'+pesos(end(d))+'</strong><em>'+fmt(d[0]!.date)+' · Cobros al '+p.rate+' %</em></div>'+
+      (without?'<div class="loanBox"><strong>Cancelaciones simuladas</strong>'+p.cancellations!.map(x=>'<em>'+safe(x.name)+' · '+fmt(x.from)+'</em>').join('')+line('Saldo si mantienes los servicios',end(without))+line('Diferencia al cierre',end(d)-end(without))+'</div>':'')+
       '<div class="loanBox">'+line('Original al cierre',original)+line('Cambio frente al original',end(d)-original)+
       (i>=0?line('Real al '+fmt(d[i]!.date),d[i]!.close)+line('Diferencia a esa fecha',d[i]!.close-s.original[i]!):'')+
       '<em>Original guardado el '+fmt(s.created)+'. Incluye los movimientos conocidos hasta esa fecha.</em></div>'+

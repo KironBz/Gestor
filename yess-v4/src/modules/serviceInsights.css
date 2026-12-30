@@ -1,0 +1,60 @@
+#services{width:min(690px,100%)}
+#services h4{margin:18px 0 10px;font-size:17px}
+#serviceSummary{background:color-mix(in srgb,var(--blue) 8%,transparent);border-radius:18px;margin:10px 0;padding:14px}
+.svcMonth{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;font-size:13px;color:var(--muted)}
+.svcMonth strong{display:block;font-size:clamp(14px,3.6vw,20px);color:var(--blue);overflow-wrap:anywhere}
+#serviceSummary progress{display:block;width:100%;height:7px;accent-color:var(--blue);margin:12px 0 7px}
+#serviceSummary em,#svcUpcoming em,.svcDue,.svcCaption small,#svcAnalysis em{font-size:13px;font-style:normal;font-weight:400;color:var(--muted);display:block}
+.svcBar,.insightLine,#brandSample{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#services .svcBar button{width:auto;margin:0;padding:6px 12px}
+#svcViews{display:flex;border:1px solid var(--line);border-radius:14px}
+#svcViews button{font-size:21px;border-radius:12px}
+#svcViews [aria-pressed=true]{background:var(--soft);color:var(--blue)}
+#svcUpcoming,#svcAnalysis,#servicePreferences,.svcTile{border-radius:17px;border:1px solid var(--line);overflow-wrap:anywhere;min-width:0}
+#svcUpcoming{padding:2px 12px;color:var(--muted)}
+#svcUpcoming button{width:100%;text-align:left;justify-content:start;padding:8px 0;gap:12px}
+#svcUpcoming button+button{border-top:1px solid var(--line)}
+#svcUpcoming strong{margin-left:auto}
+.serviceBadge{width:40px;height:40px;display:inline-grid;place-items:center;flex:none;border-radius:13px;font-size:16px;font-weight:700;overflow:hidden;line-height:1.1}
+.serviceBadge.wordmark{font-size:10px}
+.serviceBadge svg:not(.scene){width:62%;height:62%;stroke:none}
+#serviceList{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px;align-items:start}
+#serviceList.svcGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#serviceList>*,.svcTile[open]{grid-column:1/-1}
+#serviceList>.svcTile:not([open]){grid-column:auto}
+#serviceList .svcTile>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:13px;color:inherit}
+.svcTile>summary::-webkit-details-marker{display:none}
+.svcTile>summary .serviceBadge{grid-row:1/3}
+.svcCaption{min-width:0}
+.svcDue{grid-column:2/-1}
+#serviceList.svcGrid .svcTile:not([open])>summary{grid-template-columns:1fr;grid-template-rows:40px auto auto auto;gap:8px;align-content:start}
+.svcGrid .svcTile:not([open]) .serviceBadge{grid-row:1}
+.svcGrid .svcTile:not([open]) .svcDue{grid-column:1}
+.svcTile[open]{border-color:var(--blue)}
+.svcTile[open] .loanBox{border:0;border-radius:0;border-top:1px solid var(--line);margin:0;padding:13px}
+.svcTile[open] .loanBox>.loanLine:first-child{display:none}
+#svcAnalysis,#servicePreferences,#simCancel{margin-top:12px;padding:14px}
+#servicePreferences label{margin-top:10px;display:block}
+#brandSample{justify-content:start;margin:12px 0}
+#servicePreferences summary,#simCancel summary{color:var(--blue);cursor:pointer;font-weight:600}
+.insightLine{padding:8px 0;border-bottom:1px solid var(--line)}
+#svcAnalysis .cancelChoice,#simCancel .cancelChoice{display:flex;align-items:center;gap:9px;min-height:44px}
+#svcAnalysis .cancelChoice input,#simCancel .cancelChoice input{width:20px;height:20px;margin:0;flex:none}
+#cancelImpact{margin-top:10px;background:var(--soft);padding:10px;border-radius:14px}
+#balanceNotices button,#svcNotices button{width:100%;justify-content:flex-start;padding:10px 14px;text-align:left;color:var(--blue);background:var(--soft);border-radius:14px;margin-bottom:8px;overflow-wrap:anywhere}
+.moving #balanceNotices{display:none}
+@media(max-width:400px){
+ .svcMonth{grid-template-columns:1fr 1fr}
+ .svcMonth span:first-child{grid-column:1/-1}
+ .svcMonth span:first-child strong{font-size:23px}
+ #services .svcBar button{padding:6px 9px;font-size:14px}
+ #serviceList .svcTile>summary{padding:10px;gap:6px 9px}
+ .svcTile[open] .svcCaption{grid-column:2/-1}
+ .svcTile[open] summary strong{grid-column:2/-1}
+}
+#serviceList .svcTile>summary,#svcAnalysis>summary,#servicePreferences>summary{margin:0}
+.svcName{font-size:15px;font-weight:650}
+.svcCaption small{margin-top:3px}
+#svcUpcoming:empty{border:0}
+#svcUpcoming .dueSoon em{color:var(--blue)}
+#svcNotices button{margin-top:0;font-size:14px}

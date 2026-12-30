@@ -1,3 +1,4 @@
+import {alerts,arrange,preferences,readPreferences} from './serviceInsights'
 import {removeSplit} from '../core/split'
 import {configureShares,shareLabel} from './serviceShares'
 import {openServicePlan} from './servicePlan'
@@ -37,7 +38,10 @@ function totals(b:Book,m:string){
   return {paid,pending,expected}
 }
 function details(s:Service,b:Book){
-  const history=b.subscriptions!.filter(x=>chain(x)===chain(s)).flatMap(x=>[
+  const versions=b.subscriptions!.filter(x=>chain(x)===chain(s))
+  const first=versions.map(x=>x.since||x.start).sort()[0]!
+  const registered=b.entries.filter(e=>e.renewal&&versions.some(x=>x.id===e.renewal?.service)).reduce((sum,e)=>sum+e.cents,0)
+  const history=versions.flatMap(x=>[
     {from:x.start,cents:x.cents},...(x.prices||[]).filter(p=>!x.until||p.from<x.until)
   ]).sort((a,b)=>a.from.localeCompare(b.from))
   let prev:number|undefined
@@ -49,7 +53,7 @@ function details(s:Service,b:Book){
     prev=p.cents
     return '<em>'+fmt(p.from)+' · '+pesos(p.cents)+variation+'</em>'
   }).join('')
-  return '<details class="svcInfo"><summary>Precios y detalles</summary>'+lines+
+  return '<details class="svcInfo"><summary>Precios y detalles</summary><em>Inicio · '+fmt(first)+'</em><em>Registrado · '+pesos(registered)+'</em>'+lines+
     (s.notes?'<p>'+safe(s.notes)+'</p>':'')+(s.link?'<a target="_blank" rel="noopener noreferrer">Administrar servicio ↗</a>':'')+'</details>'
 }
 const setup='<label>Registro de cada renovación'+menu('svcAction',actions)+'</label><p class="help" id="svcActionHelp"></p><label>Tipo'+menu('svcType',types)+'</label><label>Estado'+menu('svcState',states)+'</label>'+
@@ -75,7 +79,12 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
     if(!panel.open)panel.showModal()
     draw()
     panel.querySelector('.fields')!.scrollTop=0
-    if(focus)Array.from($('serviceList').children).find(el=>(el as HTMLElement).dataset.service===focus)?.scrollIntoView({block:'start'})
+    if(focus){
+      const el=Array.from($('serviceList').querySelectorAll<HTMLElement>('[data-service]')).find(x=>x.dataset.service===focus)
+      const tile=el?.closest('details')
+      if(tile)tile.open=true
+      tile?.scrollIntoView({block:'start'})
+    }
   }
   const renewals=mountRenewals(get,apply,show)
   $('serviceHome').onclick=()=>{runAuto();show()}
@@ -83,6 +92,15 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
   $('serviceNext').onclick=()=>show(moveMonth(period(),1))
   input('serviceMonth').onchange=()=>show(period())
   $('svcPlanOpen').onclick=()=>openServicePlan(get(),commit,period())
+  function view(grid:boolean,save=true){
+    $('serviceList').classList.toggle('svcGrid',grid)
+    $('svcGrid').setAttribute('aria-pressed',String(grid))
+    $('svcRows').setAttribute('aria-pressed',String(!grid))
+    if(save)localStorage.setItem('yess.serviceView',grid?'grid':'list')
+  }
+  view(localStorage.getItem('yess.serviceView')!=='list',false)
+  $('svcGrid').onclick=()=>view(true)
+  $('svcRows').onclick=()=>view(false)
   $('serviceNew').onclick=()=>form()
   function apply(next:Book){
     const p=policy(next)
@@ -100,10 +118,12 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
   function draw(){
     const b=get(),now=totals(b,current())
     $('serviceHome').innerHTML='<span>Suscripciones</span><span>'+(now.pending?pesos(now.pending)+' pendientes':now.paid?'Al día':'Gestionar')+' ›</span>'
+    alerts(b,show)
     if(!panel.open)return
     const m=period(),{paid,pending,expected}=totals(b,m)
     $('serviceNotice').textContent=''
-    $('serviceSummary').innerHTML='<div class="loanLine"><span>Pendiente <strong>'+pesos(pending)+'</strong></span><span>Registrado <strong>'+pesos(paid)+'</strong></span></div>'+(expected?'<em>Ingresos previstos · '+pesos(expected)+'</em>':'')+'<em>Por mes de renovación. Las tarjetas cuentan para tu límite al vencimiento.</em>'
+    $('serviceSummary').innerHTML='<div class="svcMonth"><span>Comprometido<strong>'+pesos(pending+paid)+'</strong></span><span>Registrado<strong>'+pesos(paid)+'</strong></span><span>Pendiente<strong>'+pesos(pending)+'</strong></span></div>'+
+      '<progress max="'+(pending+paid||1)+'" value="'+paid+'"></progress>'+(expected?'<em>Ingresos previstos · '+pesos(expected)+'</em>':'')+'<em>Por mes de renovación. La tarjeta cuenta al vencimiento.</em>'
     const list=$('serviceList')
     list.replaceChildren()
     function box(html:string){
@@ -218,6 +238,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
     policy(b).rules.forEach((r,i)=>{
       if(r.start<=m&&(!r.end||r.end>=m))box('<strong>'+safe(r.name)+' · '+pesos(r.cents)+'</strong><em>Fijo sin seguimiento de cargos</em>')('Convertir fijo',()=>form(undefined,false,i))
     })
+    arrange(b,m,show)
   }
   function form(s?:Service,pay=false,fixed?:number,key=period()){
     const b=get(),m=period(),r=fixed===undefined?undefined:policy(b).rules[fixed]
@@ -302,6 +323,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       if(!s&&!r)for(const [id,name,benefit,category] of [['meli','Meli+','Disney+','Ocio'],['googleIA','Google IA Pro','','Educación']] as const){
         $(id).onclick=()=>{
           input('svcName').value=name
+          input('svcName').dispatchEvent(new Event('input'))
           input('svcBenefits').value=benefit
           input('serviceCategory').value=categories.find(x=>x.name===category)?.id||''
           sync()
@@ -359,7 +381,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
           const auto=action===actions[2]
           if(auto&&val('svcKind')!=='Fijo')throw Error('Para importes variables elige un registro con confirmación.')
           const draft:Service={
-            sharing,action,autoFrom:auto?today():undefined,
+            ...readPreferences(),sharing,action,autoFrom:auto?today():undefined,
             id:crypto.randomUUID(),name:val('svcName'),start,end,finish,account,person,category:val('serviceCategory'),every,days,
             type:val('svcType') as Service['type'],state:val('svcState') as Service['state'],
             mode:val('svcKind')==='Fijo'?'Fijo':val('svcMode') as Service['mode'],
@@ -388,6 +410,7 @@ export function mountServices(get:()=>Book,commit:(b:Book)=>void,sync:()=>void,l
       for(const item of [state,$('svcKind').parentElement!,$('svcVariable'),$('svcFinish').parentElement!,$('svcCancelBox'),$('svcEndBox')])extras.append(item)
       extras.open=!!s||!!r
       fields.insertBefore(extras,$('svcMore'))
+      preferences(s)
     }
     dialog.showModal()
     dialog.querySelector('.fields')!.scrollTop=0

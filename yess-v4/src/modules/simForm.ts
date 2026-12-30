@@ -1,6 +1,7 @@
 import {$,input,pesos,safe} from '../components/ui'
 import {amount,today,type Book} from '../core/ledger'
-import {month,moveMonth} from '../core/subscriptions'
+import {activeSeries} from '../core/serviceInsights'
+import {chain,month,moveMonth} from '../core/subscriptions'
 import {onDay} from '../core/cards'
 import {shift} from '../core/budgets'
 import {historic,kinds,last,schoolTotal,type Plan,type WhatIf} from '../core/projection'
@@ -40,6 +41,28 @@ export function editPlan(b:Book,source:Plan|undefined,locked:boolean,save:(p:Pla
     '<em>Histórico de tres meses completos. Gastos simples de hasta $50 con dinero propio, excepto transporte, cuotas, préstamos y suscripciones.</em>'+
     field('simLimit','Límite mensual de compromisos','money',raw(p.limit))+
     '<h4>¿Qué pasaría si…?</h4><div id="simOps"></div><button type="button" class="outline" id="newOp">+ Añadir supuesto</button><p class="help">Solo se proyectan flujos posteriores a hoy. Los supuestos nunca generan movimientos.</p>'
+  const cancel=document.createElement('details')
+  cancel.className='loanBox'
+  cancel.id='simCancel'
+  cancel.innerHTML='<summary>Simular cancelaciones</summary><em>Se excluyen renovaciones desde la fecha elegida. Se conservan pagos registrados y deudas de tarjeta.</em>'
+  const choices=activeSeries(b).map(s=>{
+    const id=chain(s),existing=p.cancellations?.find(x=>x.id===id)
+    const label=document.createElement('label'),check=document.createElement('input'),date=document.createElement('input')
+    label.className='cancelChoice'
+    check.type='checkbox'
+    check.checked=!!existing
+    label.append(check,s.name)
+    date.type='date'
+    date.setAttribute('aria-label','Cancelar '+s.name+' desde')
+    date.value=existing?.from||shift(today(),1)
+    date.hidden=!check.checked
+    check.onchange=()=>{date.hidden=!check.checked}
+    cancel.append(label,date)
+    return {check,date,id,name:s.name}
+  })
+  cancel.hidden=!choices.length
+  cancel.open=!!p.cancellations?.length
+  $('simOps').before(cancel)
   input('scenarioName').value=p.name
   input('simMonths').value=String(p.months)
   input('simStart').disabled=input('simMonths').disabled=locked
@@ -105,7 +128,11 @@ export function editPlan(b:Book,source:Plan|undefined,locked:boolean,save:(p:Pla
       if((i===1||i===2)&&(!first||first<date||!Number.isInteger(count)||count<1||count>600||final&&final<cents))throw Error('Revisa las mensualidades, el total y el primer pago.')
       return {kind:kinds[i]!,name:v('Name'),date,end:until,cents,count,final,first}
     })
-    return {...p,name:val('scenarioName'),start,months,begin,end,weekdays,changes,daily:cash(val('simDaily')),travel:cash(val('simTravel')),
+    const cancellations=choices.filter(x=>x.check.checked).map(x=>{
+      if(!x.date.value)throw Error('Elige desde cuándo simular la baja de '+x.name+'.')
+      return {id:x.id,from:x.date.value,name:x.name}
+    })
+    return {...p,cancellations,name:val('scenarioName'),start,months,begin,end,weekdays,changes,daily:cash(val('simDaily')),travel:cash(val('simTravel')),
       rate:Number(val('simRate')),small:cash(val('simSmall')),useHistory:val('simMode')==='history',limit:cash(val('simLimit')),collection:val('simCollection')}
   }
   function calc(){

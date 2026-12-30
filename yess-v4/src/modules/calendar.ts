@@ -1,3 +1,4 @@
+import {notices,currentNotices} from '../core/serviceInsights'
 import {readPref,dateLabel} from '../components/format'
 import {$,input,pesos,safe} from '../components/ui'
 import {today,type Book} from '../core/ledger'
@@ -7,7 +8,7 @@ import {month,moveMonth} from '../core/subscriptions'
 import {onDay} from '../core/cards'
 import './calendar.css'
 
-const labels={pay:'Pago',collect:'Cobro',renew:'Renovación',cut:'Corte',goal:'Meta'}
+const labels={notice:'Aviso',pay:'Pago',collect:'Cobro',renew:'Renovación',cut:'Corte',goal:'Meta'}
 const local=(d:string)=>new Date(d+'T12:00:00')
 const fmt=dateLabel
 const relative=(d:string,now:string)=>d===now?'Hoy':d===shift(now,1)?'Mañana':fmt(d)
@@ -43,7 +44,9 @@ export function mountCalendar(get:()=>Book,open:(e:Reminder)=>void){
     $('calendarHome').innerHTML='<span><strong>Calendario financiero</strong><em>'+safe(preview)+'</em></span><span>›</span>'
     if(!panel.open)return
     const filter=input('calFilter').value
-    const entries=(monthly?calendar(b,m+'-01',onDay(m,31),now):agenda).filter(e=>!filter||filter===e.kind)
+    const reminders=monthly?notices(b,m+'-01',onDay(m,31)):[...currentNotices(b,now).map(x=>({...x,date:now})),...notices(b,shift(now,1),end)]
+    const alerts=reminders.map(x=>({source:'service' as const,id:x.service.id,date:x.date,title:x.service.name,kind:'notice' as const,cents:0,info:x.label+' · '+fmt(x.due),due:x.due}))
+    const entries:Reminder[]=[...(monthly?calendar(b,m+'-01',onDay(m,31),now):agenda),...alerts].filter(e=>!filter||filter===e.kind).sort((a,b)=>a.date.localeCompare(b.date))
     const shown=entries.filter(e=>monthly?!selected||e.date===selected:e.date>=now)
     const overdue=monthly?[]:entries.filter(e=>e.date<now)
     $('agendaTab').setAttribute('aria-pressed',String(!monthly))
@@ -91,7 +94,7 @@ export function mountCalendar(get:()=>Book,open:(e:Reminder)=>void){
         btn.className='calEvent'
         btn.dataset.kind=e.kind
         btn.innerHTML='<span><small class="'+(e.kind==='pay'||e.kind==='collect'?e.kind:'other')+'">'+labels[e.kind]+late+'</small><strong>'+safe(e.title)+'</strong><em>'+safe(e.info)+'</em></span><strong>'+amount(e)+' ›</strong>'
-        btn.onclick=()=>open(e)
+        btn.onclick=()=>open(e.kind==='notice'?{...e,date:e.due||e.date}:e)
         parent.append(btn)
       }
     }

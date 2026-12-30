@@ -4,9 +4,9 @@ import {find,path,type Book} from './ledger'
 import {owed,progress} from './loans'
 import {month,moveMonth,periods,income,suggested} from './subscriptions'
 
-export type EventKind='pay'|'collect'|'renew'|'cut'|'goal'
-export type Reminder={date:string,kind:EventKind,title:string,info:string,cents:number,source:'loan'|'card'|'service'|'goal',id:string}
-const order={pay:0,collect:1,renew:2,cut:3,goal:4}
+export type EventKind='notice'|'pay'|'collect'|'renew'|'cut'|'goal'
+export type Reminder={due?:string,date:string,kind:EventKind,title:string,info:string,cents:number,source:'loan'|'card'|'service'|'goal',id:string}
+const order={notice:5,pay:0,collect:1,renew:2,cut:3,goal:4}
 
 // Las cuotas se muestran por saldo pendiente. Consultar otro mes no simula pagos.
 export function calendar(b:Book,from:string,to:string,asOf:string,backlog=false){

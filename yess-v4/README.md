@@ -1,4 +1,16 @@
-# YESS 4.0 · Beta 1.19 · Desarrollo
+# YESS 4.0 · Beta 1.20 · Desarrollo
+
+## 16.8.2 · Gráficas, comparaciones y mapa de calor
+
+Abre Estadísticas → Gráficas. El panel interactivo aparece antes del informe mensual clásico. Ambos tienen filtros independientes. Panel permite elegir la gráfica principal y ocultar secciones. En Filtros puedes guardar combinaciones con nombre por libro en este navegador. Los favoritos conservan la fecha de referencia.
+
+- **Ingresos y gastos.** Las barras comparan ingresos y gastos y la línea azul representa el neto. Toca la leyenda para ocultar series, un intervalo para consultar movimientos o el encabezado de fechas para elegir otro periodo. Puedes deslizar el encabezado o usar las flechas. La escala automática usa horas para un día, días para semana y mes, semanas para bimestre, meses para trimestre, semestre y año. Las operaciones sin hora se conservan en una columna independiente. El selector permite ajustar la escala.
+- **Categorías.** Entra en una categoría desde su ficha para separar las subcategorías de los cargos directos. La vista plana mezcla todos los niveles. Otros agrupa participaciones estrictamente inferiores al umbral, inicialmente 5 %. Cero desactiva la agrupación. El radar representa los primeros diez grupos. La tabla conserva todos. La comparación de categorías usa el intervalo anterior y el historial mensual respeta los filtros.
+- **Mapa.** El formato inicial es semestral. Un día pasado sin registros cuenta como día sin gasto. Se omiten fechas futuras. La vista de actividad usa el volumen directo de la cuenta, con transferencias. La ficha permite abrir el día en Calendario. El mapa admite hasta un año.
+- **Evolución.** Hasta tres líneas de cierre. El dinero en resguardo se consulta por separado. La evolución y las proyecciones usan saldos completos y no se recortan por categorías, personas o tipos. La reconstrucción usa saldos iniciales y clasificación actuales. La precisión histórica depende de los movimientos registrados.
+- **Recorrido.** El origen de los fondos es una distribución proporcional estimada. Se muestran importes de salida por cuenta y categoría, con saldo anterior necesario o remanente para equilibrar. El diagrama de compromisos identifica préstamos, tarjetas y suscripciones registrados. La cascada completa reconcilia saldo inicial y final. Con filtros o en Consumo parte de cero y presenta el cambio neto.
+- **Comparaciones.** Las selecciones múltiples se combinan con O dentro de un filtro y Y entre filtros. La cuenta principal incluye apartados propios. Las compras divididas de flujo se separan por persona. Consumo solo incluye la parte propia. Los cargos o abonos entre cuentas propias no cambian el flujo global. La comparación entre periodos o semestres usa los intervalos elegidos.
+- **Real y proyectado.** Se une el saldo de hoy con los dos escenarios de cobro de préstamos del calendario. El intervalo máximo es de tres años. La simulación no crea movimientos. Las gráficas se pueden ampliar, consultar en tabla y descargar en SVG. Ocultar montos suprime las cifras monetarias del gráfico y sus fichas. El archivo conserva la forma de las series y los nombres visibles.
 
 ## 16.8.1 · Estadísticas y balance general
 

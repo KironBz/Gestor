@@ -1,3 +1,4 @@
+import {chartPanel} from './chartPanel'
 import {dashboard} from './reportDashboard'
 import {onDay} from '../core/cards'
 import {flowFacts,asOf} from '../core/overviewStats'
@@ -51,6 +52,7 @@ export function mountReports(get:()=>Book,scope:()=>string,commit:(b:Book)=>void
   tag.onchange=()=>{both.value='';syncTags();draw()}
   both.onchange=()=>draw()
   let rows:Fact[]=[],income=false
+  const graphsPanel=chartPanel(get,scope)
   const dash=dashboard(get,scope,commit,()=>tab(true))
   function tab(charts:boolean){
     $('termReports').hidden=charts
@@ -62,7 +64,7 @@ export function mountReports(get:()=>Book,scope:()=>string,commit:(b:Book)=>void
     $('adjustReportTab').hidden=charts
     $('reportGeneral').hidden=charts
     $('reportCharts').hidden=!charts
-    if(charts)draw()
+    if(charts){draw();graphsPanel()}
     panel.querySelector('.fields')!.scrollTop=0
   }
   $('rsChartBasis').onchange=draw

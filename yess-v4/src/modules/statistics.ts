@@ -1,6 +1,6 @@
 import {chartPanel} from './chartPanel'
 import {dashboard} from './reportDashboard'
-import {onDay} from '../core/cards'
+import {annualFees,onDay} from '../core/cards'
 import {flowFacts,asOf} from '../core/overviewStats'
 import {tagOptions,chips} from '../components/tags'
 import {matchesTags} from '../core/tags'
@@ -57,6 +57,7 @@ export function mountReports(get:()=>Book,scope:()=>string,commit:(b:Book)=>void
   function tab(charts:boolean){
     $('termReports').hidden=charts
     $('insightsHome').hidden=charts
+    $('healthHome').hidden=charts
     if(charts){
       input('rsChartBasis').value=String(dash.basis())
     }
@@ -97,14 +98,14 @@ export function mountReports(get:()=>Book,scope:()=>string,commit:(b:Book)=>void
     const accounts=b.items.filter(a=>a.type==='account'&&(!a.archived||w.balance[a.id]))
     const main=accounts.filter(own)
     const transport=main.filter(a=>a.nature==='Transporte'||a.nature==='Monedero'||/^(monedero|metro( \d+)?|transporte|pasajes)$/i.test(a.name.trim()))
-    const services=forecast(b,m).total,payments=state.paid+state.due+services
+    const services=forecast(b,m).total,payments=state.paid+state.due+services+annualFees(b,m)
     const area=$('reportGeneral')
     area.innerHTML='<div id="rsDashboard"></div><h4>Configuración e indicadores de hoy</h4>'+
       '<section id="transportStats" class="loanBox"><h4>Transporte</h4><div id="transportValue"></div>'+
       '<details><summary>Elegir cuentas de transporte</summary>'+main.map((x,i)=>'<label class="tick"><input type="checkbox" data-travel="'+i+'">'+safe(path(b,x))+'</label>').join('')+'</details></section>'+
       '<div id="ratioReport" class="loanBox"><h4>Endeudamiento · '+label(m)+'</h4>'+
       row('Deudas y crédito · pagado',state.paid)+row('Pendiente del mes',state.due)+row('Suscripciones fuera de cuotas',services)+
-      row('Pagos totales',payments)+row('Ingresos registrados',state.income)+
+      row('Anualidades previstas',annualFees(b,m))+row('Pagos totales',payments)+row('Ingresos registrados',state.income)+
       '<label>Transporte fijo del mes · MXN<input id="fixedRide" inputmode="decimal" placeholder="0 si lo cubre la beca"></label>'+
       '<div id="ratioValues" aria-live="polite"></div><em>Normal = pagos / ingresos. Real = pagos / (ingresos − transporte fijo). Los cargos de tarjeta se incluyen en sus cuotas. Se usa el importe completo, sin ponderar.</em></div>'
     const key='yess.transport.v12.'+scope()+b.primary

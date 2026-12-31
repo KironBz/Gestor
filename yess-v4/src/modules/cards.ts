@@ -24,6 +24,7 @@ export function fillCard(c?:Card){
   input('cardState').value=c?.status||'Activa'
   for(const key of ['issuer','network','digits'] as const)input(key).value=c?.[key]||''
   input('rate').value=c?.rate===undefined?'':String(c.rate)
+  input('annualDate').value=c?.annualDate??''
   input('annual').value=c?.annual===undefined?'':fmt(c.annual)
   $<HTMLDetailsElement>('cardExtras').open=false
 }
@@ -31,7 +32,7 @@ export function readCard(c?:Card):Card{
   return {drawFee:value('drawDefault')?{unit:value('drawUnit')==='percent'?'percent':'fixed',value:amount(value('drawDefault'),true)}:undefined,
     advances:input('canAdvance').checked,confirmed:c?.confirmed,limit:amount(value('creditLine')),cut:Number(value('cutDay')),pay:Number(value('payDay')),
     issuer:value('issuer'),network:value('network'),digits:value('digits'),status:value('cardState') as Card['status'],
-    annual:value('annual')?amount(value('annual'),true):undefined,rate:value('rate')?Number(value('rate').replace(',','.')):undefined,
+    annualDate:value('annual')&&value('annualDate')||undefined,annual:value('annual')?amount(value('annual'),true):undefined,rate:value('rate')?Number(value('rate').replace(',','.')):undefined,
     since:c?.since||today(),minimums:c?.minimums||{}}
 }
 export function mountCards(get:()=>Book,commit:(b:Book)=>void,open:(k:Kind,e?:Entry,preset?:string,cardId?:string)=>void){

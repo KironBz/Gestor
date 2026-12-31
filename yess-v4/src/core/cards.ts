@@ -11,6 +11,7 @@ export interface Card {
   digits:string
   rate?:number
   annual?:number
+  annualDate?:string
   drawFee?:{unit:'fixed'|'percent',value:number}
   status:'Activa'|'Bloqueada'|'Cancelada'
   advances?:boolean
@@ -183,6 +184,22 @@ function monthlyReduction(b:Book,a:Item,state:ReturnType<typeof statement>,m:str
   })
   return discount
 }
+// Only forecast a configured fee until the matching charge exists in the ledger.
+export function annualFees(b:Book,m:string){
+ let total=0
+ for(const a of cards(b)){
+  const c=a.card!
+  if(!c.annual||!c.annualDate||c.status==='Cancelada')continue
+  for(const year of [Number(m.slice(0,4))-1,Number(m.slice(0,4))]){
+   const date=onDay(year+c.annualDate.slice(4,7),Number(c.annualDate.slice(8)))
+   if(date<c.annualDate)continue
+   if(month(installments(c,a.id,date,c.annual,1)[0]!.due)!==m)continue
+   if(b.entries.some(e=>e.kind==='Gasto'&&e.account===a.id&&month(e.date)===month(date)&&/anualidad/i.test(e.title)))continue
+   total+=c.annual
+  }
+ }
+ return total
+}
 export function cardMonth(b:Book,m:string){
   let paid=0,due=0,debt=0,fees=0,discount=0
   for(const a of cards(b)){
@@ -216,6 +233,7 @@ export function validateCards(b:Book){
     assert(valid(c.limit)&&c.limit>0,'Ingresa una línea de crédito positiva.')
     assert([c.cut,c.pay].every(n=>Number.isInteger(n)&&n>=1&&n<=31),'Corte y pago deben estar entre 1 y 31.')
     assert(!c.digits||/^\d{4}$/.test(c.digits),'Usa solo los últimos cuatro dígitos.')
+    if(c.annualDate!==undefined)assert(/^\d{4}-\d\d-\d\d$/.test(c.annualDate)&&Number.isFinite(Date.parse(c.annualDate))&&new Date(c.annualDate).toISOString().slice(0,10)===c.annualDate,'Revisa la fecha de anualidad.')
     assert((c.rate===undefined||Number.isFinite(c.rate)&&c.rate>=0)&&(c.annual===undefined||valid(c.annual)),'Revisa tasa y anualidad.')
     for(const e of b.entries){
       if(e.to===a.id)assert(e.kind==='Transferencia'&&own(find(b,e.account)),'El pago requiere una cuenta propia.')

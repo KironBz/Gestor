@@ -42,6 +42,7 @@ export interface Item {
 export const kinds = ['Ingreso','Gasto','Transferencia'] as const
 export type Kind = typeof kinds[number]
 export interface Entry {
+  extraordinary?:boolean
   cardAction?:import('./cards').CardAction
   adjustment?:import('./adjustments').Adjustment
   batch?:string

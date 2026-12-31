@@ -213,6 +213,7 @@
                 "type": "number",
                 "minimum": 0
               },
+              "annualDate": {"type":"string"},
               "annual": {
                 "type": "integer",
                 "minimum": 0,
@@ -292,6 +293,7 @@
             "minimum": 1,
             "maximum": 999999999999
           },
+          "extraordinary": {"type":"boolean"},
           "title": {
             "type": "string"
           },

@@ -10,7 +10,7 @@ import type {Span} from '../core/overviewStats'
 import './insights.css'
 
 const pref=(scope:string)=>'insights.'+scope
-function config(scope:string){
+export function config(scope:string){
  try{return {...defaults(),...JSON.parse(readPref(pref(scope))||'{}')} as ReturnType<typeof defaults>}catch{return defaults()}
 }
 const cash=(v:number)=>money(Math.round(v))

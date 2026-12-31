@@ -1,7 +1,7 @@
 import {cashDelta,enabled,find,own,validate,type Book,type Entry} from './ledger'
 
 import {forecast,scheduleDate,moveMonth,plannedMonth} from './subscriptions'
-import {cardMonth,cardMonths,related} from './cards'
+import {annualFees,cardMonth,cardMonths,related} from './cards'
 export const types=['Yo presté','Me prestaron','Pagué por alguien','Pagaron por mí','Compra financiada'] as const
 export type LoanType=typeof types[number]
 export type Due={date:string,cents:number}
@@ -164,7 +164,7 @@ export function monthly(b:Book,m:string){
   const simple=new Map(b.items.filter(a=>a.type==='account'&&a.nature==='Crédito'&&!a.card).map(a=>[a.id,a.initial!]))
   const rules=policy(b).rules.filter(r=>r.start<=m&&(!r.end||r.end>=m))
   const services=forecast(b,m)
-  const recurring=rules.reduce((n,r)=>n+r.cents,services.total)
+  const recurring=rules.reduce((n,r)=>n+r.cents,services.total+annualFees(b,m))
   for(const e of b.entries){
     const period=month(e.date)
     if(period<=m&&simple.size){

@@ -1,0 +1,31 @@
+#healthPanel{width:min(760px,100%)}
+#hhBody{min-height:0;overflow:auto;overflow-wrap:anywhere}
+#hhBody :is(button,div,span,select,label,input,details){min-width:0;max-width:100%}
+#hhBody summary{padding:11px 0;cursor:pointer;color:var(--blue)}
+#hhBody h4{margin:8px 0 1px}
+#hhBody .help{line-height:1.48;margin:2px 0}
+#hhBody .ixLine strong{text-align:right}
+#hhBody .ixLine,#hhBody .ixStats{font-size:15px}
+#hhBody .ixStats strong{font-size:17px}
+#hhBody .ixStats small{font-size:13px}
+.hhGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hhGrid button{background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:14px;text-align:left;padding:14px;color:var(--blue);line-height:1.4}
+.hhGrid button small{display:block;color:var(--muted);margin-top:5px;font-size:13px}
+.hhBar{height:8px;border-radius:8px;background:var(--line);margin:9px 0}
+.hhBar div{height:100%;border-radius:inherit;background:var(--hh,var(--blue))}
+.hhHeader{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.hhHeader button{color:var(--blue);min-height:40px}
+.hhBadge{font-weight:650;color:var(--blue);display:block;margin:2px 0 8px}
+#healthMini{display:flex;gap:14px;justify-content:space-between;align-items:center;text-align:left;background:var(--navPanel);border:1px solid var(--line);border-radius:15px;width:100%;padding:12px 16px;margin:0 0 14px;font-size:14px}
+#healthMini span{flex:1;min-width:0;overflow-wrap:anywhere}
+#healthMini small{display:block;color:var(--muted)}
+#healthMini[hidden],#home.moving #healthMini,#hhBody [hidden]{display:none}
+#healthMini i{display:inline-block;height:9px;width:9px;border-radius:50%;margin-right:6px;background:var(--hh)}
+#hhBody .hhWarning{color:var(--expense);font-weight:600}
+#hhBody input[type=number]{width:100%}
+@media(max-width:420px){#healthMini{font-size:13px;padding:10px;gap:7px}.hhGrid button{padding:11px;font-size:15px}}
+#hhBody>.hhGrid button{display:block;height:auto;white-space:normal}
+#hhBody>.hhGrid,#hhBody>.ixStats,#hhBody>.ixBlock,#hhBody>.primary,#hhBody>.outline{margin-block:10px}
+#hhBody>label{margin-block:8px}
+#hhBody>.hhGrid button small{margin-top:4px}
+@media(max-width:370px){#hhBody>.hhGrid button{font-size:14px;padding:10px 6px}}

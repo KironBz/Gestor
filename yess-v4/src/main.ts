@@ -1,3 +1,4 @@
+import {mountHealth} from './modules/health'
 import {mountInsights} from './modules/insights'
 import {mountLive} from './modules/liveForecast'
 import {mountPeriods} from './modules/periods'
@@ -122,6 +123,7 @@ function render(){
   tags.sync()
   renderActivity()
   overview()
+  healthMini()
   icons()
 }
 function renderActivity(){
@@ -170,6 +172,7 @@ function setKind(k:Kind){
   options(book,cats,'category')
 
   kind=k
+  $('extraIncomeRow').hidden=k!=='Ingreso'
   targets()
   $('target').hidden=k!=='Transferencia'
   $('cat').hidden=k==='Transferencia'||split.active()
@@ -191,6 +194,7 @@ function openEntry(k:Kind,e?:Entry,preset='',cardId?:string){
   split.reset()
   agreement.reset()
   credit.prepare(e)
+  input("extraIncome").checked=!!e?.extraordinary
   $('entryLoans').hidden=!!e||!!cardId
   tags.prepare(e)
   editing=e?.id
@@ -231,6 +235,7 @@ $('entry').onsubmit=ev=>{
     const id=editing??crypto.randomUUID()
     const row:Entry={id,kind,date:input('date').value,cents:amount(input('amount').value),account:input('account').value as Account,
       category:kind==='Transferencia'?kind:input('category').value,title:input('title').value.trim(),note:input('note').value.trim()}
+    if(kind==='Ingreso'&&input('extraIncome').checked)row.extraordinary=true
     const original=editing&&book.entries.find(x=>x.id===editing)
     if(original&&original.batch){row.batch=original.batch;row.batchName=original.batchName}
     if(input('entryTime').value)row.time=input('entryTime').value
@@ -389,6 +394,7 @@ const capture=mountCapture(()=>kind,k=>openEntry(k),scope,tags.current,ids=>{
 },syncPicker,smart.matches)
 mountReports(()=>book,scope,commit)
 mountInsights(()=>book,scope,commit)
+const healthMini=mountHealth(()=>book,scope,commit)
 mountProjection(()=>book,reader.temporary,scope)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 const overview=mountOverview(()=>book)

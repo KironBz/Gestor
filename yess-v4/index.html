@@ -21,6 +21,7 @@
 <path fill="#122a49" d="M15 205L460 135V210Z"/><path d="M129 47l8 4 8-6m17-15 6 4 7-6m207 8 8 4 7-7" fill="none" stroke="#daeaea" stroke-width="2"/></svg></section>
 <div id="overviewNav"><button>Hoy</button><button>Semana</button><button>Próximo pago</button><button>Mes</button></div>
 <div id="weekly"></div>
+<button id="healthMini" hidden></button>
 <div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="termBalance"></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="activityMonth" aria-label="Mes de movimientos"><option value="">Todos los meses</option></select><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ajustes</option><option>Ocultos</option></select></div>
 <button id="adjustHome">⚖️ Conciliar o ajustar saldo</button><div class="tagTools"><select id="activityOwner" aria-label="Propietario del dinero" hidden></select><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
 <p class="help" id="assignHint" hidden>Toca un movimiento para cambiar sus etiquetas sin editar los importes.</p>
@@ -54,7 +55,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.21 · 16.8.3 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.22 · 16.8.4 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -74,6 +75,7 @@
 <div class="cardPair"><label>Red<input id="network" maxlength="18" placeholder="Visa"></label><label>Últimos 4 dígitos<input id="digits" maxlength="4" inputmode="numeric"></label></div>
 <div class="cardPair"><label>Comisión al disponer<select id="drawUnit"><option value="fixed">Fija · MXN</option><option value="percent">Porcentaje</option></select></label><label>Valor<input id="drawDefault" inputmode="decimal" placeholder="0.00"></label></div>
 <div class="cardPair"><label>Tasa anual · %<input id="rate" inputmode="decimal"></label><label>Anualidad · MXN<input id="annual" inputmode="decimal"></label></div>
+<label>Próximo cargo anual (opcional)<input type="date" id="annualDate"></label><small>Se proyecta cada año desde esa fecha. Al registrarlo usa el concepto Anualidad para sustituir la previsión.</small>
 <p class="help">Datos de referencia. Registra la anualidad cuando se cobre y el total financiado que indique tu banco.</p></details>
 </div>
 <label class="tick" id="splitRow"><input id="split" type="checkbox"> Separar del saldo inicial de la cuenta</label>
@@ -124,6 +126,7 @@
 </div><p class="help" id="cardHint" hidden></p>
 <section id="cardAllocation" hidden><label>Aplicar como<select id="cardAction"></select></label><div id="cardPreview" aria-live="polite"></div></section>
 <div id="when"><div><button type="button" id="dateToday">Hoy</button><button type="button" id="dateYesterday">Ayer</button></div><label>Fecha<input type="date" id="date" required></label><label>Hora opcional<input type="time" id="entryTime"></label></div>
+<label class="tick" id="extraIncomeRow" hidden><input type="checkbox" id="extraIncome">Ingreso extraordinario</label>
 <label class="tick" id="splitToggle" hidden><input type="checkbox" id="divide"> Dividir compra</label>
 <div id="splitArea" hidden><div id="divisions"></div><button id="addPart" type="button">+ Añadir parte</button><p id="difference" role="status"></p></div>
 <div id="forArea" hidden><label class="tick"><input type="checkbox" id="forSomeone"> Compré para otra persona</label></div>
@@ -157,12 +160,14 @@
 <dialog id="rsSheet" aria-labelledby="rsTitle"><div class="top"><h3 id="rsTitle"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="rsBody"></div></dialog>
 <dialog id="cxDialog" aria-label="Gráfica ampliada"><div class="fields" id="cxWide"></div></dialog>
 <dialog id="cxDetail" aria-labelledby="cxDetailTitle"><div class="top"><h3 id="cxDetailTitle"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="cxDetailBody"></div></dialog>
+<dialog id="healthPanel" aria-labelledby="hhTitle"><div class="top"><h3 id="hhTitle">Salud financiera</h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="hhBody"></div></dialog>
 <dialog id="insights" aria-labelledby="ixHeading"><div class="top"><h3 id="ixHeading">Hábitos y fugas</h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="ixBody"></div></dialog>
 <dialog id="ixSheet" aria-labelledby="ixTitle"><div class="top"><h3 id="ixTitle"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="ixContent"></div></dialog>
 <dialog id="reports" aria-labelledby="reportsTitle">
 <div class="top"><h3 id="reportsTitle">Estadísticas</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div class="roundTabs" id="reportTabs"><button id="generalTab">Balance general</button><button id="chartTab">Gráficas</button></div>
+<button class="outline" id="healthHome">Endeudamiento y salud financiera ›</button>
 <button class="outline" id="insightsHome">Gastos hormiga, fugas y hábitos ›</button><button class="outline" id="termReports">Estadísticas por periodo ›</button><button id="adjustReportTab" class="outline">Diferencias por cuenta ›</button><div id="reportGeneral"></div>
 <div id="reportCharts" hidden><div id="cxSlot"><section id="cxPanel"></section></div><h4>Informe mensual</h4><label>Perspectiva<select id="rsChartBasis"><option value="0">Flujo de dinero</option><option value="1">Consumo</option><option value="2">Patrimonio</option></select></label>
 <div class="loanLine" id="chartDate"><button id="earlier" aria-label="Mes previo">‹</button><input type="month" id="reportMonth" aria-label="Mes del informe"><button id="later" aria-label="Mes posterior">›</button></div>
@@ -246,6 +251,7 @@
 <div class="top"><h3 id="budgetHeading">Presupuestos y sobres</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div class="roundTabs"><button id="showRounds" aria-pressed="true">Mi reparto</button><button id="showPockets" aria-pressed="false">Sobres y saldos</button></div>
+<button class="outline" id="healthBag">Cobertura de obligaciones ›</button>
 <div id="roundPanel"></div>
 <div id="pocketPanel" hidden><div id="januaryExample" hidden></div><div id="realPockets">
 <div class="loanLine"><strong id="budgetTotals"></strong><button class="primary" id="newBag">+ Sobre</button></div>
@@ -315,6 +321,7 @@
 <div class="fields">
 <div class="loanLine"><input type="month" aria-label="Mes del resumen" id="period"><button id="configure">Límite y fijos</button></div>
 <div id="metrics"></div>
+<button class="outline" id="healthLoan">Simular mensualidades ›</button>
 <div class="loanLine"><select id="statusLoan" aria-label="Estado del préstamo"><option>Activos</option><option>Por pagar</option><option>Por cobrar</option><option>Liquidados</option></select><button id="addLoan" class="primary">+ Préstamo</button></div>
 <div id="multiTools"><button id="multiStart" class="outline">Cobrar o pagar varios</button><button id="combineStart" class="outline">Consolidar</button></div>
 <div id="bundles"></div>

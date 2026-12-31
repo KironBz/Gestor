@@ -56,6 +56,7 @@ export function mountReports(get:()=>Book,scope:()=>string,commit:(b:Book)=>void
   const dash=dashboard(get,scope,commit,()=>tab(true))
   function tab(charts:boolean){
     $('termReports').hidden=charts
+    $('insightsHome').hidden=charts
     if(charts){
       input('rsChartBasis').value=String(dash.basis())
     }

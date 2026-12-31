@@ -1,3 +1,4 @@
+import {mountInsights} from './modules/insights'
 import {mountLive} from './modules/liveForecast'
 import {mountPeriods} from './modules/periods'
 import {losses} from './core/funding'
@@ -387,6 +388,7 @@ const capture=mountCapture(()=>kind,k=>openEntry(k),scope,tags.current,ids=>{
   tags.prepare({tagIds:ids.filter(id=>book.tags?.some(t=>t.id===id))} as Entry)
 },syncPicker,smart.matches)
 mountReports(()=>book,scope,commit)
+mountInsights(()=>book,scope,commit)
 mountProjection(()=>book,reader.temporary,scope)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 const overview=mountOverview(()=>book)

@@ -66,6 +66,8 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  investigations?:{id:string,date:string,account:string,delta:number,status:string,note:string,link:string}[]
+  antRules?:{mode:string,key:string,include:boolean}[]
   bundles?:import('./templates').Bundle[]
   templates?:Template[]
   tags?:Tag[]
@@ -227,6 +229,8 @@ export function validate(book:Book){
   checkTerms(book)
   validateGoals(book)
   validateChecks(book)
+  for(const r of book.antRules??[])if(!["item","title","category","contains"].includes(r.mode)||!r.key.trim()||typeof r.include!=="boolean")throw Error("Regla de gasto inválida.")
+  for(const c of book.investigations??[])if(!c.id||!Number.isSafeInteger(c.delta)||!c.delta||!["Abierto","Explicado","Convertido","Vinculado"].includes(c.status)||c.note.length>240)throw Error("Investigación inválida.")
   validateParts(book)
   validateClaims(book)
   const {balance}=balances(book)

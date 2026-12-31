@@ -13,10 +13,10 @@ const groups:Record<string,string[]>={
   Dinero:['accountBlock','activityBlock','transfer','quickBlock'],
   Compromisos:['loanHome','cardHome','serviceHome'],
   Planificación:['budgetHome','savingHome','calendarHome'],
-  Análisis:['worthHome','reportsHome','forecastHome'],
+  Estadísticas:['reportsHome','insightsHome','worthHome','forecastHome'],
   Sistema:['gear','categories','people','manageTags','booksSettings','diagnosticHome','openJournal','exportHub','review','syncHub']
 }
-const extra:Record<string,string>={categories:'Categorías',people:'Personas',manageTags:'Etiquetas',booksSettings:'Libros',review:'Importar JSON',transfer:'Transferencias',gear:'Configuración',openJournal:'Historial de cambios',exportHub:'Exportación y respaldos',syncHub:'Sincronización'}
+const extra:Record<string,string>={insightsHome:'Gastos hormiga, fugas y hábitos',categories:'Categorías',people:'Personas',manageTags:'Etiquetas',booksSettings:'Libros',review:'Importar JSON',transfer:'Transferencias',gear:'Configuración',openJournal:'Historial de cambios',exportHub:'Exportación y respaldos',syncHub:'Sincronización'}
 const normal=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 export function mountNav(route:(s:string)=>void,labels:Record<string,string>,mode:(id:string)=>string){
   const rail=$('destinations'),choices=$('navChoices'),more=$('moreNav')

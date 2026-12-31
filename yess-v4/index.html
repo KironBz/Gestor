@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.20 · 16.8.2 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.21 · 16.8.3 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -157,11 +157,13 @@
 <dialog id="rsSheet" aria-labelledby="rsTitle"><div class="top"><h3 id="rsTitle"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="rsBody"></div></dialog>
 <dialog id="cxDialog" aria-label="Gráfica ampliada"><div class="fields" id="cxWide"></div></dialog>
 <dialog id="cxDetail" aria-labelledby="cxDetailTitle"><div class="top"><h3 id="cxDetailTitle"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="cxDetailBody"></div></dialog>
+<dialog id="insights" aria-labelledby="ixHeading"><div class="top"><h3 id="ixHeading">Hábitos y fugas</h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="ixBody"></div></dialog>
+<dialog id="ixSheet" aria-labelledby="ixTitle"><div class="top"><h3 id="ixTitle"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="ixContent"></div></dialog>
 <dialog id="reports" aria-labelledby="reportsTitle">
 <div class="top"><h3 id="reportsTitle">Estadísticas</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div class="roundTabs" id="reportTabs"><button id="generalTab">Balance general</button><button id="chartTab">Gráficas</button></div>
-<button class="outline" id="termReports">Estadísticas por periodo ›</button><button id="adjustReportTab" class="outline">Diferencias por cuenta ›</button><div id="reportGeneral"></div>
+<button class="outline" id="insightsHome">Gastos hormiga, fugas y hábitos ›</button><button class="outline" id="termReports">Estadísticas por periodo ›</button><button id="adjustReportTab" class="outline">Diferencias por cuenta ›</button><div id="reportGeneral"></div>
 <div id="reportCharts" hidden><div id="cxSlot"><section id="cxPanel"></section></div><h4>Informe mensual</h4><label>Perspectiva<select id="rsChartBasis"><option value="0">Flujo de dinero</option><option value="1">Consumo</option><option value="2">Patrimonio</option></select></label>
 <div class="loanLine" id="chartDate"><button id="earlier" aria-label="Mes previo">‹</button><input type="month" id="reportMonth" aria-label="Mes del informe"><button id="later" aria-label="Mes posterior">›</button></div>
 <div class="reportFilters"><label>Categoría<select id="reportCategory"></select></label><label>Cuenta<select id="reportAccount"></select></label></div>

@@ -1,3 +1,4 @@
+import {insightSummary} from './insights'
 import {$,input,pesos,safe} from '../components/ui'
 import {dateLabel as fmt,readPref,savePref} from '../components/format'
 import {find,own,path,today,type Book,type Item} from '../core/ledger'
@@ -115,7 +116,7 @@ export function dashboard(get:()=>Book,scope:()=>string,commit:(b:Book)=>void,ch
   }
   root.querySelectorAll<HTMLButtonElement>('[data-stat]').forEach(btn=>btn.onclick=()=>detail(btn.dataset.stat as Metric))
   accounts();groups()
-  $('rsReport').onclick=()=>show('Informe del periodo',help(rangeText(r))+all.map(k=>row(titles[k],stats.values[k])+variation(k)).join(''))
+  $('rsReport').onclick=()=>show('Informe del periodo',help(rangeText(r))+insightSummary(get(),scope(),r)+all.map(k=>row(titles[k],stats.values[k])+variation(k)).join(''))
  }
  function variation(k:Metric){
   if(!base.length)return ''
@@ -211,9 +212,8 @@ export function dashboard(get:()=>Book,scope:()=>string,commit:(b:Book)=>void,ch
    '<h5>Por pagar por persona</h5>'+aggregate(w.due.map(x=>[find(b,x.entry.person!).name,x.remaining]))+
    '<h5>Consumo por categoría</h5>'+aggregate(use.filter(x=>!x.income).map(x=>[categoryName(b,x.category),x.amount]))+
    '<h5>Gasto por etiqueta</h5>'+aggregate(use.filter(x=>!x.income).flatMap(x=>(x.tagIds??[]).map(id=>[tags.find(t=>t.id===id)?.name??'Otra',x.amount] as [string,number])))+help('Un gasto con dos etiquetas aparece en ambas.')
-  const small=use.filter(x=>!x.income&&x.amount<3000)
   const goals=(get().goals??[]).filter(active)
-  $('rsHabits').innerHTML=row('Gastos menores de $30 · '+small.length,small.reduce((s,x)=>s+x.amount,0))+
+  $('rsHabits').innerHTML=insightSummary(get(),scope(),stats.r)+
     row('Días con movimientos propios',String(new Set(entries.filter(e=>e.account&&!find(b,e.account).owner).map(x=>x.date)).size))+
     '<h5>Metas activas hoy</h5>'+goals.map(g=>row(g.name,report(get(),g).saved)).join('')+'<button id="rsGoals" class="outline">Metas y deseos ›</button>'
   $('rsGoals').onclick=()=>$('savingHome').click()

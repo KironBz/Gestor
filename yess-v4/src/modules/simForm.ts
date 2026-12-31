@@ -23,6 +23,10 @@ function defaults(b:Book):Plan{
 }
 export function editPlan(b:Book,source:Plan|undefined,locked:boolean,save:(p:Plan)=>void){
   const p=source?structuredClone(source):defaults(b)
+  const terms=b.periods?.some(t=>!t.closed)
+  if(!source&&terms){
+    p.daily=0;p.travel=0;p.weekdays=[];p.end=last(p)
+  }
   const modal=$<HTMLDialogElement>('simDialog')
   $('simTitle').textContent=locked?'Editar escenario':'Nuevo escenario'
   $('simError').textContent=''
@@ -30,10 +34,11 @@ export function editPlan(b:Book,source:Plan|undefined,locked:boolean,save:(p:Pla
     '<div class="simPair"><label>Periodo<select id="simMonths"><option value="1">Mes</option><option value="6">Semestre</option><option value="12">Año</option></select></label>'+
     field('simStart','Primer mes','month',p.start)+'</div>'+
     (locked?'<em>Duplica para cambiar el periodo y guardar otra previsión inicial.</em>':'')+
-    '<h4>Ingreso habitual</h4><div class="simPair">'+field('simDaily','Ingreso por día','money',raw(p.daily))+field('simTravel','Gasto de transporte','money',raw(p.travel))+'</div>'+
+    (terms?'<label>Fuente de ingresos<select id="simSource"><option value="book">Periodos del calendario</option><option value="mixed">Periodos y días adicionales</option><option value="manual">Solo simulación manual</option></select></label><em id="simHint"></em>':'')+
+    '<div id="simManual"><h4>Ingreso habitual</h4><div class="simPair">'+field('simDaily','Ingreso por día','money',raw(p.daily))+field('simTravel','Gasto de transporte','money',raw(p.travel))+'</div>'+
     '<div id="simWeek">'+['L','M','X','J','V','S','D'].map((day,i)=>'<button type="button" aria-pressed="'+p.weekdays.includes((i+1)%7)+'">'+day+'</button>').join('')+'</div>'+
     '<div class="simPair">'+field('simBegin','Desde','date',p.begin)+field('simEnd','Hasta','date',p.end)+'</div>'+
-    '<div class="budgetOps"><button type="button" id="sixteen">16 semanas</button><button type="button" id="fullTerm">Todo el periodo</button></div><div id="simCalc"></div>'+
+    '<div class="budgetOps"><button type="button" id="sixteen">16 semanas</button><button type="button" id="fullTerm">Todo el periodo</button></div></div><div id="simCalc"></div>'+
     '<h4>Cobros y gastos</h4><label>Cuánto me pagarán<select id="simRate"><option value="100">Todo · 100 %</option><option value="50">La mitad · 50 %</option><option value="0">Nada · 0 %</option></select></label>'+
     field('simCollection','Cobro de vencidos y sin plazo (opcional)','date',p.collection)+
     '<label>Gastos hormiga<select id="simMode"><option value="manual">Importe mensual</option><option value="history">Promedio histórico · '+pesos(historic(b,today()))+'</option></select></label>'+
@@ -63,6 +68,7 @@ export function editPlan(b:Book,source:Plan|undefined,locked:boolean,save:(p:Pla
   cancel.hidden=!choices.length
   cancel.open=!!p.cancellations?.length
   $('simOps').before(cancel)
+  if(terms)input('simSource').value=p.source??(source?'mixed':'book')
   input('scenarioName').value=p.name
   input('simMonths').value=String(p.months)
   input('simStart').disabled=input('simMonths').disabled=locked
@@ -132,14 +138,19 @@ export function editPlan(b:Book,source:Plan|undefined,locked:boolean,save:(p:Pla
       if(!x.date.value)throw Error('Elige desde cuándo simular la baja de '+x.name+'.')
       return {id:x.id,from:x.date.value,name:x.name}
     })
-    return {...p,cancellations,name:val('scenarioName'),start,months,begin,end,weekdays,changes,daily:cash(val('simDaily')),travel:cash(val('simTravel')),
+    const mode=terms?val('simSource') as Plan['source']:p.source==='book'?'book':undefined
+    return {...p,source:mode,cancellations,name:val('scenarioName'),start,months,begin:mode==='book'?start+'-01':begin,end:mode==='book'?onDay(start,31,months-1):end,weekdays,changes,daily:cash(val('simDaily')),travel:cash(val('simTravel')),
       rate:Number(val('simRate')),small:cash(val('simSmall')),useHistory:val('simMode')==='history',limit:cash(val('simLimit')),collection:val('simCollection')}
   }
   function calc(){
     input('simSmall').parentElement!.hidden=val('simMode')==='history'
     try{
-      const plan=read(),t=schoolTotal(plan)
-      $('simCalc').textContent=t.days+' días · '+pesos(t.gross)+' de ingreso · '+pesos(t.net)+' libres'
+      if(terms){
+        $('simManual').hidden=val('simSource')==='book'
+        $('simHint').textContent=val('simSource')==='book'?'Usa los días pendientes de los periodos activos, con excepciones y adelantos.':val('simSource')==='mixed'?'En fechas escolares manda el calendario. Los periodos generales se suman.':'Sustituye los periodos recurrentes solo en este escenario.'
+      }
+      const plan=read(),t=schoolTotal(plan,b)
+      $('simCalc').textContent=t.days+' días · '+pesos(t.gross)+' de ingreso · '+pesos(t.net)+' tras transporte'
     }catch{$('simCalc').textContent='Completa las fechas e importes para calcular.'}
   }
   $('newOp').onclick=()=>change()

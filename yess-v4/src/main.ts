@@ -1,3 +1,4 @@
+import {mountLive} from './modules/liveForecast'
 import {mountPeriods} from './modules/periods'
 import {losses} from './core/funding'
 import {automatic} from './core/renewals'
@@ -339,6 +340,7 @@ const savings=mountSavings(()=>book,commit,pocketEntry,(what,g,cents)=>{
   input('title').value=g.name
   return editor
 },()=>'yess.sim11.'+scope()+(reader.temporary()?'import':'demo'))
+mountLive(()=>book)
 const recurrent=mountPeriods(()=>book,commit,()=>db.current.id,()=>reader.temporary(),message)
 const agenda=mountCalendar(()=>book,e=>{
   if(e.source==='card')credit.show(e.id)

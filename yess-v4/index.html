@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.17 · 16.7.2 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.18 · 16.7.3 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -164,9 +164,19 @@
 <div class="reportFilters"><label>Categoría<select id="reportCategory"></select></label><label>Cuenta<select id="reportAccount"></select></label></div>
 <div id="chartTags" class="reportFilters" hidden><label>Etiqueta<select id="chartTag"></select></label><label id="secondLabel">También contiene<select id="chartTag2"></select></label></div>
 <div id="graphs"></div></div></div></dialog>
+<dialog id="liveForecast" aria-labelledby="lfTitle">
+<div class="top"><h3 id="lfTitle">¿Cuánto me quedará?</h3><button data-close aria-label="Cerrar">✕</button></div>
+<div class="fields">
+<label>Ver hasta<select id="lfRange"></select></label><label>Último día<input type="date" id="lfUntil"></label>
+<details id="lfExtra"><summary>Opciones · compra y cobros sin fecha</summary>
+<label class="tick"><input type="checkbox" id="lfTry"> Simular una compra</label>
+<div id="lfTrial" hidden><div class="simPair"><label>Total con cargos<input inputmode="decimal" id="lfPrice" placeholder="0.00"></label><label>Pagos mensuales<input type="number" min="1" max="120" id="lfCount"></label></div>
+<label>Primer pago<input type="date" id="lfFirst"></label><p class="help">Usa un pago para contado. El total se divide en mensualidades. Esta prueba no genera movimientos.</p></div>
+<label>Cobrar vencidos y sin plazo el…<input type="date" id="lfCollection"></label></details>
+<div id="lfOutput" aria-live="polite"></div></div></dialog>
 <dialog id="forecast" aria-labelledby="forecastTitle">
 <div class="top"><h3 id="forecastTitle">Proyecciones</h3><button data-close aria-label="Cerrar">✕</button></div>
-<div class="fields"><button class="outline" id="termForecast">Periodos e ingresos recurrentes ›</button><div id="simBar"><select id="scenario" aria-label="Escenario"></select><button id="addSim" class="primary">+ Nuevo</button></div>
+<div class="fields"><button class="outline" id="termForecast">Periodos e ingresos recurrentes ›</button><button class="outline" id="lfForecast">Ver cierres y simular una compra ›</button><div id="simBar"><select id="scenario" aria-label="Escenario"></select><button id="addSim" class="primary">+ Nuevo</button></div>
 <div id="simReport"></div></div></dialog>
 <dialog id="simDialog" aria-labelledby="simTitle"><form id="simForm" novalidate>
 <div class="top"><h3 id="simTitle"></h3><button data-close type="button" aria-label="Cerrar">✕</button></div>
@@ -191,7 +201,7 @@
 <select id="calPerson" aria-label="Persona"></select><select id="calTag" aria-label="Etiqueta"></select>
 <input id="calMin" type="number" min="0" placeholder="Desde $" aria-label="Desde pesos"><input id="calMax" type="number" min="0" placeholder="Hasta $" aria-label="Hasta pesos">
 <label class="tick"><input id="calHide" type="checkbox"> Ocultar cubiertos y omitidos</label><button id="calClear">Limpiar filtros</button></div>
-<div id="calLate"></div><div id="calGrid"></div><div id="calTotals"></div><details id="calExtra"><summary>Próximo compromiso y límite mensual</summary><div id="calLimit"></div></details>
+<div id="calLate"></div><div id="calGrid"></div><div id="calTotals"></div><button id="lfCalendar" class="outline">Comparar cierres y cobros ›</button><details id="calExtra"><summary>Próximo compromiso y límite mensual</summary><div id="calLimit"></div></details>
 <div id="calEvents"></div></div></dialog>
 <dialog id="calDay" aria-labelledby="calDayHeading"><div class="top"><h3 id="calDayHeading"></h3><button id="calAll" aria-label="Volver al calendario">✕</button></div>
 <div class="fields"><div id="calNumbers"></div><div class="calBar"><select id="calAction" aria-label="Acción del día"></select><button id="calStart" class="primary">Abrir</button></div><div id="calChooser"></div><div id="calRows"></div></div></dialog>

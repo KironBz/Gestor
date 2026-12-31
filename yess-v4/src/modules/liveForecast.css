@@ -1,0 +1,27 @@
+#lfCalendar,#lfForecast{width:100%;margin:4px 0 10px;color:var(--blue)}
+#liveForecast{width:min(540px,100%)}
+#liveForecast .fields{min-height:0;overflow-wrap:anywhere}
+#liveForecast [hidden]{display:none}
+#liveForecast summary{cursor:pointer;color:var(--blue);padding:11px 0}
+#liveForecast input,#liveForecast select{max-width:100%;min-width:0}
+#lfExtra{margin-bottom:8px}
+.lfHero,.lfNote,.lfDay{border:1px solid var(--line);border-radius:16px;padding:14px;background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.lfHero strong{display:block;font-size:30px;margin:5px 0 14px}
+.lfLine{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;padding:4px 0}
+.lfChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.lfChoices button{display:block;border-radius:12px;border:1px solid var(--line);padding:10px 1px;font-size:13px;overflow-wrap:anywhere}
+.lfChoices b{display:block;margin-top:5px;font-size:clamp(11px,3.1vw,14px)}
+.lfChoices button[aria-pressed=true]{color:var(--blue);border-color:currentColor;background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.lfMonth summary{display:block;text-transform:capitalize}
+.lfMonth summary>span{display:block;height:6px;background:var(--line);margin-top:5px;border-radius:8px}
+.lfMonth i{display:block;background:var(--green);height:100%;border-radius:8px}
+.lfMonth i.lfRed{background:var(--expense)}
+.lfMonth summary .lfLine span:before{content:'› '}
+.lfMonth[open] summary .lfLine span:before{content:'⌄ '}
+.lfWarn{color:var(--expense)}
+.lfDay{margin:8px 0}
+.lfDay>.lfLine:last-child{border-top:1px solid var(--line);margin-top:4px}
+#liveForecast b{display:block;width:auto;height:auto;min-width:0;padding:0;background:none;color:inherit;text-align:inherit;font-size:inherit}
+#liveForecast .lfChoices b{font-size:clamp(11px,3.1vw,14px)}
+#liveForecast .lfChoices button{text-align:center}
+#liveForecast .lfLine b{text-align:right}

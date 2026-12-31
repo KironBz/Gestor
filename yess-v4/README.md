@@ -1,4 +1,14 @@
-# YESS 4.0 · Beta 1.17 · Desarrollo
+# YESS 4.0 · Beta 1.18 · Desarrollo
+
+## 16.7.3 · Cierres mensuales y compras simuladas
+
+En Proyecciones abre **Ver cierres y simular una compra**. En Calendario encontrarás la misma consulta debajo del resumen. Al abrir se calcula desde el saldo propio de hoy, incluidas reservas y sin dinero ajeno, hasta el cierre semestral. En junio y diciembre se propone el cierre del siguiente semestre. También puedes elegir el final de un periodo activo, un mes, seis meses, un año o una fecha concreta.
+
+- **Cobros.** Nada, la mitad y todo comparan cobros de préstamos. Por defecto se usa 0 %, igual que Calendario. Los vencidos y sin plazo solo se proyectan al indicar una fecha. El resto de las entradas conserva sus importes. Los días transcurridos ya están en el saldo actual.
+- **Compra.** En Opciones introduce el total final, con cargos incluidos, de uno a 120 pagos y la fecha de la primera salida. Un solo pago representa contado. Las cuotas mantienen el día original, ajustado en meses cortos. Los centavos sobrantes se reparten desde la primera cuota. Se informa el saldo sin compra y lo que quedaría pendiente después del horizonte. La prueba se descarta al cerrar.
+- **Meses.** Las barras representan la magnitud del saldo al cierre. Abre un mes para revisar entradas, salidas y días con actividad prevista. El primer y último mes pueden ser parciales. El margen utiliza los compromisos ponderados del mes completo más las cuotas simuladas dentro del horizonte. El primer saldo negativo y el mínimo corresponden a cierres diarios futuros. La consulta no genera movimientos ni calcula intereses.
+- **Escenarios guardados.** Cuando hay periodos activos, un escenario nuevo toma los ingresos de Calendario. También se puede simular un ingreso manual o combinar ambas fuentes. En el modo combinado, el periodo escolar sustituye al ingreso manual en las fechas coincidentes y los periodos generales se añaden. Los escenarios anteriores conservan el modo combinado. El resumen del formulario usa la fuente elegida. Los días recurrentes previos al primer mes simulado y posteriores a hoy se incluyen en el saldo de apertura.
+
 
 ## 16.7.2 · Periodos e ingresos recurrentes
 

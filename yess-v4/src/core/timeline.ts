@@ -120,7 +120,6 @@ export function totalsFor(rows:Row[]){
   return {income,expense,transfer,pay,collect,renew}
 }
 export function outlook(b:Book,start:string,end:string,now:string){
-  const incomes=new Map<string,number>()
   const negative:string[]=[]
   let actual=balances({...b,entries:b.entries.filter(e=>e.date<start)}).total
   for(let d=start;d<=end&&d<=now;d=shift(d,1)){
@@ -128,16 +127,28 @@ export function outlook(b:Book,start:string,end:string,now:string){
     if(actual<0)negative.push(d)
   }
   if(end<=now)return {close:actual,negative}
+  const result=calendarCash(b,end,now,0)
+  if(!result)return
+  for(const day of result.days)if(day.date>=start&&day.date>now&&day.close<0)negative.push(day.date)
+  return {close:result.days.at(-1)!.close,negative}
+}
+
+// Shared by calendar and live comparisons. Preserve dated entries only once.
+export function calendarCash(b:Book,end:string,now:string,rate:number,collection=''){
   const m=month(now),months=12*(+end.slice(0,4)- +m.slice(0,4))+(+end.slice(5,7)- +m.slice(5,7))+1
-  if(months>120)return
-  const p:Plan={name:'Calendario',start:m,months,daily:0,travel:0,begin:now,end,weekdays:[],changes:[],collection:'',rate:0,small:0,useHistory:false,limit:0}
-  for(const e of b.entries)if(e.date>now&&e.date<=end&&visible(b,e))incomes.set(e.date,(incomes.get(e.date)??0)+cashDelta(b,e))
-  let offset=0,close=0
-  for(const day of project(b,p,now,0,true).days){
-    if(day.date>end)break
-    offset+=incomes.get(day.date)??0
-    close=day.close+offset
-    if(day.date>=start&&day.date>now&&close<0)negative.push(day.date)
+  if(months>120||end<now)return
+  const p:Plan={name:'Calendario',start:m,months,daily:0,travel:0,begin:now,end,weekdays:[],changes:[],collection,rate,small:0,useHistory:false,limit:0}
+  const result=project(b,p,now,rate,true)
+  const days=result.days.filter(d=>d.date>=now&&d.date<=end)
+  let offset=0
+  const future=b.entries.filter(e=>e.date>now&&e.date<=end&&visible(b,e))
+  for(const day of days){
+    for(const e of future)if(e.date===day.date){
+      const cents=cashDelta(b,e)
+      offset+=cents
+      if(cents)day.flows.push({kind:cents>0?'income':'expense',label:e.title||e.kind,cents})
+    }
+    day.close+=offset
   }
-  return {close,negative}
+  return {...result,days}
 }

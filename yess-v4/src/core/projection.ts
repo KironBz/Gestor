@@ -8,7 +8,7 @@ import {calendar} from './calendar'
 
 export const kinds=['Compra de contado','Compra a meses','Préstamo recibido','Suscripción','Vacaciones','Cambio de ingreso'] as const
 export type WhatIf={kind:typeof kinds[number],name:string,date:string,end:string,cents:number,count:number,final:number,first:string}
-export type Plan={cancellations?:{id:string,from:string,name:string}[],name:string,start:string,months:number,daily:number,travel:number,weekdays:number[],begin:string,end:string,
+export type Plan={source?:'book'|'mixed'|'manual',cancellations?:{id:string,from:string,name:string}[],name:string,start:string,months:number,daily:number,travel:number,weekdays:number[],begin:string,end:string,
   rate:number,collection:string,small:number,useHistory:boolean,limit:number,changes:WhatIf[]}
 export type Scenario={id:string,created:string,plan:Plan,original:number[]}
 type Flow={label:string,cents:number,kind:'real'|'income'|'collection'|'expense'|'commit'}
@@ -34,7 +34,7 @@ export function school(p:Plan,date:string){
   return income
 }
 function recurring(p:Plan,b:Book|undefined,date:string){
-  const terms=b?.periods?.filter(t=>!t.closed&&t.start<=date&&date<=t.end)??[]
+  const terms=p.source==='manual'?[]:b?.periods?.filter(t=>!t.closed&&t.start<=date&&date<=t.end)??[]
   const flows:{name:string,income:number,travel:number}[]=[]
   const vacation=p.changes.some(c=>c.kind==='Vacaciones'&&c.date<=date&&date<=c.end)
   const change=p.changes.filter(c=>c.kind==='Cambio de ingreso'&&c.date<=date).sort((a,z)=>z.date.localeCompare(a.date))[0]
@@ -43,7 +43,7 @@ function recurring(p:Plan,b:Book|undefined,date:string){
     const s=scheduled(b!,t,date)
     if(s.dueIn||s.dueOut)flows.push({name:t.name,income:t.school&&change&&s.dueIn?change.cents:s.dueIn,travel:s.dueOut})
   }
-  if(!terms.some(t=>t.school)&&!b?.calendarPlans?.some(x=>x.noSchool&&x.date<=date&&date<=x.end)){
+  if(p.source!=='book'&&!terms.some(t=>t.school)&&!b?.calendarPlans?.some(x=>x.noSchool&&x.date<=date&&date<=x.end)){
     const income=school(p,date)
     if(income!==undefined)flows.push({name:'Ingreso diario',income,travel:p.travel})
   }
@@ -148,11 +148,15 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate,includeToday=false)
   const estimate=historic(b,now),small=p.useHistory?estimate:p.small
   const days:Day[]=[]
   let close=opening
-  for(let date=start;date<=end;date=shift(date,1)){
+  // Earlier recurring days still affect the opening balance of a later scenario.
+  const from=month(tomorrow)<p.start&&p.source!=='manual'&&b.periods?.length?tomorrow:start
+  for(let date=from;date<=end;date=shift(date,1)){
     for(const f of recurring(p,b,date)){
       add(date,f.name,f.income,'income')
       add(date,'Transporte',-f.travel,'expense')
     }
+    if(date<start)continue
+    if(date===start)close=opening
     add(date,'Gastos hormiga',-part(small,Number(onDay(date,31).slice(-2)),Number(date.slice(-2))-1),'expense')
     const list=flows.get(date)??[]
     close+=list.reduce((n,f)=>n+f.cents,0)

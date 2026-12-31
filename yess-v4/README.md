@@ -1,4 +1,17 @@
-# YESS 4.0 · Beta 1.16 · Desarrollo
+# YESS 4.0 · Beta 1.17 · Desarrollo
+
+## 16.7.2 · Periodos e ingresos recurrentes
+
+En Calendario abre **Periodos e ingresos recurrentes**. También puedes consultar el módulo desde Proyecciones y Estadísticas. Balance muestra el acceso de hoy dentro de Registro rápido si activaste el bloque.
+
+- Crea un periodo escolar o general. Por defecto son 16 semanas desde la fecha indicada, lunes a viernes, ingreso de $50 y transporte de $10. También admite fechas inclusivas, importes por día y copia de un periodo sin sus excepciones ni registros. El límite por periodo es de 104 semanas o 732 días por fechas.
+- La confirmación diaria permite modificar el importe, confirmar ambas operaciones o solo una, y marcar asistencia. Para un adelanto abre la fecha de asistencia y marca que recibiste el dinero el día anterior. La entrada conserva la fecha real y el transporte se confirma al asistir. Los importes confirmados reemplazan la previsión. Un monto menor no genera una deuda.
+- Las plantillas aportan valores iniciales y título. Las coincidencias manuales usan tipo, fecha y categoría, además de la cuenta admitida para gastos. Elige el movimiento o crea otro deliberadamente. Para eliminar un movimiento vinculado, desvincula el día primero y vuelve a asociar los que quieras conservar. Los lotes generan movimientos individuales, se detienen ante posibles duplicados o cuentas ambiguas y se guardan como un cambio.
+- El modo automático requiere habilitación en cada navegador. Al abrir la aplicación con un libro activo solo intenta el día actual. Si encuentra coincidencias, requiere revisión. No corre en segundo plano. Los días pasados se revisan en Pendientes. En modo manual solo se vinculan movimientos existentes.
+- Se pueden aplicar excepciones por día, intervalo o selección múltiple. Las excepciones explícitas prevalecen sobre eventos personales sin clases. Los periodos generales continúan durante las vacaciones. En Proyecciones el periodo escolar sustituye al cálculo escolar del simulador en las fechas comunes. Los periodos adicionales se suman. En el cierre futuro del calendario se incluyen pendientes de hoy desde mañana si no hay coincidencias.
+- Libre descuenta el transporte confirmado que sale del ingreso diario. Con fondo separado, los gastos reducen el saldo propio global y el fondo, conservando libre el ingreso. Se usan los saldos directos de las cuentas dedicadas, incluyendo aportaciones. El porcentaje es gasto registrado del periodo dividido entre ese gasto más saldo actual. La cobertura sigue el orden de los viajes pendientes sin asumir recargas. La pérdida por ausencia cuenta días ya pasados o actuales con ingreso suspendido y sin asistencia prevista.
+- Al cerrar, revisa el resumen y confirma el archivo. La proyección omite periodos cerrados. Pueden reabrirse. La programación y los vínculos se guardan en el campo opcional periods del libro. Usa la misma versión en tus dispositivos antes de intercambiar libros que ya incluyan periodos.
+
 
 ## 16.7.1 · Calendario financiero
 

@@ -1,3 +1,4 @@
+import {mountPeriods} from './modules/periods'
 import {losses} from './core/funding'
 import {automatic} from './core/renewals'
 import {setupPwa} from './services/pwa'
@@ -110,6 +111,7 @@ function render(){
   savings.draw()
   worth.draw()
   agenda.draw()
+  recurrent.draw()
   credit.draw()
   $('today').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})
   const net=(k:Kind)=>book.entries.filter(e=>economicKind(e)===k && e.date===today() && (!e.account||!find(book,e.account).owner)).reduce((sum,e)=>sum+spending(e),0)
@@ -337,6 +339,7 @@ const savings=mountSavings(()=>book,commit,pocketEntry,(what,g,cents)=>{
   input('title').value=g.name
   return editor
 },()=>'yess.sim11.'+scope()+(reader.temporary()?'import':'demo'))
+const recurrent=mountPeriods(()=>book,commit,()=>db.current.id,()=>reader.temporary(),message)
 const agenda=mountCalendar(()=>book,e=>{
   if(e.source==='card')credit.show(e.id)
   else if(e.source==='loan')loans.show(e.id)
@@ -355,7 +358,7 @@ const agenda=mountCalendar(()=>book,e=>{
     field.value=date
     field.dispatchEvent(new Event('input',{bubbles:true}))
   },
-  service:services.confirmDate
+  service:services.confirmDate,period:recurrent.open
 })
 const split=mountSplit(()=>book,commit,loans.show,syncPicker,credit.accept)
 $('divide').onchange=()=>{agreement.sync(kind,editing);split.sync(kind,editing)}
@@ -430,6 +433,7 @@ async function start(){
     render()
     $('saveStatus').textContent='Guardado en este navegador'
     runRenewals()
+    recurrent.automatic()
   }catch(error){
     const main=document.querySelector('main')!
     document.querySelector('header')!.hidden=true

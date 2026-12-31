@@ -7,6 +7,7 @@ import {periods,receipt} from '../core/subscriptions'
 import {dateLabel} from '../components/format'
 
 export type Actions={
+  period:(id:string,date:string)=>void
   commit:(next:Book)=>void,entry:(kind:Kind,date:string,row?:Entry)=>void,
   loan:(date:string,e?:Entry)=>void,service:(date:string,id:string,key:string)=>void
 }

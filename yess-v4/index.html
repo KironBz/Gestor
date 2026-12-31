@@ -21,7 +21,7 @@
 <path fill="#122a49" d="M15 205L460 135V210Z"/><path d="M129 47l8 4 8-6m17-15 6 4 7-6m207 8 8 4 7-7" fill="none" stroke="#daeaea" stroke-width="2"/></svg></section>
 <div id="overviewNav"><button>Hoy</button><button>Semana</button><button>Próximo pago</button><button>Mes</button></div>
 <div id="weekly"></div>
-<div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="activityMonth" aria-label="Mes de movimientos"><option value="">Todos los meses</option></select><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ajustes</option><option>Ocultos</option></select></div>
+<div id="blocks"><section id="quickBlock"><div class="inline"><h3>Registro rápido</h3><button id="allTemplates">Plantillas ›</button></div><div id="termBalance"></div><div id="pins" class="quick"></div></section><section id="activityBlock"><div class="inline"><h3>Actividad</h3><select id="activityMonth" aria-label="Mes de movimientos"><option value="">Todos los meses</option></select><select id="filter" aria-label="Filtrar actividad"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option><option>Transferencia</option><option>Financiamiento</option><option>Ajustes</option><option>Ocultos</option></select></div>
 <button id="adjustHome">⚖️ Conciliar o ajustar saldo</button><div class="tagTools"><select id="activityOwner" aria-label="Propietario del dinero" hidden></select><button id="tagHome">🏷️ Etiquetas</button><select id="activityTag" aria-label="Etiqueta de actividad" hidden></select><button id="assignMode" aria-pressed="false" hidden>Asignar</button></div>
 <p class="help" id="assignHint" hidden>Toca un movimiento para cambiar sus etiquetas sin editar los importes.</p>
 <div class="panel" id="activity"></div><button id="moreActivity" class="outline" hidden>Mostrar 100 más</button><button id="allMoves">Ver movimientos ›</button></section><aside id="accountBlock"><div class="inline"><h3>Mis cuentas</h3><button id="manage">Gestionar →</button></div><div class="panel" id="accounts"></div><p class="help" id="hiddenInfo" hidden>Los totales incluyen cuentas ocultas. Puedes verlas en Cuentas.</p>
@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.16 · 16.7.1 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.17 · 16.7.2 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -158,7 +158,7 @@
 <div class="top"><h3 id="reportsTitle">Estadísticas</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div class="roundTabs" id="reportTabs"><button id="generalTab">Balance general</button><button id="chartTab">Gráficas</button></div>
-<button id="adjustReportTab" class="outline">Diferencias por cuenta ›</button><div id="reportGeneral"></div>
+<button class="outline" id="termReports">Estadísticas por periodo ›</button><button id="adjustReportTab" class="outline">Diferencias por cuenta ›</button><div id="reportGeneral"></div>
 <div id="reportCharts" hidden>
 <div class="loanLine" id="chartDate"><button id="earlier" aria-label="Mes previo">‹</button><input type="month" id="reportMonth" aria-label="Mes del informe"><button id="later" aria-label="Mes posterior">›</button></div>
 <div class="reportFilters"><label>Categoría<select id="reportCategory"></select></label><label>Cuenta<select id="reportAccount"></select></label></div>
@@ -166,7 +166,7 @@
 <div id="graphs"></div></div></div></dialog>
 <dialog id="forecast" aria-labelledby="forecastTitle">
 <div class="top"><h3 id="forecastTitle">Proyecciones</h3><button data-close aria-label="Cerrar">✕</button></div>
-<div class="fields"><div id="simBar"><select id="scenario" aria-label="Escenario"></select><button id="addSim" class="primary">+ Nuevo</button></div>
+<div class="fields"><button class="outline" id="termForecast">Periodos e ingresos recurrentes ›</button><div id="simBar"><select id="scenario" aria-label="Escenario"></select><button id="addSim" class="primary">+ Nuevo</button></div>
 <div id="simReport"></div></div></dialog>
 <dialog id="simDialog" aria-labelledby="simTitle"><form id="simForm" novalidate>
 <div class="top"><h3 id="simTitle"></h3><button data-close type="button" aria-label="Cerrar">✕</button></div>
@@ -175,10 +175,11 @@
 <div role="alert" id="simError"></div>
 <div class="actions"><button type="button" data-close>Cancelar</button><button class="primary" id="saveSim">Guardar escenario</button></div>
 </form></dialog>
+<dialog id="termDialog" aria-labelledby="termTitle"><div class="top"><button id="termBack" aria-label="Volver">‹</button><h3 id="termTitle"></h3><button data-close aria-label="Cerrar">✕</button></div><div id="termBody" class="fields"></div><div id="termError" role="alert"></div></dialog>
 <dialog id="calendar" aria-labelledby="calTitle">
 <div class="top"><h3 id="calTitle">Calendario financiero</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
-<div class="roundTabs" id="calTabs"><button data-view="week">Semana</button><button data-view="month" id="monthTab">Mes</button><button data-view="half">Semestre</button><button data-view="year">Año</button></div>
+<button class="outline" id="termCalendar">Periodos e ingresos recurrentes ›</button><div class="roundTabs" id="calTabs"><button data-view="week">Semana</button><button data-view="month" id="monthTab">Mes</button><button data-view="half">Semestre</button><button data-view="year">Año</button></div>
 <div class="loanLine" id="calRange"><button id="calPrev" aria-label="Periodo anterior">‹</button><button id="calMonth" title="Elegir mes"></button><button id="calNext" aria-label="Periodo siguiente">›</button></div>
 <div class="calBar"><button id="calToday">Hoy</button><button id="calJump">Ir a fecha</button><button id="calFilters">Filtros</button></div>
 <div id="calPicker" hidden><input type="date" id="calDate" aria-label="Fecha o mes"><button id="calGo">Ir</button></div>

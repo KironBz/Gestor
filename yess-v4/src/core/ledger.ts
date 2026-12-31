@@ -1,3 +1,4 @@
+import {checkTerms,type Term} from './periods'
 import {checkCalendarPlans,type CalendarPlan} from './calendarPlans'
 import {validateTemplates,type Template} from './templates'
 import {validateTags,type Tag} from './tags'
@@ -75,6 +76,7 @@ export interface Book {
   budget?:Budget
   subscriptions?:Service[]
   calendarPlans?:CalendarPlan[]
+  periods?:Term[]
   goals?:SavingGoal[]
   policy?:Policy
   items:Item[]
@@ -222,6 +224,7 @@ export function validate(book:Book){
   validateBudget(book)
   validateRounds(book)
   checkCalendarPlans(book)
+  checkTerms(book)
   validateGoals(book)
   validateChecks(book)
   validateParts(book)

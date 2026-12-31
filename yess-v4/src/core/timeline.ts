@@ -1,3 +1,4 @@
+import {schedule,accounts} from './periods'
 import {balances,cashDelta,find,path,type Book,type Entry} from './ledger'
 import {calendar,type Reminder} from './calendar'
 import {cards,statement,onDay} from './cards'
@@ -18,7 +19,7 @@ export function range(day:string,view:View,monday:boolean){
   return {start:m+'-01',end:onDay(m,31,view==='month'?0:view==='half'?5:11)}
 }
 export type Row={date:string,title:string,info:string,cents:number,kind:string,state:'real'|'plan'|'done'|'late',tone:string,
-  entry?:Entry,reminder?:Reminder,plan?:CalendarPlan,account?:string,person?:string,category?:string}
+  term?:string,entry?:Entry,reminder?:Reminder,plan?:CalendarPlan,account?:string,person?:string,category?:string}
 export const visible=(b:Book,e:Entry)=>!e.adjustment&&!e.review&&e.cardAction!=='adjustment'&&
   ![e.account,e.to].some(id=>id&&find(b,id).owner)&&!e.loan?.opening?.purchase
 const place=(b:Book,id:string)=>id?path(b,find(b,id)):''
@@ -83,6 +84,14 @@ export function timeline(b:Book,start:string,end:string,now:string){
     for(let d=p.date<start?start:p.date;d<=p.end&&d<=end;d=shift(d,1)){
       rows.push({plan:p,date:d,title:p.title,info:p.noSchool?'Sin clases':p.kind+' previsto',kind:p.kind==='Ingreso'?'expectedIn':p.kind==='Gasto'?'expectedOut':'event',
         state:p.entry?'done':d<now&&d===p.date&&p.cents?'late':'plan',tone:p.entry?'done':'pending',cents:d===p.date?p.cents:0})
+    }
+  }
+  for(const t of b.periods??[])if(!t.closed&&t.start<=end&&t.end>=start){
+    for(const s of schedule(b,t))if(inside(s.d)){
+      const base={term:t.id,date:s.d,title:t.name,info:s.reason||'Periodo recurrente',tone:'pending',state:s.d<now?'late' as const:'plan' as const}
+      if(s.dueIn)rows.push({...base,kind:'expectedIn',cents:s.dueIn,account:t.account,category:t.category})
+      if(s.dueOut)rows.push({...base,kind:'expectedOut',cents:s.dueOut,account:accounts(t).length===1?accounts(t)[0]:undefined,category:t.costCategory})
+      if(!s.dueIn&&!s.dueOut&&s.reason)rows.push({...base,kind:'event',state:'plan',tone:'notice',cents:0})
     }
   }
   return rows.sort((a,z)=>a.date.localeCompare(z.date)||(a.entry?.time??'').localeCompare(z.entry?.time??''))

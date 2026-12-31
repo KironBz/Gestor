@@ -1,3 +1,4 @@
+import {scheduled,matches} from './periods'
 import {cashDelta,find,own,type Book} from './ledger'
 import {shift} from './budgets'
 import {chain,month,moveMonth} from './subscriptions'
@@ -32,13 +33,30 @@ export function school(p:Plan,date:string){
   }
   return income
 }
-export function schoolTotal(p:Plan,b?:Book){
-  let days=0,gross=0
-  for(let date=p.begin;date<=p.end;date=shift(date,1)){
-    const income=b?.calendarPlans?.some(x=>x.noSchool&&x.date<=date&&date<=x.end)?undefined:school(p,date)
-    if(income!==undefined){days++;gross+=income}
+function recurring(p:Plan,b:Book|undefined,date:string){
+  const terms=b?.periods?.filter(t=>!t.closed&&t.start<=date&&date<=t.end)??[]
+  const flows:{name:string,income:number,travel:number}[]=[]
+  const vacation=p.changes.some(c=>c.kind==='Vacaciones'&&c.date<=date&&date<=c.end)
+  const change=p.changes.filter(c=>c.kind==='Cambio de ingreso'&&c.date<=date).sort((a,z)=>z.date.localeCompare(a.date))[0]
+  for(const t of terms){
+    if(vacation&&t.school)continue
+    const s=scheduled(b!,t,date)
+    if(s.dueIn||s.dueOut)flows.push({name:t.name,income:t.school&&change&&s.dueIn?change.cents:s.dueIn,travel:s.dueOut})
   }
-  return {days,gross,net:gross-days*p.travel}
+  if(!terms.some(t=>t.school)&&!b?.calendarPlans?.some(x=>x.noSchool&&x.date<=date&&date<=x.end)){
+    const income=school(p,date)
+    if(income!==undefined)flows.push({name:'Ingreso diario',income,travel:p.travel})
+  }
+  return flows
+}
+export function schoolTotal(p:Plan,b?:Book){
+  let days=0,gross=0,net=0
+  for(let date=p.begin;date<=p.end;date=shift(date,1)){
+    const flows=recurring(p,b,date)
+    if(flows.length)days++
+    for(const f of flows){gross+=f.income;net+=f.income-f.travel}
+  }
+  return {days,gross,net}
 }
 export function project(b:Book,p:Plan,now:string,rate=p.rate,includeToday=false){
   const start=p.start+'-01',end=last(p),tomorrow=shift(now,1)
@@ -121,14 +139,19 @@ export function project(b:Book,p:Plan,now:string,rate=p.rate,includeToday=false)
   }
   for(const x of b.calendarPlans??[])if(!x.entry&&x.cents)
     add(includeToday&&x.date===now?tomorrow:x.date,x.title,x.kind==='Ingreso'?x.cents:-x.cents,x.kind==='Ingreso'?'income':'expense')
+  if(includeToday)for(const t of b.periods??[])if(!t.closed&&t.start<=now&&now<=t.end){
+    const s=scheduled(b,t,now)
+    const possible=(income:boolean)=>matches(b,t,now,income).length>0
+    if(s.dueIn&&!possible(true))add(tomorrow,t.name,s.dueIn,'income')
+    if(s.dueOut&&!possible(false))add(tomorrow,'Transporte',-s.dueOut,'expense')
+  }
   const estimate=historic(b,now),small=p.useHistory?estimate:p.small
   const days:Day[]=[]
   let close=opening
   for(let date=start;date<=end;date=shift(date,1)){
-    const income=b?.calendarPlans?.some(x=>x.noSchool&&x.date<=date&&date<=x.end)?undefined:school(p,date)
-    if(income!==undefined){
-      add(date,'Ingreso diario',income,'income')
-      add(date,'Transporte',-p.travel,'expense')
+    for(const f of recurring(p,b,date)){
+      add(date,f.name,f.income,'income')
+      add(date,'Transporte',-f.travel,'expense')
     }
     add(date,'Gastos hormiga',-part(small,Number(onDay(date,31).slice(-2)),Number(date.slice(-2))-1),'expense')
     const list=flows.get(date)??[]

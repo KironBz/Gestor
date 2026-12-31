@@ -110,7 +110,8 @@ export function mountCalendar(get:()=>Book,open:(e:Reminder)=>void,actions:Actio
       btn.className='calEvent';btn.dataset.kind=r.kind;btn.dataset.state=r.state
       btn.innerHTML='<span><small class="'+r.tone+'">'+labels[r.kind]+' · '+status+'</small><strong>'+safe(r.title)+'</strong><em>'+safe(r.info)+'</em></span><strong class="'+r.tone+'">'+(r.cents?pesos(r.cents):'')+' ›</strong>'
       btn.onclick=()=>{
-        if(r.entry)actions.entry(r.entry.kind,r.date,r.entry)
+        if(r.term)actions.period(r.term,r.date)
+        else if(r.entry)actions.entry(r.entry.kind,r.date,r.entry)
         else if(r.plan)planForm(get(),r.date,actions,r.plan)
         else if(r.reminder)open(r.reminder.kind==='notice'?{...r.reminder,date:r.reminder.due||r.date}:r.reminder)
       }

@@ -26,6 +26,8 @@ export function facts(b:Book){
   return rows
 }
 export function categoryName(b:Book,id:string){
+  if(id==='cardCash')return 'Pagos y disposiciones de crédito'
+  if(id==='loanCash')return 'Préstamos y abonos'
   if(id===special.fee)return 'Intereses y cargos'
   if(id===special.finance)return 'Financiamiento'
   const a=find(b,id.slice(4))

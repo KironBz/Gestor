@@ -54,7 +54,7 @@
 <p class="help" id="orderHint" hidden>Arrastra entre elementos del mismo grupo o usa Subir y Bajar.</p>
 <div id="directoryBody"></div>
 </section>
-<footer>YESS 4 · Beta 1.18 · 16.7.3 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
+<footer>YESS 4 · Beta 1.19 · 16.8.1 <small id="offlineState" hidden></small> · <span id="saveStatus" role="status">Abriendo libro…</span> · <button id="syncStatus">Solo local</button></footer>
 </main>
 <dialog id="itemModal"><form id="itemForm">
 <div class="top"><h3 id="itemCaption"></h3><button type="button" data-close aria-label="Cerrar">✕</button></div>
@@ -154,12 +154,13 @@
 <div class="fields"><div id="tagContext"></div><div class="tagTools"><strong id="tagCount"></strong><button id="createTag">+ Nueva etiqueta</button></div>
 <div id="tagChoices"></div><p class="help">Puedes elegir hasta dos. Las etiquetas nuevas se guardan en el catálogo al crearlas.</p><p id="assignError" role="alert"></p></div>
 <div class="actions"><button data-close>Cancelar</button><button id="applyTags" class="primary">Aplicar</button></div></dialog>
+<dialog id="rsSheet" aria-labelledby="rsTitle"><div class="top"><h3 id="rsTitle"></h3><button data-close aria-label="Cerrar">✕</button></div><div class="fields" id="rsBody"></div></dialog>
 <dialog id="reports" aria-labelledby="reportsTitle">
 <div class="top"><h3 id="reportsTitle">Estadísticas</h3><button data-close aria-label="Cerrar">✕</button></div>
 <div class="fields">
 <div class="roundTabs" id="reportTabs"><button id="generalTab">Balance general</button><button id="chartTab">Gráficas</button></div>
 <button class="outline" id="termReports">Estadísticas por periodo ›</button><button id="adjustReportTab" class="outline">Diferencias por cuenta ›</button><div id="reportGeneral"></div>
-<div id="reportCharts" hidden>
+<div id="reportCharts" hidden><label>Perspectiva<select id="rsChartBasis"><option value="0">Flujo de dinero</option><option value="1">Consumo</option><option value="2">Patrimonio</option></select></label>
 <div class="loanLine" id="chartDate"><button id="earlier" aria-label="Mes previo">‹</button><input type="month" id="reportMonth" aria-label="Mes del informe"><button id="later" aria-label="Mes posterior">›</button></div>
 <div class="reportFilters"><label>Categoría<select id="reportCategory"></select></label><label>Cuenta<select id="reportAccount"></select></label></div>
 <div id="chartTags" class="reportFilters" hidden><label>Etiqueta<select id="chartTag"></select></label><label id="secondLabel">También contiene<select id="chartTag2"></select></label></div>

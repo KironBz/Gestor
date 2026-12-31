@@ -1,4 +1,17 @@
-# YESS 4.0 · Beta 1.18 · Desarrollo
+# YESS 4.0 · Beta 1.19 · Desarrollo
+
+## 16.8.1 · Estadísticas y balance general
+
+En Balance y gráficas toca el intervalo para elegir fechas o una comparación. Al abrir se selecciona el mes actual hasta hoy. Los intervalos naturales completos se comparan contra el bloque anterior. Un intervalo parcial se compara con los días inmediatamente anteriores de igual duración. Las medias usan tres o seis meses completos anteriores al inicio, incluyendo meses sin registros. La opción Hoy usa un intervalo de igual duración que termina hoy. El porcentaje se omite si la referencia es cero.
+
+- **Flujo de dinero.** Entradas y salidas de fondos propios, incluidos préstamos, cobros, pagos y disposiciones de crédito. Se excluyen movimientos de resguardo, transferencias internas, conciliaciones y registros por revisar. Las suscripciones muestran el consumo propio registrado en renovaciones. No se deben sumar de nuevo al total.
+- **Consumo.** Usa el registro de la compra, desglosa comisiones y excluye capital de préstamos. La ficha de gasto muestra también las salidas del periodo. Cada gráfica mensual puede alternar entre flujo y consumo.
+- **Patrimonio.** Propio más saldos a favor en tarjetas y cuentas por cobrar menos deuda. La vista conservadora descuenta todos los cobros y la ponderada reconoce inicialmente el 75 % de ellos. Personalizar cambia este porcentaje sin modificar el límite de compromisos. La gráfica presenta seis cierres estimados.
+- **Disponible.** Propio menos reservas. Con $500 propios y $150 reservados son $350 disponibles. Un vencimiento de $100 dentro del mes deja $250 en Tras compromisos. Los pendientes se calculan con vencimientos y renovaciones hasta el final del mes de corte, incluidos atrasos. Ahorro suma las cuentas de tipo Ahorro y sus subcuentas. Puede coincidir con reservas, transporte o metas.
+- **Cuentas.** Las tarjetas muestran saldos directos. Abre los apartados para consultar el grupo. La ficha incluye evolución por fechas de actividad, movimientos, conciliaciones y peso sobre el dinero propio. Institución usa el emisor de la tarjeta o el nombre de la cuenta principal. Los resguardos están separados. El ranking de rendimientos usa ingresos registrados en Rendimientos o sus subcategorías. Su creación es explícita.
+- **Histórico.** Se reconstruye con los movimientos fechados y saldos iniciales. Las clasificaciones, límites y condiciones editables usan la información disponible hoy. Los datos anteriores a una migración incompleta son estimaciones. El bloque de metas activas, los ajustes de transporte y el ratio mensual muestran la situación actual. Las gráficas tienen su propio selector mensual.
+- **Preferencias.** Orden por arrastre o flechas, visibles, favoritos, perspectiva y vista de cuentas se guardan por libro en el navegador. Los importes de las fichas aclaran los cálculos. Los datos operativos no cambian al consultar estadísticas.
+
 
 ## 16.7.3 · Cierres mensuales y compras simuladas
 

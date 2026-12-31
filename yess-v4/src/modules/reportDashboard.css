@@ -1,0 +1,45 @@
+#reports{width:min(860px,100%)}
+#rsDashboard,#rsBody{overflow-wrap:anywhere;min-height:0}
+#rsDashboard [hidden],#reports [hidden]{display:none}
+#rsDashboard label,#rsDashboard input,#rsDashboard select{min-width:0;max-width:100%;font-size:14px}
+.rsGrid,#rsCards,#rsExtra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#rsStep,.rsTools,.rsRow,.rsSort{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#rsStep button,#rsSettings,.rsSort button,#rsDashboard summary,#rsSheet summary{color:var(--blue);cursor:pointer}
+#rsStep button{width:42px;font-size:23px}
+#rsStep label,.rsTools label{flex:1;min-width:0}
+.rsTools{margin:8px 0 12px}
+#rsCaption{padding:10px 0 0}
+#rsCaption .help{margin:3px 0}
+#rsCards,#rsExtra{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+#reports .rsMetric,#reports .rsAccount{display:flex;align-items:flex-start;flex-direction:column;justify-content:center;text-align:left;padding:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--blue) 5%,transparent);border-radius:15px;gap:5px;min-width:0;width:100%;overflow-wrap:anywhere}
+.rsMetric span,.rsAccount small,.rsMetric small{font-size:12px;color:var(--muted)}
+.rsMetric strong{font-size:clamp(16px,3vw,20px)}
+#rsCards .rsMetric:nth-child(-n+2){background:color-mix(in srgb,var(--blue) 12%,transparent)}
+#rsDashboard .plus,#rsBody .plus,#rsDashboard [data-stat=income] strong,#rsDashboard [data-stat=gained] strong{color:var(--green)}
+#rsDashboard .minus,#rsBody .minus,#rsDashboard [data-stat=expense] strong,#rsDashboard [data-stat=consumed] strong{color:var(--expense)}
+#rsDashboard summary,#rsBody summary{padding:12px 0;font-size:14px}
+.rsRow{border-bottom:1px solid var(--line);padding:9px 0;font-size:14px;flex-wrap:wrap}
+.rsRow span{flex:1 1 110px}
+.rsRow strong{text-align:right}
+.rsBank{min-width:0}
+.rsBank details{padding-left:10px}
+#reports .rsAccount{margin:4px 0}
+.rsTrend{display:block;width:100%;background:color-mix(in srgb,var(--blue) 6%,transparent);border-radius:14px}
+.rsSort{border-bottom:1px solid var(--line);gap:2px}
+.rsSort label{flex:1;font-size:13px}
+.rsSort button{width:34px;font-size:18px}
+#rsBody button.outline,#rsSave,#rsReport{width:100%;margin:10px 0}
+#termReports,#adjustReportTab{width:50%;vertical-align:top;padding:4px;font-size:13px}
+@media(max-width:540px){
+ #rsCards,#rsExtra{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #reports .rsAccount,#reports .rsMetric{padding:10px}
+ #rsDashboard select{font-size:13px;padding:9px 5px}
+ #rsDashboard .rsGrid input{padding:8px 3px}
+}
+#rsDashboard #rsLabel{display:block;text-align:center;border-bottom:1px solid var(--line);font-weight:600}
+#rsCompared{font-size:12px;color:var(--muted);margin:0 0 10px}
+#rsJump{display:flex;flex-wrap:wrap;gap:5px}
+#rsJump button{background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:12px;padding:6px 10px;font-size:13px;color:var(--blue)}
+#termReports,#adjustReportTab{margin:5px 0 0}
+.rsWealth,.rsWealth i{display:block;height:6px;border-radius:6px}
+.rsWealth{background:var(--line);margin:6px 0}

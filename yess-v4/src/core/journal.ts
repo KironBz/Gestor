@@ -2,7 +2,7 @@ import {validate,type Book,type Entry} from './ledger'
 
 export const capacity=50
 export const sections={
-  investigations:'Investigación de diferencias',antRules:'Reglas de gastos hormiga',periods:'Periodos recurrentes',calendarPlans:'Calendario',items:'Cuentas, categorías y personas',primary:'Cuenta principal',templates:'Plantillas',bundles:'Plantillas múltiples',
+  reports:'Informes y cierres',investigations:'Investigación de diferencias',antRules:'Reglas de gastos hormiga',periods:'Periodos recurrentes',calendarPlans:'Calendario',items:'Cuentas, categorías y personas',primary:'Cuenta principal',templates:'Plantillas',bundles:'Plantillas múltiples',
   tags:'Etiquetas',catalogOrder:'Orden del catálogo',checks:'Conciliaciones',cycles:'Reparto',
   envelopeTargets:'Objetivos de sobres',budget:'Sobres y presupuesto',subscriptions:'Suscripciones',goals:'Metas y deseos',policy:'Compromisos'
 } satisfies Record<Exclude<keyof Book,'revision'|'version'|'entries'>,string>

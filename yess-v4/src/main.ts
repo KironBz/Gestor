@@ -1,3 +1,5 @@
+import {affected} from './core/reports'
+import {mountLibraryReports} from './modules/reportLibrary'
 import {mountHealth} from './modules/health'
 import {mountInsights} from './modules/insights'
 import {mountLive} from './modules/liveForecast'
@@ -96,6 +98,8 @@ async function flush(){
 }
 function commit(next:Book,reverses?:number){
   validate(next)
+  const closed=affected(book,next)
+  if(closed.length&&!confirm("El cambio afecta cierres guardados de "+[...new Set(closed)].join(", ")+". Se conservarán los originales y se marcarán los cambios. ¿Continuar?"))throw Error("Cambio cancelado.")
   const impacted=losses(book,next)
   if(impacted.length&&!confirm('Este cambio reduce tu ahorro.\n'+impacted.map(x=>x.name+' · −'+pesos(x.loss)).join('\n')+'\n¿Guardar de todos modos?'))throw Error('Cancelado. Tus saldos se conservaron.')
   if(reader.temporary())reader.changed()
@@ -395,6 +399,7 @@ const capture=mountCapture(()=>kind,k=>openEntry(k),scope,tags.current,ids=>{
 mountReports(()=>book,scope,commit)
 mountInsights(()=>book,scope,commit)
 const healthMini=mountHealth(()=>book,scope,commit)
+mountLibraryReports(()=>book,scope,commit,()=>exportsPanel.backup())
 mountProjection(()=>book,reader.temporary,scope)
 const draw=directory(()=>book,commit,render,message,e=>openEntry(e.kind,e),credit.show)
 const overview=mountOverview(()=>book)

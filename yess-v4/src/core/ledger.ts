@@ -67,6 +67,7 @@ export interface Entry {
   note: string
 }
 export interface Book {
+  reports?:import("./reports").Saved[]
   investigations?:{id:string,date:string,account:string,delta:number,status:string,note:string,link:string}[]
   antRules?:{mode:string,key:string,include:boolean}[]
   bundles?:import('./templates').Bundle[]
@@ -230,6 +231,13 @@ export function validate(book:Book){
   checkTerms(book)
   validateGoals(book)
   validateChecks(book)
+  if(book.reports){
+    const ids=new Set<string>()
+    for(const r of book.reports){
+      if(!r.id||ids.has(r.id)||r.start>r.end||r.mode<0||r.mode>8||r.remark.length>240||r.points.some(x=>!/^\d{4}-(0[1-9]|1[0-2])$/.test(x.m))||r.findings.some(x=>x.rule<0||x.rule>17)||r.lines.some(x=>x.chapter<0||x.chapter>14))throw Error("Informe inválido.")
+      ids.add(r.id)
+    }
+  }
   for(const r of book.antRules??[])if(!["item","title","category","contains"].includes(r.mode)||!r.key.trim()||typeof r.include!=="boolean")throw Error("Regla de gasto inválida.")
   for(const c of book.investigations??[])if(!c.id||!Number.isSafeInteger(c.delta)||!c.delta||!["Abierto","Explicado","Convertido","Vinculado"].includes(c.status)||c.note.length>240)throw Error("Investigación inválida.")
   validateParts(book)

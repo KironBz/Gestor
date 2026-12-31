@@ -58,6 +58,7 @@ export function mountReports(get:()=>Book,scope:()=>string,commit:(b:Book)=>void
     $('termReports').hidden=charts
     $('insightsHome').hidden=charts
     $('healthHome').hidden=charts
+    $('rpHome').hidden=charts
     if(charts){
       input('rsChartBasis').value=String(dash.basis())
     }

@@ -1,0 +1,28 @@
+#rpDialog{width:min(820px,100%)}
+#rpBody{min-height:0;overflow:auto;overflow-wrap:anywhere;line-height:1.42}
+#rpBody :is(button,div,span,input,select,details,label,textarea){min-width:0;max-width:100%}
+#rpBody>label,#rpBody>section,#rpBody>.ixStats,#rpBody>.outline,#rpBody>.primary{margin-block:10px}
+#rpBody h4{margin:14px 0 5px}
+#rpBody .help{margin:5px 0;line-height:1.45}
+#rpBody summary{cursor:pointer;color:var(--blue);padding:11px 0;font-weight:600}
+#rpBody .ixLine strong{text-align:right}
+#rpBody .rpNav,#rpBody .rpPick{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+#rpBody .rpPick{grid-template-columns:repeat(4,minmax(0,1fr))}
+#rpBody :is(.rpNav,.rpPick) button,#rpBody .rpTools button{display:block;color:var(--blue);border-radius:12px;min-height:40px;padding:7px 5px;font-size:14px}
+#rpBody [aria-pressed=true]{background:color-mix(in srgb,var(--blue) 15%,transparent);box-shadow:inset 0 0 0 1px var(--blue)}
+#rpBody .rpTools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+#rpBody .rpTools button{padding-inline:10px;background:color-mix(in srgb,var(--blue) 8%,transparent)}
+#rpBody .rpBars{display:grid;grid-template-columns:70px 1fr;gap:7px 10px;align-items:center;padding:9px 0;font-size:13px}
+.rpBars i{display:block;border-radius:9px;height:7px;margin-block:5px}
+.rpBars small{color:var(--muted);display:block;font-variant-numeric:tabular-nums}
+.rpFinding{border-left:3px solid var(--blue);padding:6px 12px;margin-block:12px;border-radius:4px;background:color-mix(in srgb,var(--blue) 5%,transparent)}
+.rpFinding p{margin:5px 0}
+#rpBody .rpFinding summary{font-size:13px;padding:6px 0}
+#rpBody .rpFinding button{color:var(--blue);padding:4px 8px}
+#rpBody .rpFinding .rpTools button{font-size:21px;min-height:32px;background:transparent}
+#rpBody [role=alert]{color:var(--expense)}
+#rpBody .rpSaved{display:block;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;margin-block:8px}
+.rpSaved small{display:block;color:var(--muted);margin-top:5px}
+#rpBody textarea{width:100%;height:190px;font-size:13px}
+#rpBody [hidden]{display:none}
+@media(max-width:480px){#rpBody .rpPick{grid-template-columns:1fr 1fr}#rpBody .rpNav button{font-size:13px}}

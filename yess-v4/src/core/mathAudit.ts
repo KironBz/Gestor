@@ -1,7 +1,7 @@
 import {type Book} from './ledger'
 import {worth} from './netWorth'
 import {monthly,owed,progress} from './loans'
-import {onDay,statement} from './cards'
+import {annualFees,onDay,statement} from './cards'
 import {facts} from './statistics'
 import {month,moveMonth,plannedMonth} from './subscriptions'
 import {calendar} from './calendar'
@@ -95,6 +95,7 @@ export function mathAudit(b:Book,m:string){
     }
   }
   for(const r of b.policy?.rules??[])if(r.start<=m&&(!r.end||m<=r.end))regular+=BigInt(r.cents)
+  regular+=BigInt(annualFees(b,m))
   check('obligations',exact(period.paid,paid)&&exact(period.due,pending)&&exact(period.recurring,regular))
   const gross=paid+pending+regular
   check('obligations',exact(period.actual,gross)&&exact(period.total,gross-BigInt(period.discount))&&

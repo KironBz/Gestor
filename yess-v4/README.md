@@ -1,4 +1,28 @@
-# YESS 4.0 · Beta 1.22 · Desarrollo
+# YESS 4.0 · Beta 1.23 · Desarrollo
+
+## 16.8.5 · Informes y conclusiones automáticas
+
+Abre Más → Estadísticas → Informes, cierres y auditoría para IA. También hay un acceso en Balance y gráficas. Mes, trimestre, semestre y año usan periodos naturales. Semana empieza el domingo. Los informes escolares y de vacaciones admiten las fechas del calendario o un intervalo propio. El historial inicia en el primer movimiento y el corte siempre es hasta hoy.
+
+### Lectura
+
+- La primera pantalla contiene cuentas al inicio y al cierre, patrimonio neto, ingresos, consumo y salidas. El saldo inicial corresponde al cierre del día anterior. Consumo sigue la compra y salidas sigue el efectivo propio, incluidos préstamos y pagos. Una compra con tarjeta y su pago aparecen en series distintas. Los fondos ajenos se excluyen de los totales propios.
+- En el gráfico, rojo representa consumo y azul representa salidas. Abre el desglose para consultar los importes mensuales. El capítulo de endeudamiento usa el mes final. Las referencias usan el intervalo anterior, o el periodo escolar anterior registrado. Las previsiones y estimaciones históricas dependen de los calendarios, catálogos y preferencias actuales. Las fechas sin registros no demuestran ausencia de gastos.
+- Se muestran cuatro conclusiones y las demás se expanden. Hay reglas locales configurables, con mensajes de atención, mejoras, información y curiosidades. La estrella guarda la conclusión en la biblioteca. El detalle muestra dos barras, hasta cien referencias a movimientos existentes y antecedentes guardados. La referencia puede representar el periodo anterior, el límite, un objetivo o el importe esperado, según el mensaje. Son indicios para revisar.
+- Escuela utiliza asistencias y operaciones vinculadas al calendario. Identifica becas por el título y gastos educativos por categoría. Las vacaciones se analizan bajo demanda. Los tres apartados son estimaciones por gasto hormiga, otras salidas y reserva, sin modificar saldos. Con fecha de regreso se estima margen diario al ritmo observado. No se generan informes preventivos.
+- El resumen de inicio de mes es opcional al abrir Informes. No hay bitácora mensual.
+
+### Cierres
+
+El asistente admite 16 comprobaciones voluntarias en cuatro pasos. La descarga de respaldo y la revisión de sincronización requieren una acción explícita. El borrador queda en este navegador, separado por libro y mes. El último día del mes se habilita guardar. El cierre no modifica movimientos, tarjetas, reparto ni importes. Es posible guardar informes sin cerrar.
+
+El campo opcional reports conserva los totales, capítulos, series, conclusiones, comprobaciones y favoritos. La observación opcional pertenece al cierre. No se copia el libro. El control de cambios revisa movimientos hasta el corte, datos relevantes de sus cuentas y catálogos, y el reparto del intervalo. Al editar estos datos YESS avisa y conserva el original. La biblioteca permite comparar con la versión recalculada. No se detectan cambios de preferencias del navegador ni todos los cambios de previsiones. El control de cambios no certifica integridad criptográfica. Usa esta versión en ambos dispositivos antes de sincronizar informes.
+
+### Archivos
+
+- PDF mediante impresión del navegador, Excel con tres hojas, JSON de resultados, HTML independiente y PNG de resumen con hasta doce meses. Los formatos visuales usan el tema activo o una presentación clara. El JSON de resultados no restaura el libro.
+- Los doce perfiles para IA permiten revisar el JSON exacto antes de descargarlo. No hay conexión con modelos externos. Se conservan títulos, nombres e importes. Se omiten notas, descripciones, la observación del cierre y las credenciales. Los archivos siguen conteniendo datos financieros personales. El respaldo completo del asistente es distinto y conserva los campos privados del libro.
+- Auditoría completa analiza el historial desde el primer movimiento hasta el corte, con saldos, vínculos, pagos, hallazgos del diagnóstico y siete comprobaciones matemáticas por mes. El resto de perfiles limita los movimientos al intervalo. Los inventarios reflejan la configuración del libro consultado. Preparar para IA recalcula con el libro actual incluso al partir de un cierre guardado. Las cifras numéricas monetarias se expresan en centavos. Las anualidades previstas ya entran en la comprobación de obligaciones.
 
 ## 16.8.4 · Endeudamiento y salud financiera
 

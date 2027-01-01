@@ -38,3 +38,14 @@ test('se conserva el disponible y la protección de apartados y resguardos',()=>
   expect(balances(n).total).toBe(17500)
   expect(balances(n).balance.Efectivo).toBe(10000)
 })
+test('Migración desde saldo negativo conserva gastos y no registra fuga',()=>{
+ const b=demo()
+ b.items.find(a=>a.id==='Efectivo')!.initial=0
+ const start=update(b,'g',{id:'g',kind:'Gasto',account:'Efectivo',cents:2000,category:'Otro',title:'Compra',note:'',date:today()})
+ const delta=adjustment(start,'Efectivo',6500,'real','Apertura','Migración')
+ expect(delta.cents).toBe(8500)
+ const end=applyAdjustment(start,delta)
+ expect(balances(end).balance.Efectivo).toBe(6500)
+ expect(facts(end)).toEqual(facts(start))
+ expect(differences(end,today().slice(0,7),true)).toHaveLength(0)
+})

@@ -65,3 +65,7 @@ dialog{margin:auto auto 0;border-radius:20px 20px 0 0}.top,.fields,.actions{padd
 #offlineState{display:block;width:100%;font-size:12px}
 #offlineState[hidden]{display:none}
 footer{flex-wrap:wrap}#offlineState{order:2}
+
+/* Keep paired controls level even when one caption wraps on a narrow screen. */
+:is(.cardPair,.loanGrid) > label{align-self:end}
+:is(.cardPair,.loanGrid) > label > :is(input,select){height:46px}

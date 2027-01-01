@@ -33,7 +33,7 @@
 #saveItem{flex:1}
 #itemForm .grid{grid-template-columns:1fr 1fr}
 #itemForm label:first-child{margin-top:6px}
-#itemForm .grid label{margin-top:12px}
+#itemForm .grid label,#itemForm .cardPair label{margin-top:12px}
 #directory .heading h1{font-size:27px}
 @media(max-width:640px){
 #nav{gap:0;justify-content:space-between;padding-top:6px}

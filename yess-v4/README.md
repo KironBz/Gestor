@@ -1,4 +1,10 @@
-# YESS 4.0 · Beta 1.23 · Desarrollo
+# YESS 4.0 · Beta 1.24 · Desarrollo
+
+## 16.9.1a · Alineación de formularios
+
+Los campos de la misma fila se alinean por el borde inferior en tarjetas y préstamos, incluso con etiquetas de dos líneas. Pruebas a 320, 390 y 1366 píxeles. El formato del libro no cambia.
+
+Para migrar un saldo directo después de registrar los movimientos, guarda un respaldo y usa Conciliar o ajustar saldo → Conciliar con el saldo real → Apertura o migración. Escribe el saldo observado. YESS calcula la diferencia en la fecha local de hoy y la excluye de ingresos, gastos y fugas desconocidas. Ajusta cada apartado por separado. La cuenta principal lleva solo el saldo fuera de los apartados. El ajuste cambia el patrimonio y no reconstruye los saldos de fechas anteriores. Verifica las obligaciones de crédito en Tarjetas.
 
 ## 16.8.5 · Informes y conclusiones automáticas
 

@@ -135,6 +135,9 @@ export function path(book:Book,a:Item){
 export function enabled(book:Book,a:Item){
   return !a.archived && (!a.parent || !find(book,a.parent).archived)
 }
+export function adjustable(a:Item){
+  return a.type==='account'&&a.nature!=='Crédito'&&!a.card
+}
 export function own(a:Item){
   return !a.owner && a.nature!=='Crédito'
 }
@@ -202,7 +205,7 @@ export function validate(book:Book){
       const x=e.adjustment
       check(x&&Number.isSafeInteger(x.before)&&Number.isSafeInteger(x.after)&&
         ['real','add','subtract'].includes(x.mode)&&['Desconocido','Apertura','Corrección'].includes(x.reason)&&
-        own(find(book,e.account))&&!e.to&&!e.loan&&!e.claim&&!e.parts&&!e.review&&!e.terms&&!e.renewal&&!e.batch&&!e.person&&
+        adjustable(find(book,e.account))&&!e.to&&!e.loan&&!e.claim&&!e.parts&&!e.review&&!e.terms&&!e.renewal&&!e.batch&&!e.person&&
         (e.kind==='Ingreso'?x.mode!=='subtract':e.kind==='Gasto'&&x.mode!=='add')&&
         x.after-x.before===(e.kind==='Ingreso'?e.cents:-e.cents),'Ajuste de saldo incompatible.')
     }

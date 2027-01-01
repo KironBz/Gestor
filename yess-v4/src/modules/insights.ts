@@ -54,7 +54,7 @@ export function mountInsights(get:()=>Book,scope:()=>string,commit:(next:Book)=>
   const start=index===0?month:index===1?shift(end,-29):index===5?[...b.entries,...b.checks??[],...b.investigations??[]].reduce((d,x)=>x.date<d?x.date:d,end):onDay(end,1,1-[0,0,3,6,12][index]!)
   r={start,end};s=inspect(b,r,c)
   const current=index===0?s:inspect(b,{start:month,end},c)
-  const last=[...b.checks??[],...b.entries.filter(x=>x.adjustment)].filter(x=>x.date<=end).map(x=>x.date).sort().at(-1)
+  const last=[...b.checks??[],...b.entries.filter(x=>x.adjustment)].filter(x=>x.date<=end&&!find(b,x.account).owner).map(x=>x.date).sort().at(-1)
   const flags=[current.small>c.limit?'Gastos hormiga del mes por encima de '+cash(c.limit):'',s.unknown.some(x=>x.cents>=c.gap)?'Diferencia de '+cash(c.gap)+' o más':'',group(s.loss,x=>x.account,()=>1).some(x=>x[1]>1)?'Faltantes repetidos en una cuenta':'',s.spikes.length?'Revisa los cambios de consumo':'',last&&days(last,end)>=30?'Última conciliación el '+fmt(last):'']
   const notices=flags.filter((x,i)=>x&&c.warn.includes(i))
   body.innerHTML='<div class="ixNav">'+['Hormiga','Fugas','Hábitos'].map((x,i)=>'<button data-ix="'+i+'" aria-pressed="'+(tab===i)+'">'+x+'</button>').join('')+'</div>'+

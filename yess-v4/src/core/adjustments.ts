@@ -1,4 +1,4 @@
-import {balances,enabled,find,own,today,update,type Book,type Entry,type Item} from './ledger'
+import {adjustable,balances,enabled,find,own,today,update,type Book,type Entry,type Item} from './ledger'
 
 export interface Adjustment {
   before:number
@@ -9,14 +9,14 @@ export interface Adjustment {
 
 export function adjustment(b:Book,id:string,value:number,mode:Adjustment['mode'],reason:Adjustment['reason'],note:string){
   const a=find(b,id)
-  if(a.type!=='account'||!own(a)||!enabled(b,a))throw Error('Elige una cuenta propia activa sin crédito.')
+  if(!adjustable(a)||!enabled(b,a))throw Error('Elige una cuenta activa sin crédito.')
   const before=balances(b).balance[id]!
   if(!Number.isSafeInteger(value)||mode!=='real'&&value<=0)throw Error('Revisa el importe.')
   const after=mode==='real'?value:before+(mode==='add'?value:-value)
   const delta=after-before
   if(!delta)throw Error('El saldo coincide. No hace falta registrar un ajuste.')
   if(!Number.isSafeInteger(after)||Math.abs(delta)>999999999999)throw Error('Diferencia fuera de rango.')
-  if(a.reserved&&after<0)throw Error('El apartado no tiene saldo suficiente.')
+  if(!a.owner&&a.reserved&&after<0)throw Error('El apartado no tiene saldo suficiente.')
   return {account:id,cents:Math.abs(delta),kind:delta>0?'Ingreso' as const:'Gasto' as const,
     adjustment:{before,after,mode,reason},note:note.trim(),title:(mode==='real'?'Conciliación':'Ajuste')+' · '+(delta>0?'Sobrante':'Faltante')}
 }
@@ -39,7 +39,7 @@ export function applyAdjustment(b:Book,row:ReturnType<typeof adjustment>){
 export function differences(b:Book,month:string,unknownOnly:boolean){
   const groups=new Map<string,{id:string,loss:number,gain:number,rows:Entry[]}>()
   for(const e of b.entries){
-    if(!e.adjustment||!e.date.startsWith(month)||unknownOnly&&e.adjustment.reason!=='Desconocido')continue
+    if(!e.adjustment||!own(find(b,e.account))||!e.date.startsWith(month)||unknownOnly&&e.adjustment.reason!=='Desconocido')continue
     const group=groups.get(e.account)??{id:e.account,loss:0,gain:0,rows:[] as Entry[]}
     group.rows.push(e)
     if(e.kind==='Gasto')group.loss+=e.cents

@@ -37,7 +37,7 @@ export function inspect(b:Book,r:Span,c:Config){
  const previous=all.filter(x=>!x.income&&x.date<r.start&&x.date>=prior)
  const ants=expenses.filter(x=>ant(b,x,c))
  const cases=new Map(b.investigations?.map(x=>[x.id,x]))
- const unknown=b.entries.filter(e=>e.date>=r.start&&e.date<=r.end&&e.adjustment?.reason==='Desconocido'&&(!cases.has(e.id)||cases.get(e.id)?.status==='Abierto'))
+ const unknown=b.entries.filter(e=>e.date>=r.start&&e.date<=r.end&&e.adjustment?.reason==='Desconocido'&&!find(b,e.account).owner&&(!cases.has(e.id)||cases.get(e.id)?.status==='Abierto'))
  const loss=unknown.filter(e=>e.kind==='Gasto'),gain=unknown.filter(e=>e.kind==='Ingreso')
  const sum=(a:Entry[])=>a.reduce((s,e)=>s+e.cents,0)
  // A checkpoint is evidence only. Never add it to a booked discrepancy.
@@ -61,7 +61,7 @@ export function inspect(b:Book,r:Span,c:Config){
 }
 export type Insight=ReturnType<typeof inspect>
 export function resolve(b:Book,e:Entry,status:string,note:string,choice:string,title:string){
- if(!b.entries.includes(e)||e.adjustment?.reason!=='Desconocido')throw Error('Vuelve a abrir la diferencia.')
+ if(!b.entries.includes(e)||e.adjustment?.reason!=='Desconocido'||find(b,e.account).owner)throw Error('Vuelve a abrir la diferencia.')
  const delta=e.kind==='Gasto'?-e.cents:e.cents
  let next={...b,revision:b.revision+1}
  if(status==='Convertido'){

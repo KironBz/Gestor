@@ -1,5 +1,5 @@
 import {$,input,pesos,safe} from '../components/ui'
-import {own,amount,enabled,find,path,today,type Book,type Item} from '../core/ledger'
+import {adjustable,amount,enabled,find,path,today,type Book,type Item} from '../core/ledger'
 import {comparison,reconcile,worth} from '../core/netWorth'
 import {options} from './directory'
 import './netWorth.css'
@@ -70,7 +70,7 @@ export function mountWorth(get:()=>Book,commit:(b:Book)=>void,showLoan:(id:strin
     }
     function preview(){
       const a=selected(),{expected,items,balance}=comparison(b,a,grouped())
-      $('auditAdjust').hidden=grouped()||!own(a)
+      $('auditAdjust').hidden=grouped()||!adjustable(a)
       $('auditAdjust').onclick=()=>{
         try{
           const n=observed()

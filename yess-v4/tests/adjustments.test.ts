@@ -29,9 +29,9 @@ test('ajustes de apertura y correcciones fuera de los faltantes desconocidos',()
   expect(differences(b,'1900-01',false)).toEqual([])
   expect(b.items.filter(a=>a.name==='Ajustes de saldo')).toHaveLength(1)
 })
-test('se conserva el disponible y la protección de apartados y resguardos',()=>{
+test('se conserva el disponible y la protección de apartados propios',()=>{
   const b=demo()
-  for(const id of ['held','cashbag','mom'])expect(()=>adjustment(b,id,-1,'real','Desconocido','')).toThrow()
+  for(const id of ['cashbag','mom'])expect(()=>adjustment(b,id,-1,'real','Desconocido','')).toThrow()
   expect(()=>adjustment(b,'mp',6500,'real','Desconocido','')).toThrow()
   const n=applyAdjustment(b,adjustment(b,'cashbag',1000,'real','Apertura',''))
   expect(balances(n).available).toBe(16500)
@@ -48,4 +48,29 @@ test('Migración desde saldo negativo conserva gastos y no registra fuga',()=>{
  expect(balances(end).balance.Efectivo).toBe(6500)
  expect(facts(end)).toEqual(facts(start))
  expect(differences(end,today().slice(0,7),true)).toHaveLength(0)
+})
+import {worth} from '../src/core/netWorth'
+import {inspect,defaults} from '../src/core/insights'
+test('Resguardo con saldo negativo, apertura, restauración y separación de fugas',()=>{
+ const b=demo(),d=today(),start=worth(b)
+ const n=applyAdjustment(b,adjustment(b,'held',-2000,'real','Desconocido',''))
+ const migrated=applyAdjustment(n,adjustment(n,'held',6500,'real','Apertura',''))
+ const restored=native(JSON.parse(JSON.stringify(migrated)))
+ expect(restored.entries[0]!.cents).toBe(8500)
+ expect(worth(restored)).toMatchObject({net:start.net,available:start.available,total:start.total,custody:6500})
+ expect(differences(restored,'',false)).toEqual([])
+ expect(inspect(restored,{start:d,end:d},defaults())).toMatchObject({missing:0,extra:0,spent:0,income:0})
+ expect(mathAudit(restored,d.slice(0,7)).failed).toEqual([])
+ expect(worth(reverse(restored,changes(n,restored,1))).custody).toBe(-2000)
+})
+test('Admite resguardo independiente y excluye crédito y archivos',()=>{
+ const b=demo(),a=b.items.find(x=>x.id==='held')!
+ delete a.parent
+ const result=applyAdjustment(b,adjustment(b,'held',100,'add','Corrección',''))
+ expect(worth(result).custody).toBe(3600)
+ a.archived=true
+ expect(()=>adjustment(b,'held',100,'subtract','Corrección','')).toThrow()
+ const cc=b.items.find(x=>x.id==='Metro')!
+ cc.nature='Crédito'
+ expect(()=>adjustment(b,cc.id,100,'real','Corrección','')).toThrow()
 })

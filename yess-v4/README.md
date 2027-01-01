@@ -1,4 +1,10 @@
-# YESS 4.0 · Beta 1.24 · Desarrollo
+# YESS 4.0 · Beta 1.25 · Desarrollo
+
+## 16.9.1b · Conciliar resguardos
+
+En Actividad → Conciliar o ajustar saldo abre Cuenta o apartado y elige Resguardos · dinero ajeno. Confirma el dueño y escribe el saldo real de ese resguardo. Para la migración elige Apertura o migración. Desde Balance patrimonial → Comparar con saldo real también puedes pasar el importe a Conciliar saldo directo. La comparación de un grupo completo no reparte dinero entre sus partes.
+
+El ajuste con fecha de hoy aparece en Movimientos como ajeno y modifica únicamente el resguardo. Los saldos ajenos negativos se permiten con aviso. Se excluyen de disponible, patrimonio, ingresos, gastos y fugas personales. Los ajustes no admiten tarjetas de crédito. La Beta 1.24 y anteriores rechazan los ajustes ajenos al validar el libro. Actualiza ambos dispositivos antes de sincronizar y conserva un respaldo del libro previo.
 
 ## 16.9.1a · Alineación de formularios
 
